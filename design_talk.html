@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two hip servos, straight legs: how the biped is designed to walk</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<style>
+:root{
+  --A:#0e7490; --A-soft:#ecfeff;
+  --B:#c2410c; --B-soft:#fff7ed;
+  --C:#7c3aed; --C-soft:#f5f3ff;
+  --ink:#0f172a; --muted:#475569; --faint:#94a3b8; --line:#cbd5e1; --soft:#f1f5f9;
+  --force:#be123c; --geo:#334155; --ground:#64748b;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#dfe5ec;color:var(--ink);font-family:var(--sans)}
+#stage{position:fixed;left:0;right:0;top:0;bottom:58px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.notes-open #stage{bottom:calc(58px + 30vh)}
+#deck{width:1600px;height:900px;position:relative;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;padding:46px 70px 40px;box-shadow:0 10px 40px rgba(15,23,42,.18);overflow:hidden}
+.slide.active{display:flex}
+.slide header{flex:none}
+.kicker{font-size:20px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.slide h1{font-size:44px;line-height:1.1;margin:6px 0 16px;font-weight:700;letter-spacing:-.01em}
+.slide h1 .q{color:var(--muted);font-weight:400}
+.body{flex:1;min-height:0;font-size:24px;line-height:1.36;display:grid;gap:30px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-2w{grid-template-columns:1.25fr 1fr}
+.cols-w2{grid-template-columns:1fr 1.25fr}
+.cols-3{grid-template-columns:1fr 1fr 1fr}
+.stack{display:flex;flex-direction:column;gap:16px;min-height:0}
+.slide footer{flex:none;display:flex;justify-content:space-between;align-items:flex-end;font-size:18px;color:var(--faint);margin-top:14px}
+.slide footer .src{font-family:var(--mono);font-size:17px}
+p{margin:0 0 12px}
+ul,ol{margin:0;padding-left:30px}
+li{margin:0 0 10px}
+.small{font-size:20px;color:var(--muted)}
+.num,code{font-family:var(--mono);font-size:.92em}
+code{background:var(--soft);padding:1px 6px;border-radius:5px}
+b,strong{font-weight:700}
+.vA{color:var(--A)} .vB{color:var(--B)} .vC{color:var(--C)}
+.chip{display:inline-block;font-weight:700;border-radius:999px;padding:2px 14px;font-size:.85em;color:#fff}
+.chip.A{background:var(--A)} .chip.B{background:var(--B)} .chip.C{background:var(--C)}
+.tag{display:inline-block;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 8px;vertical-align:middle;margin-left:6px;line-height:1.3}
+.tag.unv{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.tag.drv{background:#e0f2fe;color:#075985;border:1px solid #38bdf8}
+.tag.rep{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.card{background:var(--soft);border-radius:14px;padding:14px 20px;border:1px solid #e2e8f0}
+.card h3{margin:0 0 6px;font-size:25px}
+.card.A{border-left:8px solid var(--A);background:var(--A-soft)}
+.card.B{border-left:8px solid var(--B);background:var(--B-soft)}
+.card.C{border-left:8px solid var(--C);background:var(--C-soft)}
+.card.key{border-left:8px solid var(--ink)}
+table{border-collapse:collapse;font-size:21px;width:100%}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-family:var(--mono);font-size:20px;white-space:nowrap}
+th.A{color:var(--A)} th.B{color:var(--B)} th.C{color:var(--C)}
+tr.hlA td{background:var(--A-soft)}
+.eq{font-size:26px;margin:4px 0 6px}
+.eqbox{background:#fbfdff;border:1px solid #dbeafe;border-radius:12px;padding:8px 16px;margin-bottom:4px}
+.eqbox .small{margin:0}
+svg text{font-family:var(--sans)}
+svg .mono{font-family:var(--mono)}
+.svgwrap{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.svgwrap svg{max-width:100%;max-height:100%;height:auto;flex:none}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.body>*{min-width:0}
+.anim-ctl{font:600 18px var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;color:var(--ink)}
+.anim-ctl:hover{background:var(--soft)}
+.ctlrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-sel{font:600 18px var(--sans);border:2px solid var(--line);background:#fff;border-radius:10px;padding:5px 12px;cursor:pointer}
+.btn-sel.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.btn-sel.A.on{background:var(--A);border-color:var(--A)} .btn-sel.B.on{background:var(--B);border-color:var(--B)} .btn-sel.C.on{background:var(--C);border-color:var(--C)}
+figure.render{margin:0;display:flex;flex-direction:column;min-height:0}
+.imgwrap{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#f8fafc;border:1px solid #e2e8f0}
+.imgwrap img{width:100%;height:100%;object-fit:contain;display:block}
+.imgwrap .fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:20px;border:3px dashed var(--faint);border-radius:12px;color:var(--muted);font-size:20px}
+.imgwrap.missing img{display:none}
+.imgwrap.missing .fallback{display:flex}
+figcaption{font-size:18px;color:var(--muted);margin-top:6px;text-align:center}
+.title-slide{justify-content:center}
+.title-slide h1{font-size:64px;max-width:1250px}
+.title-slide .sub{font-size:30px;color:var(--muted);margin-bottom:34px}
+.check li{list-style:none;position:relative}
+.check{padding-left:0}
+.check li::before{content:"";position:absolute;left:-30px;top:12px;width:14px;height:14px;border-radius:3px;border:2px solid var(--muted)}
+.check{padding-left:30px}
+.big{font-size:34px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:21px}
+.sw{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+/* controls */
+#controls{position:fixed;left:0;right:0;bottom:0;height:58px;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;gap:12px;padding:0 16px;font:15px var(--sans);z-index:5}
+#controls button{font:600 15px var(--sans);background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px 14px;cursor:pointer}
+#controls button:hover{background:#334155}
+#counter{font-family:var(--mono);min-width:72px;text-align:center}
+#ctitle{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#94a3b8}
+#progress{position:fixed;left:0;right:0;bottom:58px;height:5px;background:#cbd5e1;z-index:6}
+#progress div{height:100%;width:0;background:linear-gradient(90deg,var(--A),var(--B),var(--C));transition:width .2s}
+#notesPanel{position:fixed;left:0;right:0;bottom:63px;height:30vh;background:#fffbeb;border-top:3px solid #f59e0b;padding:14px 26px;overflow:auto;font-size:20px;line-height:1.45;display:none;z-index:4}
+body.notes-open #notesPanel{display:block}
+#notesPanel h4{margin:0 0 6px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;color:#92400e}
+.notes{display:none}
+#selftest{display:none}
+@media (prefers-reduced-motion: reduce){#progress div{transition:none}}
+/* print: one slide per page, no controls, no notes, no animation */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:#fff;height:auto}
+  #controls,#progress,#notesPanel,.anim-ctl,.btn-sel,.noprint{display:none!important}
+  #stage{position:static;display:block;overflow:visible}
+  #deck{transform:none!important;width:1600px;height:auto}
+  .slide{display:flex!important;position:relative;width:1600px;height:900px;box-shadow:none;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .notes{display:none!important}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<!-- ============================================================ 1 -->
+<section class="slide title-slide" data-title="Title">
+  <div class="kicker">CENG483 Behavioral Robotics · mechanical design</div>
+  <h1>How a robot with two hip servos and straight legs is designed to walk</h1>
+  <div class="sub">Architecture, physics, gait and the design decisions behind variants A, B and C</div>
+  <div class="body" style="grid-template-columns:1.1fr 1fr;flex:none">
+    <div class="card key">
+      <h3>After this talk you can answer</h3>
+      <ol>
+        <li>Why can a robot with no knees and no ankles walk at all?</li>
+        <li>Why are the feet curved the way they are?</li>
+        <li>Why do we build variant A first?</li>
+        <li>What must still be tested before we trust the numbers?</li>
+      </ol>
+    </div>
+    <div class="stack">
+      <div class="card A"><span class="chip A">A</span> <b>Keel Rocker</b> — tube legs, battery low, rocking</div>
+      <div class="card B"><span class="chip B">B</span> <b>Tower Glider</b> — truss legs, battery high, shuffling</div>
+      <div class="card C"><span class="chip C">C</span> <b>Shell Rocker</b> — shell legs, battery mid, rocking</div>
+    </div>
+  </div>
+  <footer><span class="src">All numbers: DESIGN_REPORT.md (generated by build.py)</span><span>← → / space · N notes · F fullscreen</span></footer>
+  <aside class="notes">This talk explains the reasoning behind the mechanical design, not just the results. Every number you will see comes from DESIGN_REPORT.md, which build.py generates from the CAD models, so nothing was typed in by hand. Each slide answers one question, written as its title. The three variants keep fixed colours throughout: teal for A, orange for B and violet for C. Anything tagged "unverified" depends on a dimension or assumption we have not measured yet.</aside>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="slide" data-title="What makes this robot hard to build?">
+  <header><div class="kicker">The problem</div><h1>What makes this robot hard to build?</h1></header>
+  <div class="body cols-2w">
+    <div class="stack">
+      <p>The proposal fixes the concept:</p>
+      <ul>
+        <li><b>Exactly two actuators</b>: one hobby servo per hip, both turning in the forward–backward (sagittal) plane, axes parallel.</li>
+        <li><b>Straight, rigid legs</b>: no knees, no ankles.</li>
+        <li>A <b>torso</b> carries the battery and electronics.</li>
+        <li><b>Sideways stability must be passive</b>: it has to come from foot shape and mass placement.</li>
+        <li>The robot <b>will fall</b>, so falls must not break the servos.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card key"><h3>1 · Nothing can push sideways</h3>Both hip axes are parallel, so every servo torque acts forward/backward. No motor can correct a sideways tilt.</div>
+      <div class="card key"><h3>2 · A straight leg cannot shorten</h3>The swinging foot passes the standing foot at floor height. Something has to lift it.</div>
+      <div class="card key"><h3>3 · Servos are blind and limited</h3>A position command goes in and nothing comes back. Torque is finite: stall <span class="num">3.14 N·m</span> at <span class="num">6.0 V</span>.</div>
+    </div>
+  </div>
+  <footer><span class="src">proposal Sec. 2 · DESIGN_REPORT.md §4.2</span><span class="pg"></span></footer>
+  <aside class="notes">Start with the three constraints that make this robot unusual: only two motors, legs that never bend, and no sideways actuator. Most walking robots solve balance with ankle motors, and we have none. That leaves three engineering problems, and the rest of the talk solves them in order. Sideways balance and foot clearance are solved by the shape of the feet and where the mass sits. Servo strength is checked with a torque model against the datasheet stall torque of 3.14 N·m at our 6.0 V servo rail.</aside>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="slide" data-title="Which physics ideas do we need?">
+  <header><div class="kicker">Primer for non-physicists</div><h1>Which four physics ideas do we need?</h1></header>
+  <div class="body" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px">
+    <div class="card"><h3>Centre of mass (CoM)</h3>
+      <div style="display:flex;gap:18px;align-items:center">
+      <svg width="150" height="150" viewBox="0 0 150 150" aria-label="CoM sketch" style="flex:none"><rect x="35" y="15" width="80" height="95" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="3"/><circle cx="75" cy="70" r="8" fill="#0f172a"/><line x1="75" y1="78" x2="75" y2="128" stroke="#be123c" stroke-width="4" marker-end="url(#arrR)"/><text x="84" y="124" font-size="19" fill="#be123c">mg</text><line x1="10" y1="140" x2="140" y2="140" stroke="#64748b" stroke-width="3"/><line x1="125" y1="70" x2="125" y2="140" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/><text x="129" y="110" font-size="19">h</text></svg>
+      <div>The single point where gravity acts: weight \(W = m g\). Its height above the floor is <b>h</b>. A lower CoM is harder to tip.</div></div></div>
+    <div class="card"><h3>Torque</h3>
+      <div class="eq">\(\tau = F\, r_{\perp}\)</div>
+      A force <b>F</b> at lever arm <b>r</b> makes a twist τ (N·m). A servo's strength <i>is</i> a torque. The same force at twice the arm gives twice the twist.</div>
+    <div class="card"><h3>Moment of inertia</h3>
+      <div class="eq">\(\tau = I\,\ddot\theta \qquad I_{hip} = I_{cm} + m d^2\)</div>
+      The rotational version of \(F = m a\). Mass far from the axis (large <b>d</b>) is expensive to swing quickly, which is why heavy feet hurt.</div>
+    <div class="card"><h3>Natural rhythm (resonance)</h3>
+      <div class="eq">\(\omega^2 = \dfrac{k}{J}\qquad T = \dfrac{2\pi}{\omega}\)</div>
+      Anything with a restoring "spring" <b>k</b> and inertia <b>J</b> oscillates with period <b>T</b>, like a clock. Push in time with it and small pushes add up.</div>
+  </div>
+  <footer><span class="src">standard mechanics · used in DESIGN_REPORT.md §4.2–4.3</span><span class="pg"></span></footer>
+  <aside class="notes">These four ideas are enough to follow every model in the report. The centre of mass is where gravity effectively pulls, and its height h appears in the stability equations. Torque is force times lever arm; a servo's rating is a torque, so every strength question reduces to comparing torques. Moment of inertia is how hard something is to spin up, and the parallel-axis term m d² is why a heavy foot far from the hip is costly. The last idea is the most important for us: anything with a restoring spring and an inertia has a natural period, and we design the robot so its sideways rocking and its leg swing share the same clock.</aside>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="slide" data-title="How is the robot put together?">
+  <header><div class="kicker">Architecture</div><h1>How is the robot put together?</h1></header>
+  <div class="body cols-2w" style="grid-template-columns:1.55fr 1fr">
+    <div class="svgwrap">
+      <svg width="880" height="640" viewBox="0 0 880 640" aria-label="hardware block diagram">
+        <defs>
+          <marker id="arrK" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+          <marker id="arrP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker>
+        </defs>
+        <!-- torso box -->
+        <rect x="10" y="10" width="560" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="26" y="40" font-size="20" font-weight="700" fill="#475569">TORSO</text>
+        <g font-size="18">
+          <rect x="30" y="60" width="160" height="62" rx="10" fill="#fef9c3" stroke="#a16207" stroke-width="2"/><text x="110" y="87" text-anchor="middle" font-weight="700">2S LiPo</text><text x="110" y="110" text-anchor="middle" class="mono" font-size="16">2200 mAh</text>
+          <rect x="230" y="60" width="150" height="62" rx="10" fill="#fee2e2" stroke="#be123c" stroke-width="2"/><text x="305" y="87" text-anchor="middle" font-weight="700">E-stop</text><text x="305" y="110" text-anchor="middle" font-size="16">latching</text>
+          <rect x="410" y="60" width="150" height="62" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="485" y="87" text-anchor="middle" font-weight="700">UBEC</text><text x="485" y="110" text-anchor="middle" class="mono" font-size="16">6.0 V</text>
+          <rect x="30" y="170" width="160" height="62" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="110" y="197" text-anchor="middle" font-weight="700">5 V buck</text><text x="110" y="220" text-anchor="middle" font-size="16">logic rail</text>
+          <rect x="230" y="160" width="190" height="90" rx="10" fill="#ecfeff" stroke="#0e7490" stroke-width="2.5"/><text x="325" y="192" text-anchor="middle" font-weight="700">ESP32</text><text x="325" y="215" text-anchor="middle" font-size="16">on perfboard carrier</text><text x="325" y="236" text-anchor="middle" font-size="16">+ battery divider</text>
+          <rect x="450" y="170" width="110" height="62" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="505" y="197" text-anchor="middle" font-weight="700">IMU</text><text x="505" y="220" text-anchor="middle" font-size="16">MPU6050</text>
+          <rect x="30" y="290" width="160" height="56" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="110" y="324" text-anchor="middle" font-weight="700">sync LED</text>
+          <rect x="230" y="290" width="330" height="100" rx="12" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.5"/><text x="395" y="318" text-anchor="middle" font-weight="700">Hip block: 2 × DS3235 servos</text><text x="395" y="342" text-anchor="middle" font-size="16">metal horn + adapter → leg hub</text><text x="395" y="364" text-anchor="middle" font-size="16">M8 shank in 608ZZ bearing (yoke)</text>
+        </g>
+        <!-- power arrows -->
+        <line x1="190" y1="91" x2="226" y2="91" stroke="#be123c" stroke-width="4" marker-end="url(#arrP)"/>
+        <line x1="380" y1="91" x2="406" y2="91" stroke="#be123c" stroke-width="4" marker-end="url(#arrP)"/>
+        <path d="M485,122 L485,140 L585,140 L585,320 L566,320" fill="none" stroke="#be123c" stroke-width="4" marker-end="url(#arrP)"/>
+        <line x1="110" y1="122" x2="110" y2="166" stroke="#be123c" stroke-width="4" marker-end="url(#arrP)"/>
+        <line x1="190" y1="201" x2="226" y2="201" stroke="#be123c" stroke-width="4" marker-end="url(#arrP)"/>
+        <!-- signals -->
+        <line x1="446" y1="201" x2="424" y2="201" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/><text x="436" y="190" font-size="15" text-anchor="middle">I²C</text>
+        <line x1="325" y1="250" x2="325" y2="286" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/><text x="333" y="275" font-size="15">PWM</text>
+        <path d="M230,232 L200,232 L200,318 L194,318" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/>
+        <!-- legs -->
+        <rect x="140" y="450" width="560" height="180" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="156" y="480" font-size="20" font-weight="700" fill="#475569">EACH LEG (×2)</text>
+        <g font-size="17">
+          <rect x="160" y="500" width="120" height="56" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="220" y="533" text-anchor="middle" font-weight="700">hub</text>
+          <rect x="300" y="500" width="160" height="56" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="380" y="524" text-anchor="middle" font-weight="700">leg structure</text><text x="380" y="545" text-anchor="middle" font-size="15"><tspan fill="#0e7490">tube</tspan> / <tspan fill="#c2410c">truss</tspan> / <tspan fill="#7c3aed">shell</tspan></text>
+          <rect x="480" y="500" width="100" height="56" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="530" y="533" text-anchor="middle" font-weight="700">foot frame</text>
+          <rect x="600" y="500" width="90" height="56" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/><text x="645" y="524" text-anchor="middle" font-weight="700">rocker</text><text x="645" y="545" text-anchor="middle" font-weight="700">shoe</text>
+          <rect x="480" y="572" width="210" height="44" rx="10" fill="#fff" stroke="#334155" stroke-width="2"/><text x="585" y="600" text-anchor="middle">C-168 contact switch</text>
+        </g>
+        <line x1="280" y1="528" x2="296" y2="528" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/>
+        <line x1="460" y1="528" x2="476" y2="528" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/>
+        <line x1="580" y1="528" x2="596" y2="528" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/>
+        <line x1="220" y1="500" x2="320" y2="394" stroke="#3730a3" stroke-width="3" stroke-dasharray="5 4"/>
+        <path d="M690,594 L760,594 L760,240 L424,240" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrK)"/><text x="768" y="420" font-size="16">GPIO</text>
+        <g font-size="16"><line x1="610" y1="30" x2="650" y2="30" stroke="#be123c" stroke-width="4"/><text x="656" y="36">power</text><line x1="610" y1="58" x2="650" y2="58" stroke="#334155" stroke-width="2.5"/><text x="656" y="64">signal</text><line x1="610" y1="86" x2="650" y2="86" stroke="#3730a3" stroke-width="3" stroke-dasharray="5 4"/><text x="656" y="92">mechanical</text></g>
+      </svg>
+    </div>
+    <figure class="render"><div class="imgwrap"><img src="out/A/renders/exploded.png" alt="Variant A exploded render" onerror="this.parentNode.classList.add('missing')"><div class="fallback"><code>out/A/renders/exploded.png</code><span>Variant A – exploded render (image not found)</span></div></div><figcaption>Variant A exploded: head, mast, hip module, keel, tube legs, rocker feet (<code>out/A/renders/exploded.png</code>)</figcaption></figure>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md: BOM, §4.4, §4.6</span><span class="pg"></span></footer>
+  <aside class="notes">This is the whole machine on one page. Power flows from the 2S LiPo through the latching e-stop to a UBEC set to 6.0 V for the servos. A separate 5 V buck feeds the logic, so pressing the e-stop makes the servos go limp while the ESP32 keeps logging. The ESP32 reads the IMU over I²C and the two foot switches over GPIO, and drives the two servos with PWM. Every leg is the same chain: hub, leg structure, foot frame, and a hinged rocker shoe that presses the contact switch. Only the leg structure and the torso layout differ between variants A, B and C.</aside>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="slide" data-title="How are the design numbers produced?">
+  <header><div class="kicker">Architecture · software</div><h1>How are the design numbers produced?</h1></header>
+  <div class="body" style="grid-template-columns:1.6fr 1fr">
+    <div class="svgwrap">
+      <svg width="900" height="600" viewBox="0 0 900 600" aria-label="build pipeline">
+        <defs><marker id="arrK2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+        <g font-size="18">
+          <rect x="20" y="20" width="300" height="70" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="170" y="50" text-anchor="middle" font-weight="700">part dimensions</text><text x="170" y="74" text-anchor="middle" class="mono" font-size="16">parts/dimensions.py</text>
+          <rect x="20" y="130" width="300" height="70" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="170" y="160" text-anchor="middle" font-weight="700">CAD of each variant</text><text x="170" y="184" text-anchor="middle" class="mono" font-size="16">designs/&lt;v&gt;/ (build123d)</text>
+          <rect x="20" y="240" width="300" height="70" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="170" y="270" text-anchor="middle" font-weight="700">mass, CoM, inertia</text><text x="170" y="294" text-anchor="middle" class="mono" font-size="16">analysis/massprops.py</text>
+          <rect x="400" y="240" width="300" height="70" rx="12" fill="#ecfeff" stroke="#0e7490" stroke-width="2"/><text x="550" y="270" text-anchor="middle" font-weight="700">rocker radius R tuning</text><text x="550" y="294" text-anchor="middle" class="mono" font-size="16">analysis/lateral.py</text>
+          <rect x="20" y="350" width="300" height="70" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="170" y="380" text-anchor="middle" font-weight="700">hip torques</text><text x="170" y="404" text-anchor="middle" class="mono" font-size="16">analysis/sagittal.py</text>
+          <rect x="400" y="350" width="300" height="70" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="550" y="380" text-anchor="middle" font-weight="700">geometry checks</text><text x="550" y="404" text-anchor="middle" class="mono" font-size="16">analysis/checks.py</text>
+          <rect x="20" y="460" width="300" height="70" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="170" y="490" text-anchor="middle" font-weight="700">STL · STEP · URDF · PNG</text><text x="170" y="514" text-anchor="middle" class="mono" font-size="16">out/&lt;v&gt;/</text>
+          <rect x="400" y="460" width="300" height="70" rx="12" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/><text x="550" y="490" text-anchor="middle" font-weight="700">results → report</text><text x="550" y="514" text-anchor="middle" class="mono" font-size="16">DESIGN_REPORT.md</text>
+        </g>
+        <g stroke="#334155" stroke-width="2.5" fill="none">
+          <line x1="170" y1="90" x2="170" y2="126" marker-end="url(#arrK2)"/>
+          <line x1="170" y1="200" x2="170" y2="236" marker-end="url(#arrK2)"/>
+          <line x1="320" y1="275" x2="396" y2="275" marker-end="url(#arrK2)"/>
+          <path d="M550,240 L550,165 L326,165" marker-end="url(#arrK2)" stroke="#0e7490" stroke-width="3"/>
+          <line x1="170" y1="310" x2="170" y2="346" marker-end="url(#arrK2)"/>
+          <line x1="320" y1="385" x2="396" y2="385" marker-end="url(#arrK2)"/>
+          <line x1="170" y1="420" x2="170" y2="456" marker-end="url(#arrK2)"/>
+          <line x1="320" y1="495" x2="396" y2="495" marker-end="url(#arrK2)"/>
+        </g>
+        <text x="562" y="150" font-size="17" fill="#0e7490" font-weight="700">new R →</text>
+        <text x="562" y="196" font-size="17" fill="#0e7490" font-weight="700">rebuild the feet</text>
+        <text x="562" y="218" font-size="16" fill="#0e7490">until R settles</text>
+        <rect x="760" y="20" width="130" height="510" rx="14" fill="#0f172a"/>
+        <text x="825" y="60" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">build.py</text>
+        <text x="825" y="90" text-anchor="middle" fill="#cbd5e1" font-size="16">runs every</text>
+        <text x="825" y="112" text-anchor="middle" fill="#cbd5e1" font-size="16">step,</text>
+        <text x="825" y="134" text-anchor="middle" fill="#cbd5e1" font-size="16">headless</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <div class="card key"><h3>Think "build system"</h3>Change one dimension, rerun <code>build.py</code>: every STL, STEP, URDF, render and report number regenerates.</div>
+      <div class="card"><h3>Source tags</h3>Each part dimension is tagged <code>MEASURED</code>, <code>DATASHEET</code>, <code>STANDARD</code> or <code>UNVERIFIED</code>; <span class="num">69</span> are still unverified<span class="tag unv">unverified</span></div>
+      <div class="card"><h3>One loop matters</h3>R depends on the mass properties, and those depend on the feet, so the pipeline iterates until R settles.</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md header · UNVERIFIED list</span><span class="pg"></span></footer>
+  <aside class="notes">For a computer-engineering audience, the easiest way to see the design process is as a build pipeline. Part dimensions live in one file, each tagged with its source; 69 of them are still unverified. The CAD for each variant is code (build123d), so mass, centre of mass and inertia are computed from the real solids rather than guessed. One step is a loop: the foot radius depends on the robot's mass properties, and changing the feet changes the mass, so the pipeline iterates until R stops changing. The report at the end is generated from the results files, which is why every number in this talk can be traced back to a script.</aside>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="slide" data-title="Why can't a straight leg just step?">
+  <header><div class="kicker">The clearance problem</div><h1>Why can't a straight leg just step over the floor?</h1></header>
+  <div class="body cols-2">
+    <div class="svgwrap">
+      <svg width="720" height="560" viewBox="0 0 720 560" aria-label="compass gait sequence">
+        <g stroke-linecap="round">
+          <!-- ground -->
+          <line x1="10" y1="470" x2="710" y2="470" stroke="#64748b" stroke-width="3"/>
+          <g stroke="#94a3b8" stroke-width="1.5">
+            <line x1="20" y1="470" x2="8" y2="484"/><line x1="60" y1="470" x2="48" y2="484"/><line x1="100" y1="470" x2="88" y2="484"/><line x1="140" y1="470" x2="128" y2="484"/><line x1="180" y1="470" x2="168" y2="484"/><line x1="220" y1="470" x2="208" y2="484"/><line x1="260" y1="470" x2="248" y2="484"/><line x1="300" y1="470" x2="288" y2="484"/><line x1="340" y1="470" x2="328" y2="484"/><line x1="380" y1="470" x2="368" y2="484"/><line x1="420" y1="470" x2="408" y2="484"/><line x1="460" y1="470" x2="448" y2="484"/><line x1="500" y1="470" x2="488" y2="484"/><line x1="540" y1="470" x2="528" y2="484"/><line x1="580" y1="470" x2="568" y2="484"/><line x1="620" y1="470" x2="608" y2="484"/><line x1="660" y1="470" x2="648" y2="484"/><line x1="700" y1="470" x2="688" y2="484"/>
+          </g>
+          <!-- pose 1: heel strike -->
+          <circle cx="140" cy="140" r="10" fill="#0f172a"/>
+          <line x1="140" y1="140" x2="70" y2="466" stroke="#0e7490" stroke-width="10" opacity=".55"/>
+          <line x1="140" y1="140" x2="210" y2="466" stroke="#0e7490" stroke-width="10"/>
+          <text x="140" y="520" text-anchor="middle" font-size="19">1 · both feet down</text>
+          <!-- pose 2: mid-swing -->
+          <circle cx="360" cy="125" r="10" fill="#0f172a"/>
+          <line x1="352" y1="125" x2="352" y2="466" stroke="#0e7490" stroke-width="10"/>
+          <line x1="368" y1="125" x2="368" y2="466" stroke="#0e7490" stroke-width="10" opacity=".55"/>
+          <circle cx="368" cy="468" r="18" fill="none" stroke="#be123c" stroke-width="4"/>
+          <text x="360" y="520" text-anchor="middle" font-size="19">2 · mid-swing</text>
+          <text x="392" y="410" font-size="19" fill="#be123c" font-weight="700" class="halo">swing foot at</text>
+          <text x="392" y="432" font-size="19" fill="#be123c" font-weight="700" class="halo">floor height</text>
+          <!-- pose 3 -->
+          <circle cx="610" cy="140" r="10" fill="#0f172a"/>
+          <line x1="610" y1="140" x2="540" y2="466" stroke="#0e7490" stroke-width="10"/>
+          <line x1="610" y1="140" x2="680" y2="466" stroke="#0e7490" stroke-width="10" opacity=".55"/>
+          <text x="610" y="520" text-anchor="middle" font-size="19">3 · next heel strike</text>
+          <!-- labels -->
+          <text x="96" y="300" font-size="20" fill="#475569">L</text>
+          <path d="M140,210 A70,70 0 0,0 155,208" fill="none" stroke="#475569" stroke-width="2"/>
+          <line x1="140" y1="140" x2="140" y2="230" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="150" y="252" font-size="20" fill="#475569">α</text>
+          <text x="20" y="40" font-size="19" fill="#475569">side view · stance leg dark, swing leg light</text>
+        </g>
+      </svg>
+    </div>
+    <div class="stack">
+      <p>A straight leg of length <b>L</b> swinging about the hip keeps its foot on a circle. At mid-swing both legs are vertical, so the swinging foot is <b>exactly at floor height</b>.</p>
+      <div class="eqbox"><div class="small">If the swing is late or early by angle ε, the foot digs in by <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$\delta = (L - r_s)\,(1-\cos\varepsilon)$$</div>
+        <div class="small">ε = <span class="num">4°</span>: δ = <span class="num">0.49 mm</span> <span class="vA">(A, r_s = 250 mm)</span>, <span class="num">0.17 mm</span> <span class="vB">(B, r_s = 380 mm)</span></div></div>
+      <p><b>The proposal's three ways out:</b></p>
+      <ul>
+        <li><b>lateral rocking</b> lifts the swing foot → <span class="vA">A</span>, <span class="vC">C</span></li>
+        <li><b>shuffling</b> on slippery soles → <span class="vB">B</span></li>
+        <li><b>folding foot</b> → rejected (slide 21)</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.3 (sagittal timing penetration) · proposal Sec. 4.1</span><span class="pg"></span></footer>
+  <aside class="notes">This is the core geometric problem of a knee-less walker. Each foot moves on a circle around the hip, so at mid-swing, when the swing leg passes the stance leg, the swing foot is at the same height as the standing foot. Curved soles of radius r_s shrink the error, but a small timing mismatch ε still pushes the foot into the floor: 0.49 mm for A and C and 0.17 mm for B at a 4° error. The robot therefore needs a separate lift mechanism. The proposal lists three; A and C use sideways rocking, B shuffles on low-friction soles, and the folding foot was dropped for reasons we will see on slide 21.</aside>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="slide" data-title="Why rocker feet?">
+  <header><div class="kicker">Lateral stability</div><h1>Why rocker feet? How does a curved sole keep the robot upright?</h1></header>
+  <div class="body cols-2">
+    <div class="svgwrap">
+      <svg width="700" height="600" viewBox="0 0 700 600" aria-label="rocker free body diagram, variant A geometry">
+        <line x1="20" y1="545" x2="680" y2="545" stroke="#64748b" stroke-width="3"/>
+        <g stroke="#94a3b8" stroke-width="1.5"><line x1="30" y1="545" x2="18" y2="557"/><line x1="56" y1="545" x2="44" y2="557"/><line x1="82" y1="545" x2="70" y2="557"/><line x1="108" y1="545" x2="96" y2="557"/><line x1="134" y1="545" x2="122" y2="557"/><line x1="160" y1="545" x2="148" y2="557"/><line x1="186" y1="545" x2="174" y2="557"/><line x1="212" y1="545" x2="200" y2="557"/><line x1="238" y1="545" x2="226" y2="557"/><line x1="264" y1="545" x2="252" y2="557"/><line x1="290" y1="545" x2="278" y2="557"/><line x1="316" y1="545" x2="304" y2="557"/><line x1="342" y1="545" x2="330" y2="557"/><line x1="368" y1="545" x2="356" y2="557"/><line x1="394" y1="545" x2="382" y2="557"/><line x1="420" y1="545" x2="408" y2="557"/><line x1="446" y1="545" x2="434" y2="557"/><line x1="472" y1="545" x2="460" y2="557"/><line x1="498" y1="545" x2="486" y2="557"/><line x1="524" y1="545" x2="512" y2="557"/><line x1="550" y1="545" x2="538" y2="557"/><line x1="576" y1="545" x2="564" y2="557"/><line x1="602" y1="545" x2="590" y2="557"/><line x1="628" y1="545" x2="616" y2="557"/><line x1="654" y1="545" x2="642" y2="557"/></g>
+        <path d="M233.9,515.1 L240.9,517.8 L247.9,520.4 L255.0,522.8 L262.1,525.1 L269.3,527.3 L276.5,529.4 L283.7,531.3 L291.0,533.1 L298.3,534.8 L305.6,536.4 L313.0,537.8 L320.3,539.1 L327.7,540.3 L335.1,541.3 L342.6,542.2 L350.0,543.0 L357.5,543.7 L365.0,544.2 L372.4,544.6 L379.9,544.9 L387.4,545.0 L394.9,545.0 L402.4,544.9 L409.9,544.6 L417.3,544.2 L424.8,543.7 L432.3,543.0 L439.7,542.2" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="8 6"/>
+          <path d="M359.4,543.8 L360.6,543.9 L361.9,544.0 L363.1,544.1 L364.3,544.2 L365.5,544.2 L366.7,544.3 L367.9,544.4 L369.2,544.4 L370.4,544.5 L371.6,544.6 L372.8,544.6 L374.0,544.7 L375.2,544.7 L376.5,544.7 L377.7,544.8 L378.9,544.8 L380.1,544.9 L381.3,544.9 L382.6,544.9 L383.8,544.9 L385.0,545.0 L386.2,545.0 L387.4,545.0 L388.7,545.0 L389.9,545.0 L391.1,545.0 L392.3,545.0 L393.5,545.0 L394.8,545.0 L396.0,545.0 L397.3,535.2 L361.2,530.4 Z" fill="#fdba74" stroke="#334155" stroke-width="1.6"/>
+          <path d="M311.1,537.5 L309.9,537.2 L308.7,537.0 L307.5,536.8 L306.3,536.5 L305.1,536.3 L303.9,536.0 L302.7,535.8 L301.5,535.5 L300.3,535.3 L299.1,535.0 L297.9,534.7 L296.7,534.5 L295.5,534.2 L294.3,533.9 L293.2,533.7 L292.0,533.4 L290.8,533.1 L289.6,532.8 L288.4,532.5 L287.2,532.2 L286.1,531.9 L284.9,531.6 L283.7,531.3 L282.5,531.0 L281.3,530.7 L280.1,530.4 L279.0,530.1 L277.8,529.8 L276.6,529.4 L275.4,529.1 L276.7,519.3 L312.8,524.1 Z" fill="#fdba74" stroke="#334155" stroke-width="1.6"/>
+          <path d="M362.3,530.0 L397.3,534.7 L397.8,531.0 L362.8,526.4 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.6"/>
+          <path d="M276.8,518.8 L311.9,523.4 L312.3,519.8 L277.3,515.2 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.6"/>
+          <path d="M369.5,527.3 L377.7,528.4 L404.6,324.2 L396.3,323.2 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+          <path d="M297.4,517.8 L305.6,518.9 L332.5,314.8 L324.3,313.7 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+          <path d="M341.1,328.5 L384.4,334.2 L389.2,298.1 L345.9,292.4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+          <path d="M344.8,420.2 L357.2,421.8 L369.0,332.1 L356.6,330.5 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+          <path d="M362.4,294.6 L372.7,295.9 L387.0,187.7 L376.6,186.3 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+          <path d="M361.2,184.3 L402.4,189.7 L406.6,157.7 L365.4,152.3 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+        <line x1="391.1" y1="115.9" x2="391.1" y2="545.0" stroke="#334155" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="391.1" y1="115.9" x2="351.0" y2="421.0" stroke="#0e7490" stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M391.1,185.9 A70,70 0 0,1 382.0,185.3" fill="none" stroke="#0e7490" stroke-width="2.5"/>
+        <circle cx="391.1" cy="115.9" r="6" fill="#334155"/>
+        <circle cx="360.4" cy="349.8" r="8" fill="#0f172a"/>
+        <circle cx="391.1" cy="545.0" r="6" fill="#be123c"/>
+        <line x1="360.4" y1="359.8" x2="360.4" y2="444.8" stroke="#be123c" stroke-width="4" marker-end="url(#arrR)"/>
+        <line x1="360.4" y1="449.8" x2="360.4" y2="567.0" stroke="#be123c" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <line x1="425.1" y1="543.0" x2="425.1" y2="453.0" stroke="#be123c" stroke-width="4" marker-end="url(#arrR)"/>
+        <line x1="391.1" y1="543.0" x2="421.1" y2="543.0" stroke="#be123c" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <line x1="360.4" y1="567.0" x2="391.1" y2="567.0" stroke="#be123c" stroke-width="3"/>
+        <g font-size="19">
+          <text x="405.1" y="121.9" class="halo">rocker centre C</text>
+          <text x="403.1" y="290.5" font-weight="700" class="halo">R</text>
+          <text x="363.1" y="217.9" fill="#0e7490" font-weight="700" class="halo">φ</text>
+          <text x="200.4" y="335.8" fill="#0e7490" class="halo">mid-plane</text>
+          <text x="290.4" y="355.8" class="halo">CoM</text>
+          <text x="312.4" y="439.8" fill="#be123c" font-weight="700" class="halo">mg</text>
+          <text x="433.1" y="475.0" fill="#be123c" font-weight="700" class="halo">N</text>
+          <text x="431.1" y="537.0" fill="#be123c" class="halo">contact</text>
+          <text x="375.8" y="591.0" fill="#be123c" text-anchor="middle" class="halo">lever = (R − h) sin φ</text>
+        </g>
+        <g font-size="17" fill="#475569">
+          <text x="20" y="40">dashed arc: both soles lie on one circle</text>
+          <text x="20" y="62">of radius R centred at C (variant A shapes)</text>
+          <text x="20" y="510">roll drawn larger than real</text>
+          <text x="20" y="530">(A needs φ<tspan baseline-shift="sub" font-size="12">max</tspan> = 5.70°)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="stack">
+      <p>Both soles are pieces of <b>one circle</b> of radius <b>R</b>, centred on the mid-plane. Rolling by φ moves the contact along the sole, and C stays above the contact.</p>
+      <div class="eqbox"><div class="small">Potential energy and restoring torque <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$U(\varphi)= m g\,[\,R-(R-h)\cos\varphi\,]$$</div>
+        <div class="eq">$$\tau_{restore} = -\frac{dU}{d\varphi} = -\,m g\,(R-h)\sin\varphi$$</div></div>
+      <p>If <b>R &gt; h</b>, rolling <i>lifts</i> the CoM and gravity pulls the robot back: a ball in a bowl, not on a hill.</p>
+      <table><tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>R (mm)</td><td class="n">825.1</td><td class="n">958.9</td><td class="n">908.9</td></tr>
+        <tr><td>CoM h (mm)</td><td class="n">370</td><td class="n">401</td><td class="n">400</td></tr>
+        <tr><td>R − h (mm)</td><td class="n">455</td><td class="n">558</td><td class="n">509</td></tr></table>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.3 · Comparison table · idea from Tedrake et al. (Toddler)</span><span class="pg"></span></footer>
+  <aside class="notes">Here is the key idea borrowed from Tedrake's Toddler robot. Both soles are cut as arcs of one large circle whose centre lies above the robot. When the robot tips sideways it rolls along that circle, and because the centre of curvature is above the centre of mass, rolling raises the CoM. Gravity then produces a restoring torque proportional to R − h, like a marble in a bowl. All three variants satisfy R > h with a wide margin of 455 to 558 mm, so they are statically stable sideways even though no motor can push sideways.</aside>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="slide" data-title="How fast does it rock?">
+  <header><div class="kicker">Lateral dynamics</div><h1>How fast does it rock, and why must that match the step?</h1></header>
+  <div class="body cols-w2">
+    <div class="stack">
+      <div class="eqbox"><div class="small">Small-angle rocking (the brief's formula), with I<sub>xx</sub> = frontal inertia about the CoM:</div>
+        <div class="eq">$$\omega^2=\frac{m g\,(R-h)}{I_{xx}+m h^2}\qquad T_{lat}=\frac{2\pi}{\omega}$$</div>
+        <div class="small">Read it as \(k/J\): stiffness \(k = m g (R-h)\) over the inertia about the contact point, \(J = I_{xx} + m h^2\).</div></div>
+      <div class="card key"><h3>One rock per stride</h3>Rock left (step 1), rock right (step 2): one full lateral period = two steps.
+        <div class="eq">$$T_{step}=\frac{T_{lat}}{2}$$</div>
+        R is chosen so this matches the leg's <b>natural swing time</b>. Then the hips and the rocking work in rhythm, and little energy is needed.</div>
+    </div>
+    <div class="stack">
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>m (kg)</td><td class="n">1.620</td><td class="n">1.921</td><td class="n">1.840</td></tr>
+        <tr><td>h (mm)</td><td class="n">370.1</td><td class="n">400.5</td><td class="n">399.9</td></tr>
+        <tr><td>R (mm)</td><td class="n">825.1</td><td class="n">958.9</td><td class="n">908.9</td></tr>
+        <tr><td>I<sub>xx</sub> (kg m²)</td><td class="n">0.0733</td><td class="n">0.0991</td><td class="n">0.0791</td></tr>
+        <tr><td>T<sub>lat</sub> brief formula (s)</td><td class="n">1.270</td><td class="n">1.236</td><td class="n">1.267</td></tr>
+        <tr><td>T<sub>lat</sub> exact (s)</td><td class="n">1.239</td><td class="n">1.167</td><td class="n">1.234</td></tr>
+        <tr><td><b>step = T<sub>lat</sub>/2 (s)</b></td><td class="n"><b>0.620</b></td><td class="n"><b>0.584</b></td><td class="n"><b>0.617</b></td></tr>
+        <tr><td>leg natural half-period (s)</td><td class="n">0.635</td><td class="n">0.618</td><td class="n">0.619</td></tr>
+      </table>
+      <p class="small">"Exact" also includes the gap between the two feet and the finite roll amplitude. Plugging the table's m, h, R, I<sub>xx</sub> into the formula gives the "brief formula" row.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.1 (whole robot) · §4.3 (period rows)</span><span class="pg"></span></footer>
+  <aside class="notes">The rocker behaves like a pendulum, so it has a natural period. The formula is just stiffness over inertia: the stiffness is m g times R minus h, and the inertia is taken about the contact point. Feeding in each variant's mass, CoM height, radius and inertia reproduces the report's 1.270, 1.236 and 1.267 seconds, and the exact model that includes the gap between the feet gives slightly shorter periods. One full rock covers two steps, so the step period is half the lateral period: 0.620 s for A. We chose R so that number matches how long the leg naturally takes to swing, 0.635 s for A, so the two motions cooperate instead of fighting.</aside>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="slide" data-title="Where does swing clearance come from?" id="slide-rock">
+  <header><div class="kicker">Lateral rocking · animation</div><h1>Where does swing clearance come from?</h1></header>
+  <div class="body" style="grid-template-columns:1.25fr 1fr;gap:26px">
+    <div class="stack" style="gap:8px">
+      <div class="svgwrap" style="flex:1">
+        <svg id="rockSvg" width="820" height="600" viewBox="0 0 820 600" aria-label="rocking animation of variant A, front view"></svg>
+      </div>
+      <div class="ctlrow"><button class="anim-ctl" data-anim="rock">❚❚ Pause</button><span class="small">Variant A, front view, drawn to scale. Real-time period <span class="num">1.239 s</span>.</span></div>
+    </div>
+    <div class="stack">
+      <p>Rolling onto one foot tilts the robot, so the <b>other</b> foot rises. Its inner edge is its lowest point.</p>
+      <div class="eqbox"><div class="small">Lift of the swing foot's inner edge <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$c = R\,[\,1-\cos(\varphi_{max}+\beta_{in})\,]$$</div>
+        <div class="small">\(\sin\varphi_{max}=y_c/R\) (contact at the stance-foot centre) · \(\sin\beta_{in}=y_{in}/R\)</div></div>
+      <table>
+        <tr><th colspan="2" class="A">Variant A</th></tr>
+        <tr><td>contact y<sub>c</sub> / roll φ<sub>max</sub></td><td class="n">81.9 mm / 5.70°</td></tr>
+        <tr><td>foot inner edge y<sub>in</sub></td><td class="n">46.9 mm</td></tr>
+        <tr><td>lift (model) − timing loss</td><td class="n">10.06 − 0.49 = 9.57 mm</td></tr>
+        <tr><td>CAD check, mid-swing / worst</td><td class="n">10.86 / 10.13 mm</td></tr>
+      </table>
+      <p class="small">Target <span class="num">10 mm</span> = <span class="num">8 mm</span> + <span class="num">2 mm</span> margin. C: <span class="num">10.76 mm</span> (CAD). B: <span class="num">3.33 mm</span>, as it shuffles by design.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.3 · CAD check (analysis/checks.py)</span><span class="pg"></span></footer>
+  <aside class="notes">Watch the feet: as the robot rolls onto its left foot, the right foot lifts, and the magnified circles show the gap at the inner edge of the swing foot. The lift is pure geometry: rolling by φ on a circle of radius R raises a point on the other foot by R times one minus cos of the total angle. For A, rolling 5.70° until the contact reaches the centre of the stance foot lifts the swing foot 10.06 mm; subtracting the 0.49 mm timing loss leaves 9.57 mm. The CAD check rolls the actual 3D model and measures 10.86 mm at mid-swing and 10.13 mm in the worst timing case, so the model and the CAD agree. This is the lift that lets a straight leg pass the stance foot.</aside>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="slide" data-title="How were R and the foot position chosen?">
+  <header><div class="kicker">Design loop</div><h1>How were R and the foot position chosen?</h1></header>
+  <div class="body" style="grid-template-columns:1.3fr 1fr">
+    <div class="svgwrap">
+      <svg width="800" height="600" viewBox="0 0 800 600" aria-label="rocker design loop">
+        <defs><marker id="arrK3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+        <g font-size="19">
+          <rect x="30" y="20" width="420" height="64" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="240" y="59" text-anchor="middle">① CAD → m, h, I<tspan baseline-shift="sub" font-size="14">xx</tspan>, leg swing period</text>
+          <rect x="30" y="120" width="420" height="64" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="240" y="159" text-anchor="middle">② choose R so T<tspan baseline-shift="sub" font-size="14">lat</tspan>/2 = natural leg swing</text>
+          <rect x="30" y="220" width="420" height="64" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="240" y="259" text-anchor="middle">③ contact at stance-foot centre → lift c</text>
+          <path d="M240,320 L450,370 L240,420 L30,370 z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="240" y="377" text-anchor="middle">c ≥ 10 mm ?</text>
+          <rect x="520" y="338" width="260" height="64" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/><text x="650" y="366" text-anchor="middle" font-size="17">shift feet outboard,</text><text x="650" y="389" text-anchor="middle" font-size="17">then reduce R (slower)</text>
+          <rect x="30" y="460" width="420" height="64" rx="12" fill="#ecfeff" stroke="#0e7490" stroke-width="2"/><text x="240" y="499" text-anchor="middle">④ rebuild feet in CAD → back to ①</text>
+        </g>
+        <g stroke="#334155" stroke-width="2.5" fill="none">
+          <line x1="240" y1="84" x2="240" y2="116" marker-end="url(#arrK3)"/>
+          <line x1="240" y1="184" x2="240" y2="216" marker-end="url(#arrK3)"/>
+          <line x1="240" y1="284" x2="240" y2="316" marker-end="url(#arrK3)"/>
+          <line x1="450" y1="370" x2="516" y2="370" marker-end="url(#arrK3)"/>
+          <path d="M650,338 L650,252 L456,252" marker-end="url(#arrK3)"/>
+          <line x1="240" y1="420" x2="240" y2="456" marker-end="url(#arrK3)"/>
+          <path d="M30,492 L8,492 L8,52 L26,52" marker-end="url(#arrK3)" stroke="#0e7490"/>
+        </g>
+        <text x="470" y="360" font-size="17" fill="#b45309">no</text><text x="250" y="446" font-size="17" fill="#b45309">yes</text>
+        <text x="470" y="560" font-size="18" fill="#475569">smaller R → more lift per degree,</text>
+        <text x="470" y="584" font-size="18" fill="#475569">but a slower rock (T grows)</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>R (mm)</td><td class="n">825.1</td><td class="n">958.9</td><td class="n">908.9</td></tr>
+        <tr><td>foot span y (mm)</td><td class="n">46.9..116.9</td><td class="n">32.9..106.9</td><td class="n">49.9..119.9</td></tr>
+        <tr><td>contact at max roll (mm)</td><td class="n">81.9</td><td class="n">44.9</td><td class="n">84.9</td></tr>
+        <tr><td>roll needed</td><td class="n">5.70°</td><td class="n">2.68°</td><td class="n">5.36°</td></tr>
+      </table>
+      <p class="small">Leg plane at <span class="num">69.9 mm</span> from the mid-plane for all variants.</p>
+      <div class="card C"><b class="vC">C</b>: higher CoM → larger R for the same period → less lift per degree. It meets the target <b>only with feet shifted outboard</b>.</div>
+      <div class="card B"><b class="vB">B</b>: needs no lift. Its roll only <b>unloads</b> the swing foot (contact near the inner edge).</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.3 per variant · C trade-offs</span><span class="pg"></span></footer>
+  <aside class="notes">R controls two things at once, and they pull in opposite directions. A smaller R gives more lift per degree of roll but makes the rock slower, while a larger R rocks faster but flatter. The design rule is to pick R from the timing first, so the rock matches the natural leg swing. Then we check the lift; if it is under 10 mm we first move the feet outward and only then accept a smaller R and a slower gait. Because the feet are part of the mass, the CAD is rebuilt and the loop repeats until R settles. C shows the trade-off: its higher CoM forces a bigger R, so it only meets the target with its feet shifted outboard.</aside>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="slide" data-title="Who pushes the robot sideways?">
+  <header><div class="kicker">Main risk</div><h1>Who pushes the robot sideways? <span class="q">(the pumping problem)</span></h1></header>
+  <div class="body cols-2">
+    <div class="stack">
+    <div class="svgwrap" style="flex:1">
+      <svg width="720" height="580" viewBox="0 0 720 580" aria-label="pumping by hip asymmetry">
+        <!-- side view inset -->
+        <text x="20" y="30" font-size="19" fill="#475569">side view: one leg vertical, one at α</text>
+        <line x1="20" y1="260" x2="330" y2="260" stroke="#64748b" stroke-width="3"/>
+        <circle cx="170" cy="60" r="9" fill="#0f172a"/>
+        <line x1="170" y1="60" x2="170" y2="256" stroke="#0e7490" stroke-width="9"/>
+        <line x1="170" y1="60" x2="240" y2="240" stroke="#0e7490" stroke-width="9" opacity=".55"/>
+        <line x1="240" y1="240" x2="300" y2="240" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="280" y1="240" x2="280" y2="258" stroke="#be123c" stroke-width="3"/>
+        <text x="288" y="236" font-size="20" fill="#be123c">dz</text>
+        <path d="M170,120 A60,60 0 0,0 193,116" fill="none" stroke="#475569" stroke-width="2"/>
+        <text x="190" y="140" font-size="20">α</text>
+        <text x="120" y="170" font-size="20">L</text>
+        <!-- front view tilted -->
+        <text x="370" y="30" font-size="19" fill="#475569">front view: result</text>
+        <line x1="370" y1="540" x2="710" y2="540" stroke="#64748b" stroke-width="3"/>
+        <g transform="rotate(-6 600 536)">
+          <rect x="470" y="300" width="160" height="110" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+          <line x1="490" y1="410" x2="490" y2="536" stroke="#0e7490" stroke-width="10" opacity=".55"/>
+          <line x1="610" y1="410" x2="610" y2="536" stroke="#0e7490" stroke-width="10"/>
+          <line x1="550" y1="280" x2="550" y2="540" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+        </g>
+        <line x1="550" y1="245" x2="550" y2="540" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="600" y="270" font-size="22">static roll</text>
+        <text x="380" y="568" font-size="18" fill="#475569">the "shorter" leg side drops → body tilts</text>
+      </svg>
+    </div>
+      <div class="eqbox"><div class="small">Gap crossing between the feet <span class="tag drv">model form (derived)</span>:
+        \(e=\dfrac{J_o-2 m b^2}{J_o}\), \(J_o=I_{xx}+m(b^2+h^2)\), b = y<sub>in</sub>; energy kept \(e^2\). Restitution <span class="num">0.976</span> (A).</div></div>
+    </div>
+    <div class="stack">
+      <p>No motor acts sideways. The only lever: a tilted straight leg is "shorter" vertically.</p>
+      <div class="eqbox"><div class="eq">$$dz=(L-r_s)(1-\cos\alpha)$$</div></div>
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>dz (mm)</td><td class="n">4.37</td><td class="n">0.68</td><td class="n">4.37</td></tr>
+        <tr><td>static roll from dz</td><td class="n">2.67°</td><td class="n">0.59°</td><td class="n">2.51°</td></tr>
+        <tr><td>roll needed</td><td class="n">5.70°</td><td class="n">2.68°</td><td class="n">5.36°</td></tr>
+        <tr><td>loss per gap crossing</td><td class="n">4.7 %</td><td class="n">2.0 %</td><td class="n">4.8 %</td></tr>
+      </table>
+      <div class="card key"><b>Consequence:</b> the roll must <b>build up over a few strides</b>, like pushing a swing. This is A's main risk: simulate it first.</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md "Findings about the concept" · §4.3 pumping rows</span><span class="pg"></span></footer>
+  <aside class="notes">This is the honest weak point of the concept. Tilting one leg forward makes it slightly shorter vertically, by dz; in double support that drops one side of the body and rolls the robot a little. For A that gives only 2.67° of roll, while 5.70° is needed to lift the foot enough. The good news is that very little energy is lost each time the contact crosses between the feet, about 4.7 % for A. So the roll can grow over several strides if the hips push in rhythm, like pumping a playground swing. Whether that really works with our servos is the first thing the simulation team should test.</aside>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="slide" data-title="How does the robot move? (gait cycle)">
+  <header><div class="kicker">Gait</div><h1>How does the robot move through one stride?</h1></header>
+  <div class="body" style="grid-template-columns:1.45fr 1fr">
+    <div class="svgwrap">
+      <svg width="900" height="600" viewBox="0 0 900 600" aria-label="gait timeline">
+        <!-- axes: t from 0 to 1.24 s over x 110..860 ; roll axis y center 180, amplitude 110px = 5.70 deg -->
+        <line x1="110" y1="60" x2="110" y2="300" stroke="#334155" stroke-width="2"/>
+        <line x1="110" y1="180" x2="870" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="30" y="40" font-size="19" font-weight="700">roll φ (deg)</text>
+        <text x="100" y="76" font-size="17" text-anchor="end" class="mono">+5.70</text>
+        <text x="100" y="186" font-size="17" text-anchor="end" class="mono">0</text>
+        <text x="100" y="296" font-size="17" text-anchor="end" class="mono">−5.70</text>
+        <path id="gaitRoll" d="" fill="none" stroke="#0e7490" stroke-width="4"/>
+        <text x="300" y="58" font-size="17" fill="#0e7490">rolled onto LEFT foot</text>
+        <text x="866" y="306" font-size="17" fill="#0e7490" text-anchor="end">rolled onto RIGHT foot</text>
+        <!-- swing windows -->
+        <rect id="sw1" x="0" y="350" width="0" height="40" rx="6" fill="#0e7490" opacity=".18"/>
+        <rect id="sw2" x="0" y="420" width="0" height="40" rx="6" fill="#0e7490" opacity=".18"/>
+        <text x="20" y="376" font-size="18">right leg</text><text x="20" y="446" font-size="18">left leg</text>
+        <g id="gaitBars"></g>
+        <text x="20" y="506" font-size="18">L switch</text><text x="20" y="546" font-size="18">R switch</text>
+        <g id="gaitSw"></g>
+        <!-- time axis -->
+        <line x1="110" y1="570" x2="870" y2="570" stroke="#334155" stroke-width="2"/>
+        <g id="gaitTicks" font-size="17" class="mono"></g>
+        <text x="672" y="592" font-size="18" text-anchor="middle">time t (s)</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <table>
+        <tr><th colspan="2" class="A">Variant A, nominal step</th></tr>
+        <tr><td>step period</td><td class="n">0.62 s</td></tr>
+        <tr><td>swing time (min-jerk, <span class="num">85 %</span> of the step)</td><td class="n">0.53 s</td></tr>
+        <tr><td>step half-angle α</td><td class="n">12°</td></tr>
+        <tr><td>step length / speed</td><td class="n">187 mm / 0.30 m/s</td></tr>
+      </table>
+      <ol class="small" style="font-size:21px">
+        <li>Hips shift weight: the robot rolls onto the <b>left</b> foot.</li>
+        <li>The right foot lifts, and the right hip servo swings it forward.</li>
+        <li>The swing foot lands while the robot rolls back: R switch ON.</li>
+        <li>Mirror for the other leg. One rock = two steps.</li>
+      </ol>
+      <p class="small">The controller's state machine (proposal Fig. 1) steps through L stance → R stance using these switch events; the IMU roll is the backup trigger.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.2 (nominal step) · comparison table · proposal Sec. 4.2</span><span class="pg"></span></footer>
+  <aside class="notes">This timeline puts the pieces together for one stride of variant A. The roll angle follows a slow wave with a period of about 1.24 s; at its left peak the right foot is off the ground and swings forward, and at its right peak the left foot does. Each swing takes 0.53 s inside a 0.62 s step, using a smooth minimum-jerk profile that avoids jerky servo commands. The contact switches give clean events, ON when a foot carries load, and the gait state machine from the proposal advances on those events. The nominal step is 187 mm at about 0.30 m/s.</aside>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="slide" data-title="What does a stride look like from the side?" id="slide-stride">
+  <header><div class="kicker">Sagittal motion · animation</div><h1>What does a stride look like from the side?</h1></header>
+  <div class="body" style="grid-template-columns:1.45fr 1fr;gap:26px">
+    <div class="stack" style="gap:8px">
+      <div class="svgwrap" style="flex:1"><svg id="strideSvg" width="900" height="590" viewBox="0 0 900 590" aria-label="stride animation, side view"></svg></div>
+      <div class="ctlrow"><button class="anim-ctl" data-anim="stride">❚❚ Pause</button><span class="small">Variant A, side view, kinematic sketch: stance leg rolls on its sole, swing leg follows a min-jerk path.</span></div>
+    </div>
+    <div class="stack">
+      <p>Soles are also curved <b>front-to-back</b> (radius <b>r<sub>s</sub></b>). The stance leg <b>rolls</b> over its sole like a wheel segment, so the hip moves smoothly and its height changes little.</p>
+      <div class="eqbox"><div class="small">Hip height while rolling (θ = stance-leg angle) <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$z_{hip}=r_s+(L-r_s)\cos\theta$$</div></div>
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>r<sub>s</sub> / foot length (mm)</td><td class="n">250 / 164</td><td class="n">380 / 190</td><td class="n">250 / 164</td></tr>
+        <tr><td>half-angle α</td><td class="n">12°</td><td class="n">8°</td><td class="n">12°</td></tr>
+        <tr><td>step length (mm)</td><td class="n">187</td><td class="n">125</td><td class="n">187</td></tr>
+      </table>
+      <p class="small">Here the swing foot only skims the floor: its lift comes from the sideways roll (slide 9).</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.3 (r_s, foot length) · comparison table · assumptions (min-jerk)</span><span class="pg"></span></footer>
+  <aside class="notes">Now look from the side. The stance leg is the darker one: its curved sole rolls on the floor, which carries the hip forward like the rim of a wheel. The swing leg moves from behind to in front with a minimum-jerk profile while the robot is rolled sideways. In this view the swing foot only skims the floor, because the real lift comes from the sideways roll we saw on slide 9. The rolling sole also keeps hip height changes small, which is why a 4° timing error only costs 0.49 mm of clearance for A.</aside>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="slide" data-title="How much torque does a hip servo need?" id="slide-torque">
+  <header><div class="kicker">Servo load · animation</div><h1>How much torque does a hip servo need?</h1></header>
+  <div class="body" style="grid-template-columns:1.5fr 1fr;gap:24px">
+    <div class="stack" style="gap:8px">
+      <div class="svgwrap" style="flex:1"><svg id="torqueSvg" width="930" height="560" viewBox="0 0 930 560" aria-label="hip torque versus time"></svg></div>
+      <div class="ctlrow"><button class="anim-ctl" data-anim="torque">❚❚ Pause</button>
+        <button class="btn-sel A on" data-tv="A">A</button><button class="btn-sel B on" data-tv="B">B</button><button class="btn-sel C on" data-tv="C">C</button>
+        <span class="small">Test-1 swing: <span class="num">40°</span> in <span class="num">0.30 s</span>, shown in slow motion</span></div>
+    </div>
+    <div class="stack">
+      <div class="eqbox"><div class="small">Swinging leg about the hip <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$\tau=\underbrace{I_{hip}\ddot q}_{\text{accelerate}}+\underbrace{m g d\sin q}_{\text{gravity}},\quad I_{hip}=I_{cm}+m d^2$$</div>
+        <div class="small">Min-jerk path: \(q=q_0+\Delta(10s^3-15s^4+6s^5)\), \(s=t/T\)</div></div>
+      <table>
+        <tr><th>leg</th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>m (kg)</td><td class="n">0.281</td><td class="n">0.398</td><td class="n">0.349</td></tr>
+        <tr><td>d (mm)</td><td class="n">251</td><td class="n">254</td><td class="n">245</td></tr>
+        <tr><td>I<sub>cm</sub> (kg m²)</td><td class="n">0.0105</td><td class="n">0.0127</td><td class="n">0.0116</td></tr>
+        <tr><td><b>peak τ (N·m)</b></td><td class="n"><b>1.06</b></td><td class="n"><b>1.43</b></td><td class="n"><b>1.21</b></td></tr>
+      </table>
+      <p class="small">The peak comes at the start and end of the swing, where acceleration is largest. Gravity slightly <i>reduces</i> it there. The <b>stance</b> servo feels the reaction: swinging one leg pushes the torso back.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.1 (leg mass, CoM, I) · §4.2 (suspended swing row)</span><span class="pg"></span></footer>
+  <aside class="notes">The hardest load case for a hip servo is the bench test from the proposal: swing a hanging leg through 40° in 0.30 s. The torque has two parts: the inertia term, which is large while the leg speeds up and slows down, and the gravity term, which depends on how far the leg hangs off vertical. Feeding each leg's mass, CoM distance and inertia from the CAD into this formula reproduces the report's peaks: 1.06 N·m for A, 1.43 for B and 1.21 for C. B is the highest because its printed truss legs and longer feet are the heaviest. Notice the peaks sit near the start and end of the motion, where the leg is accelerated hardest.</aside>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="slide" data-title="Is the DS3235 servo enough?">
+  <header><div class="kicker">Servo check</div><h1>Is the DS3235 servo strong and fast enough?</h1></header>
+  <div class="body" style="grid-template-columns:1.1fr 1fr">
+    <div class="svgwrap">
+      <svg width="760" height="580" viewBox="0 0 760 580" aria-label="peak torque bar chart">
+        <!-- y axis 0..3.5 N m mapped to 500..60 -->
+        <line x1="110" y1="60" x2="110" y2="500" stroke="#334155" stroke-width="2"/>
+        <line x1="110" y1="500" x2="720" y2="500" stroke="#334155" stroke-width="2"/>
+        <g font-size="16" class="mono" text-anchor="end">
+          <text x="100" y="505">0</text><text x="100" y="379">1.0</text><text x="100" y="254">2.0</text><text x="100" y="128">3.0</text>
+        </g>
+        <g stroke="#e2e8f0"><line x1="110" y1="374" x2="720" y2="374"/><line x1="110" y1="249" x2="720" y2="249"/><line x1="110" y1="123" x2="720" y2="123"/></g>
+        <text transform="translate(34,330) rotate(-90)" font-size="19" text-anchor="middle">hip torque τ (N·m)</text>
+        <!-- stall line 3.14 -> y = 500 - 3.14*125.7 = 105.3 -->
+        <line x1="110" y1="105" x2="720" y2="105" stroke="#0f172a" stroke-width="3"/>
+        <text x="716" y="96" font-size="18" text-anchor="end" font-weight="700">stall at 6.0 V: 3.14 N·m</text>
+        <line x1="110" y1="303" x2="720" y2="303" stroke="#0f172a" stroke-width="2" stroke-dasharray="8 6"/>
+        <text x="716" y="294" font-size="18" text-anchor="end">stall ÷ 2 (SF = 2 limit)</text>
+        <!-- bars: A 1.06 -> h=133 ; B 1.43 -> 180 ; C 1.21 -> 152 -->
+        <rect x="170" y="367" width="110" height="133" fill="#0e7490"/><text x="225" y="395" text-anchor="middle" class="mono" font-size="20" fill="#fff" font-weight="700">1.06</text>
+        <rect x="350" y="320" width="110" height="180" fill="#c2410c"/><text x="405" y="348" text-anchor="middle" class="mono" font-size="20" fill="#fff" font-weight="700">1.43</text>
+        <rect x="530" y="348" width="110" height="152" fill="#7c3aed"/><text x="585" y="376" text-anchor="middle" class="mono" font-size="20" fill="#fff" font-weight="700">1.21</text>
+        <g font-size="19" text-anchor="middle"><text x="225" y="530">A</text><text x="405" y="530">B</text><text x="585" y="530">C</text></g>
+        <text x="415" y="566" font-size="18" text-anchor="middle">variant (peak over all load cases)</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <div class="eqbox"><div class="eq">$$SF=\frac{\tau_{stall}}{\tau_{peak}}\;\ge\;2$$</div></div>
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td><b>DS3235 at 6.0 V</b></td><td class="n"><b>2.96</b></td><td class="n"><b>2.20</b></td><td class="n"><b>2.59</b></td></tr>
+        <tr><td>MG996R class</td><td class="n">0.92</td><td class="n">0.69</td><td class="n">0.81</td></tr>
+        <tr><td>20 kg cm class</td><td class="n">1.85</td><td class="n">1.37</td><td class="n">1.62</td></tr>
+        <tr><td>speed use, Test-1 swing</td><td class="n">0.56</td><td class="n">0.62</td><td class="n">0.58</td></tr>
+        <tr><td>normal walking, max (N·m)</td><td class="n">0.25</td><td class="n">0.46</td><td class="n">0.54</td></tr>
+      </table>
+      <p class="small">6.0 V rail: a 2S pack sags during discharge, and 6.0 V is the highest datasheet point a buck regulator can hold. Speed use = required ÷ available speed on the servo's torque–speed line, so it must stay below 1.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.2 (all variants) · decision 6</span><span class="pg"></span></footer>
+  <aside class="notes">The rule from the brief is a safety factor of at least two against the stall torque at the actual supply voltage. With the 6.0 V rail the DS3235 stalls at 3.14 N·m, so all three variants pass: 2.96 for A, 2.20 for B and 2.59 for C. A cheaper MG996R-class servo would fail outright, with factors below one, and a 20 kg·cm class would fail the ×2 rule for every variant. Speed also matters for a position servo, and even the fast test swing uses at most 0.62 of the available speed. In normal walking the servos are lightly loaded, at most 0.54 N·m, which leaves headroom for recovery steps.</aside>
+</section>
+
+<!-- ============================================================ 16 -->
+<section class="slide" data-title="Why is each hip supported on both sides?">
+  <header><div class="kicker">Hip joint</div><h1>Why is each hip supported on both sides?</h1></header>
+  <div class="body" style="grid-template-columns:1.45fr 1fr">
+    <div class="svgwrap">
+      <svg width="880" height="600" viewBox="0 0 880 600" aria-label="hip joint section">
+        <defs><marker id="arrF" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker></defs>
+        <text x="20" y="26" font-size="18" fill="#475569">section through one hip: mid-plane on the left → outboard on the right</text>
+        <!-- yoke arm back to the hip block -->
+        <path d="M530,120 L530,62 L150,62 L150,140" fill="none" stroke="#2563eb" stroke-width="10" opacity=".35"/>
+        <text x="340" y="54" font-size="17" text-anchor="middle" fill="#1d4ed8">yoke arms → hip block (4 screws)</text>
+        <!-- hip block + servo -->
+        <rect x="30" y="140" width="220" height="220" rx="10" fill="#dbeafe" stroke="#334155" stroke-width="2.5"/>
+        <text x="44" y="166" font-size="18" font-weight="700">hip block</text>
+        <rect x="56" y="186" width="168" height="110" rx="8" fill="#1e3a8a"/><text x="140" y="247" font-size="19" fill="#fff" text-anchor="middle" font-weight="700">DS3235</text>
+        <!-- spline, horn, adapter, hub -->
+        <rect x="224" y="221" width="40" height="18" fill="#94a3b8" stroke="#334155"/>
+        <rect x="264" y="176" width="26" height="108" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+        <rect x="290" y="160" width="34" height="140" fill="#86efac" stroke="#334155" stroke-width="1.5"/>
+        <rect x="324" y="140" width="140" height="180" rx="16" fill="#fde68a" stroke="#334155" stroke-width="2.5"/>
+        <rect x="364" y="320" width="60" height="230" fill="#0e7490" opacity=".85"/>
+        <!-- M8 bolt (head captured in hub), shank through bearing -->
+        <rect x="326" y="210" width="18" height="40" fill="#475569"/>
+        <rect x="344" y="222" width="312" height="16" fill="#64748b"/>
+        <!-- yoke plate + 608 + spacer + nut -->
+        <rect x="500" y="120" width="60" height="230" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="2.5"/>
+        <rect x="506" y="198" width="48" height="64" fill="#e5e7eb" stroke="#111827" stroke-width="1.5"/>
+        <rect x="560" y="212" width="22" height="36" fill="#cbd5e1" stroke="#334155"/>
+        <rect x="582" y="206" width="30" height="48" fill="#475569"/>
+        <line x1="20" y1="230" x2="860" y2="230" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="10 6"/>
+        <text x="860" y="218" font-size="17" text-anchor="end" fill="#475569">hip axis</text>
+        <!-- labels with leaders -->
+        <g font-size="17" stroke-width="1.2">
+          <line x1="244" y1="220" x2="232" y2="104" stroke="#475569"/><text x="190" y="98" class="halo">spline</text>
+          <line x1="277" y1="176" x2="282" y2="128" stroke="#475569"/><text x="246" y="122" class="halo">metal horn</text>
+          <line x1="307" y1="160" x2="330" y2="104" stroke="#475569"/><text x="300" y="98" class="halo">horn adapter</text>
+          <text x="394" y="182" text-anchor="middle" font-weight="700">leg hub</text>
+          <line x1="335" y1="250" x2="300" y2="392" stroke="#475569"/><text x="236" y="410" class="halo">M8 head (captured)</text>
+          <line x1="530" y1="262" x2="560" y2="392" stroke="#475569"/><text x="520" y="410" class="halo">608ZZ bearing</text>
+          <line x1="597" y1="254" x2="680" y2="300" stroke="#475569"/><text x="640" y="318" class="halo">spacer + nyloc</text>
+          <text x="530" y="372" text-anchor="middle" font-weight="700">yoke plate</text>
+          <text x="440" y="520" class="halo">leg</text>
+        </g>
+        <!-- load paths -->
+        <line x1="394" y1="545" x2="394" y2="330" stroke="#be123c" stroke-width="4" marker-end="url(#arrF)"/>
+        <path d="M380,262 C340,262 300,250 268,240" fill="none" stroke="#be123c" stroke-width="3" marker-end="url(#arrF)"/>
+        <path d="M410,262 C450,262 490,252 522,240" fill="none" stroke="#be123c" stroke-width="3" marker-end="url(#arrF)"/>
+        <g font-size="18" fill="#be123c" font-weight="700"><text x="560" y="470">leg loads split:</text></g>
+        <g font-size="18" fill="#be123c"><text x="560" y="496">spline path + bearing path,</text><text x="560" y="522">so the servo shaft is never</text><text x="560" y="548">the only support</text></g>
+      </svg>
+    </div>
+    <div class="stack">
+      <p>A fall puts large bending loads into the leg. A servo output shaft is not designed for that.</p>
+      <ul class="small" style="font-size:22px">
+        <li>One side: <b>servo spline → metal horn → printed horn adapter → hub</b>.</li>
+        <li>Other side: <b>M8 shank in a 608ZZ bearing</b> held by the yoke.</li>
+        <li><b>Hard stops</b> on the yoke arms at <span class="num">±34°</span>. The gait needs <span class="num">±30°</span>.</li>
+      </ul>
+      <table>
+        <tr><th colspan="2" class="A">Hard stop, CAD check (A)</th></tr>
+        <tr><td>q = 33.00° → gap</td><td class="n">0.345 mm</td></tr>
+        <tr><td>q = 34.00° → gap</td><td class="n">0.000 mm</td></tr>
+        <tr><td>q = 35.00° → overlap</td><td class="n">293.6 mm³</td></tr>
+      </table>
+      <div class="eqbox"><div class="small">Stop force at stall: \(F=\tau_{stall}/r\) → about <span class="num">105 N</span> at <span class="num">30 mm</span> from the axis.</div></div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.4 · decision 3 (horn adapter)</span><span class="pg"></span></footer>
+  <aside class="notes">Each hip is held on both sides so that fall loads do not go only through the servo shaft. On the inside, the servo spline drives the leg through a metal horn and a printed adapter; on the outside, an M8 bolt that turns with the leg runs in a 608 bearing held by the yoke. The yoke also carries mechanical hard stops at ±34°, just beyond the ±30° the gait needs. The CAD check confirms the stop works: a 0.345 mm gap at 33°, contact at exactly 34°, and solid overlap if you try to go to 35°. The printed horn adapter exists because the horn's bolt pattern is unverified and collided with the M8 bolt head; it is the only part to reprint once the horn is measured.</aside>
+</section>
+
+<!-- ============================================================ 17 -->
+<section class="slide" data-title="How does the foot know it touches the ground?" id="slide-switch">
+  <header><div class="kicker">Contact sensing · interactive</div><h1>How does the foot know it touches the ground?</h1></header>
+  <div class="body" style="grid-template-columns:1.05fr 1fr;gap:26px">
+    <div class="stack" style="gap:8px">
+      <div class="svgwrap"><svg id="footSvg" width="760" height="330" viewBox="0 0 760 330" aria-label="foot section with hinged shoe"></svg></div>
+      <div class="svgwrap"><svg id="swChart" width="760" height="300" viewBox="0 0 760 300" aria-label="load to trigger versus contact position"></svg></div>
+      <div class="ctlrow"><button class="anim-ctl" data-anim="switch">❚❚ Pause</button><span class="small">contact point:</span>
+        <button class="btn-sel" data-row="0">1</button><button class="btn-sel" data-row="1">2</button><button class="btn-sel" data-row="2">3</button><button class="btn-sel" data-row="3">4</button><button class="btn-sel" data-row="4">5</button></div>
+    </div>
+    <div class="stack">
+      <p>The sole (<b>shoe</b>) is <b>hinged at its outer edge</b>. Ground load rotates it up until it hits an <b>M3 set screw</b> near the inner edge. The C-168 switch beside the screw clicks, but the <b>screw</b>, not the switch, carries the weight.</p>
+      <div class="eqbox"><div class="small">Moment balance about the hinge <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$N\,(y_h-y_c)\;\ge\;M_{open}$$</div>
+        <div class="small">M<sub>open</sub>: spring + switch + shoe weight. Load × lever is the same for every row of the report's table.</div></div>
+      <div id="swReadout" class="card A" style="font-size:22px"></div>
+      <p class="small">Available (A): <span class="num">7.9 N</span> in double support (margin <span class="num">2.9×</span>), <span class="num">15.9 N</span> in single support (margin <span class="num">2.7×</span>). Spring preload <span class="num">1.5 N</span>, rate <span class="num">0.3 N/mm</span>, switch force <span class="num">0.5 N</span><span class="tag unv">unverified</span></p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.5 (variant A table) · assumptions (switch)</span><span class="pg"></span></footer>
+  <aside class="notes">The contact switch must never carry the robot's weight, and it must trigger wherever the curved sole touches. The solution is a lever: the sole is hinged at its outer edge, so any ground force creates a moment about that hinge and swings the sole up against an adjustable set screw, and the switch sits right next to that screw. The closer the contact is to the hinge, the shorter the lever and the more load it takes, which is why the required load rises from 2.70 N at the inner edge to 5.95 N at the foot centre. Even in the worst case there is a margin of 2.7 to 2.9 times. These numbers use an unverified switch force and a spring we still have to buy, so the switch coupon must confirm them.</aside>
+</section>
+
+<!-- ============================================================ 18 -->
+<section class="slide" data-title="What are the three variants?">
+  <header><div class="kicker">Variants</div><h1>What are the three variants, and how do they differ?</h1></header>
+  <div class="body cols-3" style="gap:24px">
+    <div class="stack" style="gap:10px">
+      <figure class="render" style="flex:1"><div class="imgwrap"><img src="out/A/renders/iso.png" alt="Variant A iso render" onerror="this.parentNode.classList.add('missing')"><div class="fallback"><code>out/A/renders/iso.png</code><span>Variant A – iso render (image not found)</span></div></div><figcaption><code>out/A/renders/iso.png</code></figcaption></figure>
+      <div class="card A" style="font-size:21px"><b><span class="chip A">A</span> Keel Rocker</b><br>Al tube legs · battery in a keel below the hips · rocking<br><span class="num">1.620 kg</span> · CoM <span class="num">370 mm</span> · SF <span class="num">2.96</span></div>
+    </div>
+    <div class="stack" style="gap:10px">
+      <figure class="render" style="flex:1"><div class="imgwrap"><img src="out/B/renders/iso.png" alt="Variant B iso render" onerror="this.parentNode.classList.add('missing')"><div class="fallback"><code>out/B/renders/iso.png</code><span>Variant B – iso render (image not found)</span></div></div><figcaption><code>out/B/renders/iso.png</code></figcaption></figure>
+      <div class="card B" style="font-size:21px"><b><span class="chip B">B</span> Tower Glider</b><br>printed truss legs · battery on top · shuffling on PTFE<br><span class="num">1.921 kg</span> · CoM <span class="num">401 mm</span> · SF <span class="num">2.20</span></div>
+    </div>
+    <div class="stack" style="gap:10px">
+      <figure class="render" style="flex:1"><div class="imgwrap"><img src="out/C/renders/iso.png" alt="Variant C iso render" onerror="this.parentNode.classList.add('missing')"><div class="fallback"><code>out/C/renders/iso.png</code><span>Variant C – iso render (image not found)</span></div></div><figcaption><code>out/C/renders/iso.png</code></figcaption></figure>
+      <div class="card C" style="font-size:21px"><b><span class="chip C">C</span> Shell Rocker</b><br>printed shell legs · battery just above the hips · rocking<br><span class="num">1.840 kg</span> · CoM <span class="num">400 mm</span> · SF <span class="num">2.59</span></div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md per-variant concept · comparison table</span><span class="pg"></span></footer>
+  <aside class="notes">The three variants share the same hip module and the same foot and switch design; they differ in two or three fundamental choices. A uses aluminium tube legs, hangs the battery in a keel below the hips and lifts its feet by rocking. B uses fully printed truss legs, puts the battery on top and shuffles on slippery PTFE soles instead of lifting. C uses printed closed-shell legs, puts the battery just above the hips and rocks like A. Comparing A and C isolates the effect of battery height and leg structure, while B tests the completely different shuffling strategy.</aside>
+</section>
+
+<!-- ============================================================ 19 -->
+<section class="slide" data-title="How does battery height change the physics?">
+  <header><div class="kicker">Mass distribution</div><h1>How does battery height change the physics?</h1></header>
+  <div class="body" style="grid-template-columns:1.2fr 1fr">
+    <div class="svgwrap">
+      <svg width="820" height="600" viewBox="0 0 820 600" aria-label="battery position and torso CoM">
+        <!-- scale: z mm -> y px : y = 560 - z*0.62 ; hip axis z=450 drawn as reference line labelled only 'hip axis' -->
+        <line x1="40" y1="281" x2="800" y2="281" stroke="#334155" stroke-width="2" stroke-dasharray="10 6"/><text x="44" y="272" font-size="18" fill="#334155">hip axis</text>
+        <line x1="40" y1="560" x2="800" y2="560" stroke="#64748b" stroke-width="3"/><text x="44" y="584" font-size="18" fill="#64748b">ground</text>
+        <!-- A: hip block z 406..476, keel z 232..406, battery centre 252, torso CoM +11 -->
+        <g>
+          <rect x="140" y="265" width="110" height="43" rx="8" fill="#e2e8f0" stroke="#0e7490" stroke-width="2.5"/>
+          <rect x="183" y="308" width="24" height="108" fill="#cffafe" stroke="#0e7490" stroke-width="2"/>
+          <rect x="179" y="393" width="32" height="22" fill="#facc15" stroke="#a16207"/>
+          <rect x="188" y="135" width="14" height="130" fill="#f1f5f9" stroke="#94a3b8"/>
+          <line x1="164" y1="404" x2="164" y2="560" stroke="#475569" stroke-width="1.5"/><text x="120" y="490" font-size="17" class="mono">252</text>
+          <circle cx="195" cy="274" r="9" fill="#0e7490"/><text x="210" y="262" font-size="17" class="mono" fill="#0e7490">+11</text>
+          <text x="195" y="118" text-anchor="middle" font-size="22" font-weight="700" fill="#0e7490">A</text>
+        </g>
+        <!-- B: tower + head z 476..696, battery centre 710, torso CoM +95 -->
+        <g>
+          <rect x="360" y="265" width="110" height="43" rx="8" fill="#e2e8f0" stroke="#c2410c" stroke-width="2.5"/>
+          <rect x="370" y="128" width="90" height="137" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+          <rect x="381" y="108" width="68" height="22" fill="#facc15" stroke="#a16207"/>
+          <line x1="350" y1="119" x2="350" y2="560" stroke="#475569" stroke-width="1.5"/><text x="300" y="340" font-size="17" class="mono">710</text>
+          <circle cx="415" cy="222" r="9" fill="#c2410c"/><text x="430" y="216" font-size="17" class="mono" fill="#c2410c">+95</text>
+          <text x="415" y="90" text-anchor="middle" font-size="22" font-weight="700" fill="#c2410c">B</text>
+        </g>
+        <!-- C: battery bay on the hip block (centre 487), capsule above, torso CoM +69 -->
+        <g>
+          <rect x="580" y="265" width="110" height="43" rx="8" fill="#e2e8f0" stroke="#7c3aed" stroke-width="2.5"/>
+          <rect x="590" y="249" width="90" height="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <rect x="601" y="251" width="68" height="13" fill="#facc15" stroke="#a16207"/>
+          <rect x="590" y="131" width="90" height="118" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <line x1="570" y1="258" x2="570" y2="560" stroke="#475569" stroke-width="1.5"/><text x="520" y="420" font-size="17" class="mono">487</text>
+          <circle cx="635" cy="238" r="9" fill="#7c3aed"/><text x="650" y="232" font-size="17" class="mono" fill="#7c3aed">+69</text>
+          <text x="635" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#7c3aed">C</text>
+        </g>
+        <g font-size="17" fill="#475569"><rect x="560" y="470" width="20" height="12" fill="#facc15" stroke="#a16207"/><text x="588" y="481">battery (centre height, mm)</text>
+        <circle cx="570" cy="505" r="7" fill="#334155"/><text x="588" y="511">torso CoM vs hip axis (mm)</text></g>
+      </svg>
+    </div>
+    <div class="stack">
+      <p>The stance servo must hold the torso upright. A torso CoM <b>above</b> the hip axis acts like an inverted pendulum and costs torque whenever the robot leans.</p>
+      <div class="eqbox"><div class="small">Static hold (torso lean ψ, swing leg at θ) <span class="tag drv">model form (derived)</span></div>
+        <div class="eq">$$\tau_{hold}=m_t g\,l_t\sin\psi+m_l g\,d\sin\theta$$</div>
+        <div class="small">ψ = <span class="num">15°</span>, θ = <span class="num">20°</span>, l<sub>t</sub> = torso CoM above the hip</div></div>
+      <table>
+        <tr><th></th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>torso CoM vs hip (mm)</td><td class="n">+11</td><td class="n">+95</td><td class="n">+69</td></tr>
+        <tr><td>static hold (N·m)</td><td class="n">0.27</td><td class="n">0.61</td><td class="n">0.49</td></tr>
+        <tr><td>whole CoM h (mm)</td><td class="n">370</td><td class="n">401</td><td class="n">400</td></tr>
+        <tr><td>R needed (mm)</td><td class="n">825.1</td><td class="n">958.9</td><td class="n">908.9</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md §4.1, §4.2 (static hold), §4.6 (battery centre)</span><span class="pg"></span></footer>
+  <aside class="notes">Battery placement is the biggest lever on the physics because the battery is one of the heaviest parts. In A the battery hangs in a keel below the hips, which pulls the torso's centre of mass almost onto the hip axis, just 11 mm above it. Holding the torso then costs almost nothing, 0.27 N·m in the static lean case, and the whole robot's CoM stays lowest at 370 mm. Put the battery on top as in B and the torso CoM moves 95 mm above the hip; the holding torque more than doubles and the feet need a larger radius. C sits in between on every row.</aside>
+</section>
+
+<!-- ============================================================ 20 -->
+<section class="slide" data-title="How does B shuffle?">
+  <header><div class="kicker">Variant B</div><h1>How does B shuffle, and where does it stop working?</h1></header>
+  <div class="body cols-2">
+    <div class="svgwrap">
+      <svg width="720" height="575" viewBox="0 0 720 575" aria-label="friction at the stance foot">
+        <defs><marker id="arrF2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker></defs>
+        <text x="20" y="30" font-size="19" fill="#475569">stance foot: the floor force must stay inside the friction cone</text>
+        <line x1="40" y1="300" x2="680" y2="300" stroke="#64748b" stroke-width="3"/>
+        <path d="M200,296 Q300,306 400,296" fill="none" stroke="#c2410c" stroke-width="12"/>
+        <path d="M300,300 L200,120 L400,120 z" fill="#c2410c" opacity=".12" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="300" y1="300" x2="300" y2="120" stroke="#be123c" stroke-width="4" marker-end="url(#arrF2)"/><text x="308" y="140" font-size="21" fill="#be123c">F<tspan baseline-shift="sub" font-size="15">z</tspan></text>
+        <line x1="300" y1="300" x2="360" y2="300" stroke="#be123c" stroke-width="4" marker-end="url(#arrF2)"/><text x="350" y="330" font-size="21" fill="#be123c">F<tspan baseline-shift="sub" font-size="15">x</tspan></text>
+        <text x="410" y="130" font-size="19" fill="#c2410c">slope = μ</text>
+        <!-- ratio bars: axis 0..0.18 over x 120..660 -->
+        <line x1="120" y1="380" x2="120" y2="520" stroke="#334155" stroke-width="2"/>
+        <line x1="120" y1="520" x2="680" y2="520" stroke="#334155" stroke-width="2"/>
+        <text x="400" y="552" font-size="18" text-anchor="middle">required |F<tspan baseline-shift="sub" font-size="13">x</tspan>/F<tspan baseline-shift="sub" font-size="13">z</tspan>| (dimensionless)</text>
+        <rect x="120" y="400" width="93" height="34" fill="#c2410c" opacity=".55"/><text x="20" y="423" font-size="17">nominal</text><text x="220" y="423" font-size="17" class="mono">0.030</text>
+        <rect x="120" y="460" width="457" height="34" fill="#c2410c"/><text x="20" y="483" font-size="17">recovery</text><text x="586" y="483" font-size="17" class="mono">0.147</text>
+        <line x1="586" y1="380" x2="586" y2="520" stroke="#0f172a" stroke-width="3" stroke-dasharray="7 5"/><text x="592" y="396" font-size="17">μ<tspan baseline-shift="sub" font-size="12">PTFE</tspan> 0.15</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <p>B rolls only <span class="num">2.68°</span>, just enough to <b>unload</b> the swing foot (lift <span class="num">3.33 mm</span> in CAD). The swing foot then <b>slides</b> on PTFE tape instead of lifting.</p>
+      <div class="eqbox"><div class="small">No slip while (Coulomb friction)</div><div class="eq">$$\left|\frac{F_x}{F_z}\right| \le \mu$$</div></div>
+      <table>
+        <tr><th colspan="2" class="B">Variant B</th></tr>
+        <tr><td>slip margin μ/required, nominal</td><td class="n">4.9</td></tr>
+        <tr><td>slip margin, recovery step</td><td class="n">1.02</td></tr>
+        <tr><td>swing-foot drag torque</td><td class="n">0.191 N·m</td></tr>
+        <tr><td>step / speed</td><td class="n">125 mm / 0.21 m/s</td></tr>
+      </table>
+      <p class="small">μ<sub>PTFE</sub> = <span class="num">0.15</span> and <span class="num">15 %</span> residual load on the sliding foot are assumptions<span class="tag unv">unverified</span>. Two friction zones would not help, because stance and swing contacts both sit near the inner edge.</p>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md B §4.2 (shuffle) · decision 2 · assumptions</span><span class="pg"></span></footer>
+  <aside class="notes">Variant B does not try to lift its feet. It rolls only 2.68° to take weight off the swing foot, and that foot slides forward on PTFE tape. The catch is that the stance foot also stands on PTFE, so it can slip if the floor force tilts too far from vertical. In normal walking the required ratio is only 0.030, a 4.9× margin, but a hard 40° recovery step needs 0.147 against an assumed friction coefficient of 0.15, which leaves essentially no margin. That is why B is the test bed for the shuffling idea rather than the main candidate, and why the inclined-plane friction test on the real floor matters.</aside>
+</section>
+
+<!-- ============================================================ 21 -->
+<section class="slide" data-title="Why doesn't C fold its feet?">
+  <header><div class="kicker">Problem found in detailed design</div><h1>Why doesn't C fold its feet?</h1></header>
+  <div class="body cols-2">
+    <div class="svgwrap">
+      <svg width="720" height="580" viewBox="0 0 720 580" aria-label="fold mechanism travel">
+        <text x="20" y="30" font-size="19" fill="#475569">hip clutch drum → cable → foot lever (Phase-1 idea)</text>
+        <circle cx="170" cy="190" r="105" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+        <circle cx="170" cy="190" r="6" fill="#7c3aed"/>
+        <line x1="170" y1="190" x2="275" y2="190" stroke="#7c3aed" stroke-width="2.5"/><text x="180" y="180" font-size="20" class="halo">r = 21 mm</text>
+        <path d="M275,190 A105,105 0 0,1 274.6,199.2" fill="none" stroke="#be123c" stroke-width="7"/>
+        <line x1="170" y1="190" x2="274.6" y2="199.2" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="300" y="150" font-size="19" fill="#be123c">θ = 5° retraction</text>
+        <text x="300" y="176" font-size="19" fill="#be123c">s = r θ = 1.83 mm</text>
+        <path d="M275,195 C380,200 420,330 470,380" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="8 5"/><text x="370" y="290" font-size="18">cable</text>
+        <!-- foot sole fold -->
+        <line x1="420" y1="500" x2="700" y2="500" stroke="#64748b" stroke-width="3"/>
+        <circle cx="660" cy="470" r="7" fill="#334155"/><text x="640" y="455" font-size="17">hinge</text>
+        <line x1="440" y1="480" x2="660" y2="470" stroke="#7c3aed" stroke-width="10" opacity=".35"/>
+        <line x1="447" y1="433" x2="660" y2="470" stroke="#7c3aed" stroke-width="10"/>
+        <line x1="447" y1="433" x2="447" y2="482" stroke="#be123c" stroke-width="3"/>
+        <text x="350" y="455" font-size="19" fill="#be123c">12.2 mm</text>
+        <text x="400" y="540" font-size="18">10° fold → 12.2 mm at the sole edge</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <div class="card key"><h3>Finding 1: a spring alone cannot do it</h3>A sole that folds when unloaded is pushed the <i>same way</i> by the ground when loaded. It needs a timing source.</div>
+      <div class="card"><h3>Finding 2: hip timing gives too little travel</h3>
+        <table>
+          <tr><td>cable travel (5° retraction, 21 mm drum)</td><td class="n">1.83 mm</td></tr>
+          <tr><td>needed at the sole edge (10° fold)</td><td class="n">12.2 mm</td></tr>
+          <tr><td>lever ratio</td><td class="n">6.6 : 1</td></tr>
+          <tr><td>cable tension / clutch drag per servo</td><td class="n">19.0 N / 0.40 N·m</td></tr>
+          <tr><td>0.5 mm slack eats</td><td class="n">27 %</td></tr>
+        </table></div>
+      <div class="card C"><b class="vC">Decision:</b> C uses lateral rocking like A. It now isolates the effect of battery height and shell legs.</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md decision 1 · out/fold_feasibility.json</span><span class="pg"></span></footer>
+  <aside class="notes">This is a good example of a problem that only showed up in detailed design. Phase 1 proposed folding C's soles with a friction drum at the hip and a cable down the leg. The fold has to release during a short swing-leg pull-back of 5°; with the largest drum that fits, 21 mm, that moves the cable only 1.83 mm, while a 10° fold needs 12.2 mm at the edge of the sole. Bridging that needs a 6.6 to 1 lever, which means 19.0 N of cable tension, a permanent 0.40 N·m drag on each servo, and 0.5 mm of slack eats 27 % of the travel. So C switched to rocking, which turned it into a clean comparison of battery height and leg structure against A.</aside>
+</section>
+
+<!-- ============================================================ 22 -->
+<section class="slide" data-title="Which other problems did detailed design find?">
+  <header><div class="kicker">Problems → fixes</div><h1>Which other problems did detailed design find, and how were they fixed?</h1></header>
+  <div class="body">
+    <table style="font-size:22px">
+      <tr><th style="width:31%">Problem found</th><th style="width:31%">How it showed up</th><th>Fix</th></tr>
+      <tr><td>B's two-friction-zone sole cannot work</td><td>with B's large R, stance contact stays near the inner edge (roll <span class="num">2.7°</span>)</td><td>PTFE over the whole sole; normal walking needs only <span class="num">0.030</span></td></tr>
+      <tr><td>Horn bolt pattern unknown, and it collides with the M8 bolt head</td><td>hub layout: both at the hub centre</td><td>printed <span class="num">7 mm</span> horn adapter; hub bolts on a <span class="num">32 mm</span> circle with heat-set inserts</td></tr>
+      <tr><td>Feet not printable without supports</td><td>curved sole + hinge + switch housing</td><td>two-part foot: frame printed flat, shoe printed on its side</td></tr>
+      <tr><td>ESP32 board holes unknown<span class="tag unv">unverified</span></td><td>boards differ by maker</td><td>ESP32 plugs into headers on a <span class="num">40 x 60</span> perfboard, which also carries the battery divider</td></tr>
+      <tr><td>CAD heavier than Phase-1 estimate</td><td>A <span class="num">1.62 kg</span> vs <span class="num">1.29 kg</span></td><td>lightening; all safety factors still above ×2 at <span class="num">6.0 V</span></td></tr>
+      <tr><td>Fits of printed parts unknown</td><td>printer tolerance not measured</td><td>one global <code>FIT_CLEARANCE</code> = <span class="num">0.2 mm</span> per side + fit-test coupons</td></tr>
+      <tr><td>Nothing actuates the rocking</td><td>static roll below the roll needed</td><td>rely on resonant build-up; simulate first (slide 11)</td></tr>
+    </table>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md "Decisions taken in Phase 2" · "Findings about the concept"</span><span class="pg"></span></footer>
+  <aside class="notes">Most design problems were found by actually building the CAD and running the checks, not by looking at the concept sketch. Some were physics problems, like B's sole zones and the rocking that nothing drives. Others were plain packaging problems: the horn's bolt pattern collided with the hip bolt, and the curved feet could not be printed without supports. Each fix is cheap to change later: the horn adapter and the coupons exist precisely so that unknown dimensions only cost a small reprint. The CAD also came out heavier than the Phase 1 estimate, 1.62 kg against 1.29 kg for A, which is why the torque check was repeated on the CAD values.</aside>
+</section>
+
+<!-- ============================================================ 23 -->
+<section class="slide" data-title="How do we know the CAD is consistent?">
+  <header><div class="kicker">Verification</div><h1>How do we know the CAD is consistent?</h1></header>
+  <div class="body cols-2">
+    <div class="stack">
+      <table>
+        <tr><th>check</th><th class="n A">A</th><th class="n B">B</th><th class="n C">C</th></tr>
+        <tr><td>valid closed solids</td><td class="n">42 / 42</td><td class="n">48 / 48</td><td class="n">48 / 48</td></tr>
+        <tr><td>moving pairs checked</td><td class="n">5967</td><td class="n">8151</td><td class="n">8151</td></tr>
+        <tr><td>overlaps &gt; 1 mm³</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>swing foot, CAD mid-swing (mm)</td><td class="n">10.86</td><td class="n">3.33</td><td class="n">10.76</td></tr>
+        <tr><td>swing to stance foot (mm)</td><td class="n">93.8</td><td class="n">65.8</td><td class="n">99.8</td></tr>
+        <tr><td>all parts fit the bed</td><td class="n">yes</td><td class="n">yes</td><td class="n">yes</td></tr>
+      </table>
+      <p class="small">Interference sweep: <span class="num">13</span> poses, including both hard stops (<span class="num">±34</span>), <span class="num">±33.5</span>, <span class="num">±30</span>, <span class="num">±20</span>, <span class="num">±10</span> and same-direction poses. Bed: <span class="num">240 x 240 x 250 mm</span>.</p>
+    </div>
+    <div class="stack">
+      <div class="card key"><h3>Models agree with each other</h3>
+        <ul class="small" style="font-size:22px">
+          <li>Brief formula reproduces T<sub>lat</sub> from CAD mass properties (slide 8).</li>
+          <li>Lift formula 10.06 mm (model) vs 10.86 mm (CAD roll) for A (slide 9).</li>
+          <li>Torque formula reproduces the peaks 1.06 / 1.43 / 1.21 N·m (slide 14).</li>
+          <li>Hard stops: contact at exactly 34° (slide 16).</li>
+        </ul></div>
+      <div class="card"><h3>Numbers are generated, not typed</h3>The report reads <code>out/&lt;v&gt;/results.json</code>. Rerunning <code>build.py</code> regenerates both the numbers and this evidence.</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md "Verification" per variant · §4.3 CAD check · §4.4</span><span class="pg"></span></footer>
+  <aside class="notes">Verification has two layers. The first is geometric: every part is a valid closed solid, and every moving part was checked against every other part at 13 hip poses, including both hard stops, with zero overlaps. The second layer is that independent models agree: the textbook rocking formula fed with CAD mass properties gives the report's periods, and rolling the actual 3D model reproduces the clearance of the simple lift formula. Finally, every number in the report is read from result files written by the scripts, so rerunning build.py after any change also regenerates this evidence.</aside>
+</section>
+
+<!-- ============================================================ 24 -->
+<section class="slide" data-title="Why build A first?">
+  <header><div class="kicker">Recommendation</div><h1>Why build variant A first?</h1></header>
+  <div class="body" style="grid-template-columns:1.3fr 1fr">
+    <div class="stack">
+      <table>
+        <tr><th></th><th class="n A">A Keel Rocker</th><th class="n B">B Tower Glider</th><th class="n C">C Shell Rocker</th></tr>
+        <tr class="hlA"><td>total mass (kg)</td><td class="n">1.620</td><td class="n">1.921</td><td class="n">1.840</td></tr>
+        <tr class="hlA"><td>CoM height (mm)</td><td class="n">370</td><td class="n">401</td><td class="n">400</td></tr>
+        <tr class="hlA"><td>servo safety factor</td><td class="n">2.96</td><td class="n">2.20</td><td class="n">2.59</td></tr>
+        <tr class="hlA"><td>torso CoM vs hip (mm)</td><td class="n">+11</td><td class="n">+95</td><td class="n">+69</td></tr>
+        <tr class="hlA"><td>T<sub>lat</sub> / step (s)</td><td class="n">1.24 / 0.62</td><td class="n">1.17 / 0.58</td><td class="n">1.23 / 0.62</td></tr>
+        <tr class="hlA"><td>CAD clearance mid / worst (mm)</td><td class="n">10.9 / 10.1</td><td class="n">3.3 / 3.1</td><td class="n">10.8 / 10.0</td></tr>
+        <tr class="hlA"><td>filament (g) / print (h)</td><td class="n">961 / 53</td><td class="n">1360 / 76</td><td class="n">1279 / 71</td></tr>
+        <tr class="hlA"><td>heat-set inserts</td><td class="n">48</td><td class="n">52</td><td class="n">52</td></tr>
+      </table>
+      <p class="small">Print time uses an <span class="num">18 g/h</span> average, to be checked in a slicer<span class="tag unv">unverified</span></p>
+    </div>
+    <div class="stack">
+      <div class="card A"><h3 class="vA">A wins on</h3>lightest, lowest CoM, largest servo margin, torso CoM almost on the hip axis, step <span class="num">0.62 s</span> matching the natural swing <span class="num">0.63 s</span>, least filament, cheapest leg repair (hacksaw + tube).</div>
+      <div class="card key"><h3>A's main risk</h3>the rocking build-up: static roll <span class="num">2.7°</span> of the <span class="num">5.7°</span> needed. Test it early in simulation and on the bench (Test 1).</div>
+      <div class="card C"><b class="vC">C</b> is the fall-back if a mid-height battery or enclosed legs are preferred. <b class="vB">B</b> is the test bed for shuffling. Soles can be swapped between variants.</div>
+    </div>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md "Recommendation" · comparison table</span><span class="pg"></span></footer>
+  <aside class="notes">Putting it together, A leads on almost every row that matters for a first build. It is the lightest and has the lowest centre of mass, which gives the largest servo margin, and its torso balances almost exactly on the hip axis. Its rocking period gives a 0.62 s step that matches the legs' natural swing, and it clears the floor by 10.9 mm in the CAD check. It also prints the least, and a bent tube leg is replaced with a hacksaw. Its one real risk is whether the roll builds up from 2.7° to the 5.7° it needs, and that is cheap to test in simulation before printing anything big.</aside>
+</section>
+
+<!-- ============================================================ 25 -->
+<section class="slide" data-title="What still has to be tested?">
+  <header><div class="kicker">Open items</div><h1>What still has to be tested before we trust the numbers?</h1></header>
+  <div class="body cols-2">
+    <ul class="check">
+      <li><b>Rocking build-up</b>: does the roll grow from <span class="num">2.7°</span> to <span class="num">5.7°</span>? Simulation first, then bench Test 1.</li>
+      <li><b>Sole friction</b>: A needs <span class="num">0.172</span>, C <span class="num">0.193</span> in a recovery step. Run the inclined-plane test (proposal Sec. 7.1) and add a <span class="num">1 mm</span> rubber strip if needed.</li>
+      <li><b>B's assumptions</b>: μ<sub>PTFE</sub> = <span class="num">0.15</span>, <span class="num">15 %</span> residual load<span class="tag unv">unverified</span></li>
+      <li><b>Foot switch</b>: pretravel <span class="num">1.5 mm</span>, overtravel <span class="num">1.0 mm</span>, force <span class="num">0.5 N</span>. Tune with <code>switch_mount.stl</code><span class="tag unv">unverified</span></li>
+    </ul>
+    <ul class="check">
+      <li><b>Servo</b>: check the voltage range on the label; the stall table is from the datasheet.</li>
+      <li><b>Dimensions</b>: <span class="num">69</span> UNVERIFIED values (servo spline, horn, C-168, ESP32, MPU6050, battery…). Checklist: <code>docs/MEASUREMENT_CHECKLIST.md</code><span class="tag unv">unverified</span></li>
+      <li><b>Fit coupons</b>: print <code>out/coupons/</code> (608 seats, inserts, servo pocket, horn adapter, sockets, IMU pocket…) and report which size fits.</li>
+      <li><b>Then</b>: update <code>parts/dimensions.py</code> and rerun <code>build.py</code>. Parts, URDFs and report regenerate.</li>
+    </ul>
+  </div>
+  <footer><span class="src">DESIGN_REPORT.md "Measure or buy next" · assumptions · UNVERIFIED list</span><span class="pg"></span></footer>
+  <aside class="notes">The design is consistent on paper, but several inputs are still assumptions. The top risk is physical: whether the sideways roll really builds up, which the simulation team can check with the URDFs before we print. Next come friction and the switch, both cheap to measure with the inclined-plane test and the switch coupon. Then there is a long list of 69 unverified dimensions and the fit coupons; each answer goes into parts/dimensions.py and a rerun of build.py updates everything. Please treat every orange "unverified" tag in this talk as a question we still owe an answer to.</aside>
+</section>
+
+<!-- ============================================================ 26 -->
+<section class="slide title-slide" data-title="Takeaways">
+  <div class="kicker">Summary</div>
+  <h1 style="font-size:52px">What should you remember?</h1>
+  <div class="body" style="grid-template-columns:1fr 1fr;flex:none;gap:22px">
+    <div class="card key"><h3>1 · Shape replaces motors</h3>Rocker soles with R &gt; h give passive sideways stability, and the roll lifts the swing foot.</div>
+    <div class="card key"><h3>2 · Two clocks in sync</h3>Rocking period = two steps, matched to the natural leg swing (A: <span class="num">0.62 s</span> vs <span class="num">0.63 s</span>).</div>
+    <div class="card A"><h3 class="vA">3 · Build A first</h3>Lightest, lowest CoM, SF <span class="num">2.96</span>, <span class="num">10.9 mm</span> clearance in CAD.</div>
+    <div class="card key"><h3>4 · Test the rocking build-up</h3>Static roll <span class="num">2.7°</span> of <span class="num">5.7°</span>: simulate before printing.</div>
+  </div>
+  <p class="small" style="margin-top:28px">Questions? Source files: <code>DESIGN_REPORT.md</code> · <code>out/&lt;v&gt;/urdf/</code> for the simulator · <code>build.py</code> to regenerate.</p>
+  <footer><span class="src">DESIGN_REPORT.md</span><span class="pg"></span></footer>
+  <aside class="notes">If you remember only four things, make them these. The shape of the feet replaces the missing sideways motor: R greater than h keeps the robot upright and the roll lifts the swinging foot. The robot works when two natural clocks agree, the sideways rock and the leg swing. Variant A is the best first build on mass, stability and servo margin. Its open question, the rocking build-up, is cheap to answer in simulation with the URDF files, so that is the next step.</aside>
+</section>
+
+</div></div>
+
+<div id="progress"><div></div></div>
+<div id="notesPanel"><h4>Speaker notes</h4><div id="notesBody"></div></div>
+<div id="controls">
+  <button id="prevBtn" title="Previous (←)">◀ Prev</button>
+  <span id="counter">1 / 1</span>
+  <button id="nextBtn" title="Next (→ / space)">Next ▶</button>
+  <span id="ctitle"></span>
+  <button id="notesBtn" title="Speaker notes (N)">Notes (N)</button>
+  <button id="fsBtn" title="Fullscreen (F)">Fullscreen (F)</button>
+</div>
+<pre id="selftest"></pre>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#be123c"/></marker>
+</defs></svg>
+
+<script>
+(function(){
+"use strict";
+const D2R = Math.PI/180;
+const NS = "http://www.w3.org/2000/svg";
+const slides = Array.from(document.querySelectorAll(".slide"));
+const deck = document.getElementById("deck"), stage = document.getElementById("stage");
+const counter = document.getElementById("counter"), bar = document.querySelector("#progress div");
+const notesBody = document.getElementById("notesBody"), ctitle = document.getElementById("ctitle");
+let cur = 0;
+
+slides.forEach((s,i)=>{ const pg = s.querySelector(".pg"); if(pg) pg.textContent = (i+1)+" / "+slides.length; });
+
+function fit(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const s = Math.min(W/1600, H/900);
+  deck.style.transform = "scale("+s+")";
+}
+function show(i, fromHash){
+  i = Math.max(0, Math.min(slides.length-1, i));
+  slides[cur].classList.remove("active");
+  cur = i;
+  slides[cur].classList.add("active");
+  counter.textContent = (cur+1)+" / "+slides.length;
+  bar.style.width = ((cur+1)/slides.length*100)+"%";
+  const n = slides[cur].querySelector(".notes");
+  notesBody.textContent = n ? n.textContent.trim() : "";
+  ctitle.textContent = slides[cur].dataset.title || "";
+  if(!fromHash && history.replaceState) history.replaceState(null, "", "#"+(cur+1));
+  Anim.onSlide();
+}
+function next(){ show(cur+1); } function prev(){ show(cur-1); }
+function toggleNotes(){ document.body.classList.toggle("notes-open"); fit(); }
+function toggleFS(){
+  if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+  else { document.exitFullscreen(); }
+}
+document.getElementById("nextBtn").addEventListener("click", e=>{ next(); e.currentTarget.blur(); });
+document.getElementById("prevBtn").addEventListener("click", e=>{ prev(); e.currentTarget.blur(); });
+document.getElementById("notesBtn").addEventListener("click", e=>{ toggleNotes(); e.currentTarget.blur(); });
+document.getElementById("fsBtn").addEventListener("click", e=>{ toggleFS(); e.currentTarget.blur(); });
+document.addEventListener("keydown", e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  switch(e.key){
+    case "ArrowRight": case "ArrowDown": case "PageDown": case " ": case "Spacebar": e.preventDefault(); next(); break;
+    case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": e.preventDefault(); prev(); break;
+    case "Home": e.preventDefault(); show(0); break;
+    case "End": e.preventDefault(); show(slides.length-1); break;
+    case "f": case "F": e.preventDefault(); toggleFS(); break;
+    case "n": case "N": e.preventDefault(); toggleNotes(); break;
+  }
+});
+window.addEventListener("resize", fit);
+document.addEventListener("fullscreenchange", fit);
+window.addEventListener("hashchange", ()=>{ const k = parseInt(location.hash.slice(1),10); if(k) show(k-1, true); });
+
+/* ---------------------------------------------------------------- animation manager */
+const Anim = {
+  items: {}, printing: false, last: null,
+  add(name, slideEl, obj){
+    obj.slide = slideEl; obj.t = 0; obj.paused = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    this.items[name] = obj;
+    obj.draw(obj.t);
+    const btn = slideEl.querySelector('.anim-ctl[data-anim="'+name+'"]');
+    obj.btn = btn;
+    const label = ()=>{ if(btn) btn.textContent = obj.paused ? "▶ Play" : "❚❚ Pause"; };
+    label();
+    if(btn) btn.addEventListener("click", e=>{ obj.paused = !obj.paused; label(); e.currentTarget.blur(); });
+    obj.setPaused = p=>{ obj.paused = p; label(); };
+  },
+  onSlide(){},
+  frame(ts){
+    const dt = Anim.last==null ? 0 : Math.min(0.05, (ts-Anim.last)/1000);
+    Anim.last = ts;
+    if(!Anim.printing){
+      for(const k in Anim.items){
+        const a = Anim.items[k];
+        if(a.slide.classList.contains("active") && !a.paused){ a.t += dt; a.draw(a.t); }
+      }
+    }
+    requestAnimationFrame(Anim.frame);
+  },
+  printStatic(){
+    Anim.printing = true;
+    for(const k in Anim.items){ const a = Anim.items[k]; if(a.staticFrame) a.staticFrame(); }
+  }
+};
+window.addEventListener("beforeprint", ()=>Anim.printStatic());
+window.addEventListener("afterprint", ()=>{ Anim.printing = false; });
+if(window.matchMedia){ const mq = matchMedia("print"); if(mq.addEventListener) mq.addEventListener("change", e=>{ if(e.matches) Anim.printStatic(); else Anim.printing=false; }); }
+
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+function pathD(pts, close){ return pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ")+(close?" Z":""); }
+
+/* ---------------------------------------------------------------- 1. rocking (variant A, front view) */
+(function(){
+  const svg = document.getElementById("rockSvg");
+  // report values (variant A): R, foot span, roll, CoM height, leg plane, exact lateral period
+  const R = 825.1, yin = 46.9, yout = 116.9, phiMax = 5.70*D2R, Tlat = 1.239, hC = 370.1, yLeg = 69.9;
+  const zc = Math.sqrt(R*R - yin*yin), bIn = Math.asin(yin/R), bOut = Math.asin(yout/R);
+  const S = 0.6, ox = 410, oy = 545;               // px per mm, screen origin of world (0,0)
+  const scr = p => [ox + p[0]*S, oy - p[1]*S];
+  // body-frame shapes (y, z in mm); schematic proportions except the labelled report values
+  function sole(s){ const a=[]; for(let i=0;i<=30;i++){ const b=bIn+(bOut-bIn)*i/30; a.push([s*R*Math.sin(b), zc-R*Math.cos(b)]); } return a.concat([[s*yout,26],[s*yin,26]]); }
+  const rect=(y0,y1,z0,z1)=>[[y0,z0],[y1,z0],[y1,z1],[y0,z1]];
+  const parts = [
+    {pts: sole(1), fill:"#c2410c", op:.9}, {pts: sole(-1), fill:"#c2410c", op:.9},
+    {pts: rect(yin+2, yout, 27, 34), fill:"#0e7490"}, {pts: rect(-yout, -yin-2, 27, 34), fill:"#0e7490"},
+    {pts: rect(yLeg-8, yLeg+8, 34, 430), fill:"#94a3b8"}, {pts: rect(-yLeg-8, -yLeg+8, 34, 430), fill:"#94a3b8"},
+    {pts: rect(-93, -84, 424, 486), fill:"#0e7490"}, {pts: rect(84, 93, 424, 486), fill:"#0e7490"},
+    {pts: rect(-42, 42, 406, 476), fill:"#cbd5e1"},
+    {pts: rect(-12, 12, 232, 406), fill:"#a5f3fc"}, {pts: rect(-8.5, 8.5, 236, 270), fill:"#facc15"},
+    {pts: rect(-10, 10, 476, 686), fill:"#e2e8f0"},
+    {pts: rect(-40, 40, 686, 748), fill:"#fdba74"},
+    {pts: rect(-20, 20, 748, 766), fill:"#dc2626"},
+  ];
+  const scene = el("g", {id:"rockScene"}, svg);
+  // ground
+  el("line", {x1:0, y1:oy, x2:820, y2:oy, stroke:"#64748b","stroke-width":3}, scene);
+  for(let x=0;x<820;x+=26) el("line",{x1:x,y1:oy,x2:x-12,y2:oy+12,stroke:"#94a3b8","stroke-width":1.5}, scene);
+  const robot = el("g", {}, scene);
+  parts.forEach(p=>{ p.el = el("path", {fill:p.fill, stroke:"#1e293b","stroke-width":1.4, opacity: p.op||1}, robot); });
+  const circ = el("path", {fill:"none", stroke:"#64748b","stroke-width":1.6,"stroke-dasharray":"7 6"}, robot);
+  const radius = el("line", {stroke:"#475569","stroke-width":1.5,"stroke-dasharray":"3 4"}, robot);
+  const ctr = el("circle", {r:5, fill:"#475569"}, robot);
+  const com = el("circle", {r:7, fill:"#0f172a"}, robot);
+  const plumb = el("line", {stroke:"#be123c","stroke-width":2,"stroke-dasharray":"5 4"}, robot);
+  const cont = el("circle", {r:6, fill:"#be123c"}, robot);
+  // labels (screen space)
+  const tCoM = el("text", {"font-size":18, class:"halo"}, svg); tCoM.textContent = "CoM, h = 370 mm";
+  const tCtr = el("text", {"font-size":18, fill:"#475569", class:"halo"}, svg); tCtr.textContent = "rocker centre";
+  const tR = el("text", {"font-size":19, fill:"#475569", "font-weight":700, class:"halo"}, svg); tR.textContent = "R = 825.1 mm";
+  const tPhase = el("text", {x:16, y:28, "font-size":20, "font-weight":700, fill:"#0e7490"}, svg);
+  el("text", {x:16, y:578, "font-size":17, fill:"#475569"}, svg).textContent = "← robot's right foot";
+  el("text", {x:804, y:578, "font-size":17, fill:"#475569", "text-anchor":"end"}, svg).textContent = "robot's left foot →";
+  // roll gauge
+  const gx = 720, gy = 70, gr = 52;
+  el("path", {d:"M"+(gx-gr*Math.sin(phiMax*4))+","+(gy+gr*Math.cos(phiMax*4))+" A"+gr+","+gr+" 0 0,0 "+(gx+gr*Math.sin(phiMax*4))+","+(gy+gr*Math.cos(phiMax*4)), fill:"none", stroke:"#cbd5e1","stroke-width":8}, svg);
+  const needle = el("line", {x1:gx, y1:gy, stroke:"#0e7490","stroke-width":4}, svg);
+  el("text", {x:gx, y:gy-10, "font-size":17, "text-anchor":"middle"}, svg).textContent = "roll φ";
+  el("text", {x:gx-70, y:gy+72, "font-size":16, class:"mono", "text-anchor":"middle"}, svg).textContent = "−5.70°";
+  el("text", {x:gx+70, y:gy+72, "font-size":16, class:"mono", "text-anchor":"middle"}, svg).textContent = "+5.70°";
+  el("text", {x:gx, y:gy+108, "font-size":14, fill:"#64748b", "text-anchor":"middle"}, svg).textContent = "gauge angle exaggerated";
+  // lift bar
+  const lbx = 600, lby = 230, lbh = 140;
+  el("rect", {x:lbx, y:lby, width:22, height:lbh, fill:"#f1f5f9", stroke:"#94a3b8"}, svg);
+  const lift = el("rect", {x:lbx, y:lby+lbh, width:22, height:0, fill:"#0e7490"}, svg);
+  el("text", {x:lbx+32, y:lby+8, "font-size":16, class:"mono"}, svg).textContent = "10.06 mm (model)";
+  el("text", {x:lbx+32, y:lby+lbh+5, "font-size":16, class:"mono"}, svg).textContent = "0";
+  el("text", {x:lbx-6, y:lby-14, "font-size":17}, svg).textContent = "swing-foot lift";
+  // magnifiers (two insets showing each foot's inner edge)
+  const defs = el("defs", {}, svg);
+  function pose(phi){
+    const s = phi>=0 ? 1 : -1, a = Math.abs(phi);
+    let P, W;
+    if(a < bIn){ P=[s*yin,0]; W=[s*yin,0]; } else { P=[R*Math.sin(phi), zc-R*Math.cos(phi)]; W=[s*(yin+R*(a-bIn)),0]; }
+    const c = Math.cos(phi), sn = -Math.sin(phi);
+    return p=>{ const dy=p[0]-P[0], dz=p[1]-P[1]; return [W[0]+dy*c-dz*sn, W[1]+dy*sn+dz*c]; };
+  }
+  const focusR = scr(pose(phiMax)([-yin,0])), focusL = scr(pose(-phiMax)([yin,0]));
+  const insets = [[focusR, 110, 220, "right foot inner edge"], [focusL, 110, 420, "left foot inner edge"]];
+  insets.forEach((ins,k)=>{
+    const [f, cx, cy, label] = ins, r = 72, m = 4.2;
+    const cp = el("clipPath", {id:"rockClip"+k}, defs); el("circle", {cx:cx, cy:cy, r:r}, cp);
+    const g = el("g", {"clip-path":"url(#rockClip"+k+")"}, svg);
+    el("circle", {cx:cx, cy:cy, r:r, fill:"#fff"}, g);
+    el("use", {href:"#rockScene", transform:"translate("+cx+","+cy+") scale("+m+") translate("+(-f[0])+","+(-f[1])+")"}, g);
+    // 10 mm scale bar
+    el("line", {x1:cx+r-24, y1:cy-10*S*m/2, x2:cx+r-24, y2:cy+10*S*m/2, stroke:"#0f172a","stroke-width":3}, g);
+    el("text", {x:cx+r-30, y:cy+4, "font-size":14, "text-anchor":"end", class:"mono"}, g).textContent = "10 mm";
+    el("circle", {cx:cx, cy:cy, r:r, fill:"none", stroke:"#0e7490","stroke-width":3}, svg);
+    el("text", {x:cx, y:cy+r+20, "font-size":16, "text-anchor":"middle", fill:"#0e7490"}, svg).textContent = label;
+  });
+  const liftMax = R*(1-Math.cos(phiMax+bIn));
+  const obj = {
+    draw(t){
+      const phi = phiMax*Math.sin(2*Math.PI*t/Tlat);
+      this.render(phi);
+    },
+    render(phi){
+      const T = pose(phi);
+      parts.forEach(p=>p.el.setAttribute("d", pathD(p.pts.map(q=>scr(T(q))), true)));
+      const arc=[]; for(let i=-15;i<=15;i++){ const b=i*D2R; arc.push(scr(T([R*Math.sin(b), zc-R*Math.cos(b)]))); }
+      circ.setAttribute("d", pathD(arc,false));
+      const cC = scr(T([0,zc])), cG = scr(T([0,hC]));
+      // contact point = lowest sole point in the world
+      let low = null;
+      [1,-1].forEach(s=>{ for(let i=0;i<=40;i++){ const b=bIn+(bOut-bIn)*i/40; const w=T([s*R*Math.sin(b), zc-R*Math.cos(b)]); if(!low || w[1]<low[1]) low=w; } });
+      const cS = scr(low);
+      ctr.setAttribute("cx", cC[0]); ctr.setAttribute("cy", cC[1]);
+      radius.setAttribute("x1", cC[0]); radius.setAttribute("y1", cC[1]); radius.setAttribute("x2", cS[0]); radius.setAttribute("y2", cS[1]);
+      com.setAttribute("cx", cG[0]); com.setAttribute("cy", cG[1]);
+      plumb.setAttribute("x1", cG[0]); plumb.setAttribute("y1", cG[1]); plumb.setAttribute("x2", cG[0]); plumb.setAttribute("y2", oy);
+      cont.setAttribute("cx", cS[0]); cont.setAttribute("cy", cS[1]);
+      tCoM.setAttribute("x", cG[0]+52); tCoM.setAttribute("y", cG[1]+6);
+      tCtr.setAttribute("x", cC[0]+12); tCtr.setAttribute("y", cC[1]+6);
+      tR.setAttribute("x", cC[0]+48); tR.setAttribute("y", cC[1]+54);
+      const ang = phi/phiMax*phiMax*4;
+      needle.setAttribute("x2", gx + gr*Math.sin(ang)); needle.setAttribute("y2", gy + gr*Math.cos(ang));
+      // swing-foot lift = lowest point of the unloaded foot
+      const sw = phi>=0 ? -1 : 1; let zmin = 1e9;
+      for(let i=0;i<=40;i++){ const b=bIn+(bOut-bIn)*i/40; const w=T([sw*R*Math.sin(b), zc-R*Math.cos(b)]); zmin=Math.min(zmin,w[1]); }
+      const frac = Math.max(0, Math.min(1, zmin/liftMax));
+      lift.setAttribute("y", lby+lbh*(1-frac)); lift.setAttribute("height", lbh*frac);
+      tPhase.textContent = Math.abs(phi) < bIn ? "both feet down (crossing the gap)" : (phi>0 ? "rolled onto LEFT foot → right foot lifts" : "rolled onto RIGHT foot → left foot lifts");
+    },
+    staticFrame(){ this.render(phiMax); }
+  };
+  Anim.add("rock", document.getElementById("slide-rock"), obj);
+})();
+
+/* ---------------------------------------------------------------- 2. stride (variant A, side view) */
+(function(){
+  const svg = document.getElementById("strideSvg");
+  // report values: r_s, half-angle, step period, swing time, foot length (A); L is drawn schematically
+  const rs = 250, a = 12*D2R, Ts = 0.62, Tsw = 0.53, footHalf = 164/2;
+  const Ldraw = 450;                       // schematic hip height for the drawing only
+  const S = 0.6, ox = 95, oy = 520;
+  const scr = p => [ox + p[0]*S, oy - p[1]*S];
+  const bt = Math.asin(footHalf/rs);
+  el("line", {x1:0, y1:oy, x2:900, y2:oy, stroke:"#64748b","stroke-width":3}, svg);
+  for(let x=0;x<900;x+=26) el("line",{x1:x,y1:oy,x2:x-12,y2:oy+12,stroke:"#94a3b8","stroke-width":1.5}, svg);
+  const marks = el("g", {}, svg);
+  const keel = el("path", {fill:"#a5f3fc", stroke:"#334155","stroke-width":1.5}, svg);
+  const mast = el("path", {fill:"#e2e8f0", stroke:"#334155","stroke-width":1.5}, svg);
+  const head = el("path", {fill:"#fdba74", stroke:"#334155","stroke-width":2}, svg);
+  const legs = [0,1].map(()=>({
+    line: el("line", {"stroke-width":12, "stroke-linecap":"round"}, svg),
+    foot: el("path", {fill:"none", "stroke-width":9, "stroke-linecap":"round"}, svg)
+  }));
+  const torso = el("path", {fill:"#e2e8f0", stroke:"#334155","stroke-width":2, opacity:.85}, svg);
+  const hipDot = el("circle", {r:9, fill:"#0f172a"}, svg);
+  const arcSt = el("path", {fill:"none", stroke:"#0e7490", "stroke-width":2}, svg);
+  const arcSw = el("path", {fill:"none", stroke:"#64748b", "stroke-width":2}, svg);
+  const tSt = el("text", {"font-size":18, fill:"#0e7490", class:"halo"}, svg); tSt.textContent = "θ stance";
+  const tSw = el("text", {"font-size":18, fill:"#475569", class:"halo"}, svg); tSw.textContent = "θ swing";
+  const tPhase = el("text", {x:16, y:28, "font-size":20, "font-weight":700, fill:"#0e7490"}, svg);
+  const bracket = el("g", {}, svg);
+  // static legend
+  el("text", {x:640, y:60, "font-size":18}, svg).textContent = "r_s = 250 mm (sole radius)";
+  el("text", {x:640, y:86, "font-size":18}, svg).textContent = "α = 12° half-angle";
+  el("text", {x:640, y:112, "font-size":18}, svg).textContent = "L = hip-axis height";
+  el("text", {x:640, y:138, "font-size":18}, svg).textContent = "step 0.62 s, swing 0.53 s";
+  const NSTEPS = 4;
+  function legGeom(hip, th){ const Cx = hip[0] + (Ldraw-rs)*Math.sin(th), Cz = hip[1] - (Ldraw-rs)*Math.cos(th); return [Cx, Cz]; }
+  function footPts(C, th){ const p=[]; for(let i=0;i<=16;i++){ const b=-bt+2*bt*i/16; p.push([C[0]+rs*Math.sin(th+b), C[1]-rs*Math.cos(th+b)]); } return p; }
+  function minjerk(s){ s=Math.max(0,Math.min(1,s)); return 10*s*s*s-15*s*s*s*s+6*s*s*s*s*s; }
+  function state(t){
+    const tt = t % (NSTEPS*Ts); const k = Math.floor(tt/Ts), tau = tt - k*Ts;
+    // stance contact at the start of step k (each step moves the contact by r_s*2a + 2(L-r_s) sin a)
+    const adv = rs*2*a + 2*(Ldraw-rs)*Math.sin(a);
+    const xc0 = k*adv;
+    const thSt = a - 2*a*(tau/Ts);
+    const C = [xc0 + rs*(a-thSt), rs];
+    const hip = [C[0] - (Ldraw-rs)*Math.sin(thSt), C[1] + (Ldraw-rs)*Math.cos(thSt)];
+    const t0 = (Ts-Tsw)/2;
+    const thSw = -a + 2*a*minjerk((tau-t0)/Tsw);
+    return {k, hip, thSt, thSw, xc0, adv};
+  }
+  const obj = {
+    draw(t){ this.render(state(t)); },
+    render(st){
+      const stanceIdx = st.k % 2, swingIdx = 1 - stanceIdx;
+      const angles = []; angles[stanceIdx] = st.thSt; angles[swingIdx] = st.thSw;
+      [0,1].forEach(i=>{
+        const th = angles[i], C = legGeom(st.hip, th), H = scr(st.hip);
+        const E = scr([st.hip[0] + (Ldraw-30)*Math.sin(th), st.hip[1] - (Ldraw-30)*Math.cos(th)]);
+        const isSt = i===stanceIdx;
+        legs[i].line.setAttribute("x1",H[0]); legs[i].line.setAttribute("y1",H[1]); legs[i].line.setAttribute("x2",E[0]); legs[i].line.setAttribute("y2",E[1]);
+        legs[i].line.setAttribute("stroke", isSt ? "#0e7490" : "#67b7c6");
+        legs[i].foot.setAttribute("d", pathD(footPts(C, th).map(scr), false));
+        legs[i].foot.setAttribute("stroke", isSt ? "#c2410c" : "#f0a37a");
+      });
+      const H = st.hip;
+      keel.setAttribute("d", pathD([[H[0]-56,H[1]-218],[H[0]+56,H[1]-218],[H[0]+56,H[1]-44],[H[0]-56,H[1]-44]].map(scr), true));
+      mast.setAttribute("d", pathD([[H[0]-13,H[1]+26],[H[0]+13,H[1]+26],[H[0]+13,H[1]+236],[H[0]-13,H[1]+236]].map(scr), true));
+      head.setAttribute("d", pathD([[H[0]-37,H[1]+236],[H[0]+37,H[1]+236],[H[0]+37,H[1]+298],[H[0]-37,H[1]+298]].map(scr), true));
+      torso.setAttribute("d", pathD([[H[0]-30,H[1]-44],[H[0]+30,H[1]-44],[H[0]+30,H[1]+26],[H[0]-30,H[1]+26]].map(scr), true));
+      const Hs = scr(H); hipDot.setAttribute("cx",Hs[0]); hipDot.setAttribute("cy",Hs[1]);
+      const arcP = (th, r)=>{ const p=[]; const n=12; for(let i=0;i<=n;i++){ const u=th*i/n; p.push([Hs[0]+r*Math.sin(u), Hs[1]+r*Math.cos(u)]); } return pathD(p,false); };
+      arcSt.setAttribute("d", arcP(angles[stanceIdx], 70)); arcSw.setAttribute("d", arcP(angles[swingIdx], 100));
+      tSt.setAttribute("x", Hs[0]+60); tSt.setAttribute("y", Hs[1]+70);
+      tSw.setAttribute("x", Math.max(4, Hs[0]-140)); tSw.setAttribute("y", Hs[1]+100);
+      tPhase.textContent = (stanceIdx===0 ? "left stance / right swing" : "right stance / left swing");
+      // footprints + step-length bracket
+      while(marks.firstChild) marks.removeChild(marks.firstChild);
+      for(let j=0;j<=st.k;j++){ const x = scr([j*st.adv,0]); el("rect",{x:x[0]-3,y:oy-3,width:6,height:10,fill:j%2? "#64748b":"#0e7490"}, marks); }
+      while(bracket.firstChild) bracket.removeChild(bracket.firstChild);
+      if(st.k>=1){ const x0=scr([(st.k-1)*st.adv,0])[0], x1=scr([st.k*st.adv,0])[0];
+        el("line",{x1:x0,y1:oy+30,x2:x1,y2:oy+30,stroke:"#0f172a","stroke-width":2},bracket);
+        el("line",{x1:x0,y1:oy+22,x2:x0,y2:oy+38,stroke:"#0f172a","stroke-width":2},bracket);
+        el("line",{x1:x1,y1:oy+22,x2:x1,y2:oy+38,stroke:"#0f172a","stroke-width":2},bracket);
+        const tx = el("text",{x:(x0+x1)/2,y:oy+60,"font-size":17,"text-anchor":"middle",class:"mono"},bracket); tx.textContent="step 187 mm"; }
+    },
+    staticFrame(){ this.render(state(1.5*Ts)); }
+  };
+  Anim.add("stride", document.getElementById("slide-stride"), obj);
+})();
+
+/* ---------------------------------------------------------------- 3. torque vs time (Test-1 swing) */
+(function(){
+  const svg = document.getElementById("torqueSvg");
+  const g = 9.81, T = 0.30, Dq = 40*D2R;
+  // report leg data (DESIGN_REPORT.md §4.1): mass, CoM below hip, pitch inertia about CoM (I_yy)
+  const V = { A:{m:0.281, d:0.251, I:1.053e-2, col:"#0e7490", peak:"1.06"},
+              B:{m:0.398, d:0.254, I:1.271e-2, col:"#c2410c", peak:"1.43"},
+              C:{m:0.349, d:0.245, I:1.163e-2, col:"#7c3aed", peak:"1.21"} };
+  const x0=95, x1=560, yc=250, ys=150; // 1 N m = 150 px ; t 0..0.30 s -> x0..x1
+  const X = t => x0 + (x1-x0)*t/T, Y = tau => yc - tau*ys;
+  function q(t){ const s=Math.max(0,Math.min(1,t/T)); return -Dq/2 + Dq*(10*s*s*s-15*s**4+6*s**5); }
+  function qdd(t){ const s=Math.max(0,Math.min(1,t/T)); return Dq*(60*s-180*s*s+120*s*s*s)/(T*T); }
+  function tau(v,t){ const Ih = v.I + v.m*v.d*v.d; return Ih*qdd(t) + v.m*g*v.d*Math.sin(q(t)); }
+  // axes
+  el("line",{x1:x0,y1:30,x2:x0,y2:470,stroke:"#334155","stroke-width":2},svg);
+  el("line",{x1:x0,y1:yc,x2:x1+10,y2:yc,stroke:"#94a3b8","stroke-width":1.5},svg);
+  [-1.5,-1.0,-0.5,0,0.5,1.0,1.5].forEach(v=>{ el("line",{x1:x0-6,y1:Y(v),x2:x0,y2:Y(v),stroke:"#334155"},svg); if(v) el("line",{x1:x0,y1:Y(v),x2:x1,y2:Y(v),stroke:"#eef2f7"},svg); el("text",{x:x0-10,y:Y(v)+6,"font-size":16,"text-anchor":"end",class:"mono"},svg).textContent=(v>0?"+":"")+v.toFixed(1); });
+  [0,0.1,0.2,0.3].forEach(v=>{ el("line",{x1:X(v),y1:470,x2:X(v),y2:476,stroke:"#334155"},svg); el("text",{x:X(v),y:496,"font-size":16,"text-anchor":"middle",class:"mono"},svg).textContent=v.toFixed(1); });
+  el("line",{x1:x0,y1:470,x2:x1+10,y2:470,stroke:"#334155","stroke-width":2},svg);
+  el("text",{x:(x0+x1)/2,y:526,"font-size":19,"text-anchor":"middle"},svg).textContent="time t (s)";
+  el("text",{transform:"translate(26,250) rotate(-90)","font-size":19,"text-anchor":"middle"},svg).textContent="hip torque τ (N·m)";
+  el("text",{x:x0+8,y:24,"font-size":15,fill:"#075985"},svg).textContent="model form (derived) from report leg data";
+  const curves = {}, peaks = {};
+  for(const k in V){
+    const v = V[k], pts=[]; let best={t:0,tau:0};
+    for(let i=0;i<=300;i++){ const t=T*i/300, ta=tau(v,t); pts.push([X(t),Y(ta)]); if(Math.abs(ta)>Math.abs(best.tau)) best={t:t,tau:ta}; }
+    curves[k] = el("path",{d:pathD(pts,false),fill:"none",stroke:v.col,"stroke-width":3.5},svg);
+    const pg = el("g",{},svg);
+    const px = X(best.t), py = Y(best.tau);
+    el("circle",{cx:px,cy:py,r:6,fill:v.col},pg);
+    const li = Object.keys(V).indexOf(k);
+    el("line",{x1:372,y1:66+li*28,x2:398,y2:66+li*28,stroke:v.col,"stroke-width":4},pg);
+    const lab = el("text",{x:406,y:72+li*28,"font-size":18,fill:v.col,class:"mono halo"},pg);
+    lab.textContent = k+": |τ|max "+v.peak+" N·m";
+    peaks[k]=pg;
+  }
+  const cursor = el("line",{y1:30,y2:470,stroke:"#0f172a","stroke-width":2,"stroke-dasharray":"5 4"},svg);
+  // swinging leg drawing
+  const px0 = 760, py0 = 70, Lp = 300;
+  el("rect",{x:px0-60,y:py0-36,width:120,height:30,rx:6,fill:"#e2e8f0",stroke:"#334155"},svg);
+  el("text",{x:px0,y:py0-44,"font-size":16,"text-anchor":"middle"},svg).textContent="hip (fixed, Test 1)";
+  const legL = el("line",{x1:px0,y1:py0,"stroke-width":12,"stroke-linecap":"round",stroke:"#0e7490"},svg);
+  const footL = el("circle",{r:16,fill:"#c2410c"},svg);
+  const comL = el("circle",{r:6,fill:"#0f172a"},svg);
+  el("circle",{cx:px0,cy:py0,r:8,fill:"#0f172a"},svg);
+  const qArc = el("path",{fill:"none",stroke:"#475569","stroke-width":2},svg);
+  el("line",{x1:px0,y1:py0,x2:px0,y2:py0+Lp+30,stroke:"#94a3b8","stroke-dasharray":"4 4"},svg);
+  const tq = el("text",{"font-size":18,fill:"#475569"},svg); tq.textContent="q";
+  el("text",{x:px0+40,y:py0+Lp*0.55,"font-size":17,fill:"#0f172a"},svg).textContent="d";
+  el("text",{x:px0-150,y:470,"font-size":16,fill:"#475569"},svg).textContent="sweep −20° → +20°";
+  let sel = "A";
+  const obj = {
+    slow: 8,
+    draw(tReal){ const t = (tReal/this.slow) % (T*1.25); this.render(Math.min(t,T)); },
+    render(t){
+      cursor.setAttribute("x1",X(t)); cursor.setAttribute("x2",X(t));
+      const qq = q(t);
+      const fx = px0 + Lp*Math.sin(qq), fy = py0 + Lp*Math.cos(qq);
+      legL.setAttribute("x2",fx); legL.setAttribute("y2",fy);
+      footL.setAttribute("cx",fx); footL.setAttribute("cy",fy);
+      comL.setAttribute("cx",px0+Lp*0.8*Math.sin(qq)); comL.setAttribute("cy",py0+Lp*0.8*Math.cos(qq));
+      const p=[]; for(let i=0;i<=12;i++){ const u=qq*i/12; p.push([px0+90*Math.sin(u), py0+90*Math.cos(u)]); }
+      qArc.setAttribute("d", pathD(p,false));
+      tq.setAttribute("x", px0+(qq>=0?14:-30)); tq.setAttribute("y", py0+116);
+    },
+    staticFrame(){ this.render(0.066); }
+  };
+  document.querySelectorAll('#slide-torque .btn-sel[data-tv]').forEach(b=>{
+    b.addEventListener("click", e=>{ const k=b.dataset.tv; b.classList.toggle("on"); const on=b.classList.contains("on"); curves[k].style.display=on?"":"none"; peaks[k].style.display=on?"":"none"; e.currentTarget.blur(); });
+  });
+  Anim.add("torque", document.getElementById("slide-torque"), obj);
+})();
+
+/* ---------------------------------------------------------------- 4. foot switch trigger (variant A table) */
+(function(){
+  const foot = document.getElementById("footSvg"), chart = document.getElementById("swChart");
+  const readout = document.getElementById("swReadout");
+  // DESIGN_REPORT.md §4.5, variant A: contact y (mm), lever to hinge (mm), load to trigger (N)
+  const rows = [[46.9,64.0,2.70],[55.6,55.3,3.12],[64.4,46.5,3.71],[73.2,37.8,4.57],[81.9,29.0,5.95]];
+  const yHinge = rows[0][0]+rows[0][1];           // contact + lever (same for every row)
+  const N_ds = 7.9, N_ss = 15.9;
+  // foot section (front view of the left foot: inner edge on the left, hinge on the right)
+  const S = 6.0, ox = 80 - 46.9*S;
+  const X = y => ox + y*S;
+  const hingeX = X(yHinge), hingeY = 110;
+  el("rect",{x:X(46.9), y:70, width:X(116.9)-X(46.9), height:26, rx:6, fill:"#0e7490"},foot);
+  el("text",{x:X(116.9)+12,y:89,"font-size":17},foot).textContent="foot frame";
+  const shoe = el("g",{},foot);
+  el("path",{d:"M"+X(46.9)+",104 L"+(hingeX+10)+",104 L"+(hingeX+10)+",148 Q"+X(82)+",172 "+X(46.9)+",160 Z",fill:"#fdba74",stroke:"#c2410c","stroke-width":2.5},shoe);
+  el("text",{x:X(84),y:136,"font-size":17,"text-anchor":"middle"},shoe).textContent="rocker shoe";
+  el("circle",{cx:hingeX,cy:hingeY,r:9,fill:"#fff",stroke:"#334155","stroke-width":3},foot);
+  el("text",{x:hingeX+22,y:136,"font-size":17},foot).textContent="hinge y_h (outer edge)";
+  // set screw (hard stop) and C-168 switch near the inner edge
+  const screwX = X(52);
+  el("rect",{x:screwX-5,y:94,width:10,height:10,fill:"#111827"},foot);
+  el("line",{x1:screwX,y1:94,x2:screwX-20,y2:46,stroke:"#475569","stroke-width":1.2},foot);
+  el("text",{x:20,y:40,"font-size":16},foot).textContent="M3 set screw (hard stop)";
+  const swx = X(58);
+  el("rect",{x:swx,y:44,width:30,height:24,rx:3,fill:"#0f172a"},foot);
+  el("line",{x1:swx+15,y1:68,x2:swx+15,y2:96,stroke:"#0f172a","stroke-width":2},foot);
+  el("circle",{cx:swx+15,cy:99,r:5,fill:"#475569"},foot);
+  const swLed = el("circle",{cx:swx+48,cy:56,r:9,fill:"#94a3b8",stroke:"#334155"},foot);
+  el("text",{x:swx+64,y:62,"font-size":16},foot).textContent="C-168 switch";
+  // load arrow + lever dimension
+  const arrow = el("line",{"stroke-width":5,stroke:"#be123c","marker-end":"url(#arrR)"},foot);
+  const nLab = el("text",{"font-size":19,fill:"#be123c","font-weight":700},foot);
+  const lever = el("line",{y1:292,y2:292,stroke:"#0f172a","stroke-width":2},foot);
+  const levT = el("text",{y:316,"font-size":17,"text-anchor":"middle",class:"mono"},foot);
+  // chart
+  const cx0=90, cx1=720, cy0=236, cy1=26;
+  const CX = y => cx0 + (cx1-cx0)*(y-40)/50, CY = n => cy0 - (cy0-cy1)*n/17;
+  el("line",{x1:cx0,y1:cy0,x2:cx1,y2:cy0,stroke:"#334155","stroke-width":2},chart);
+  el("line",{x1:cx0,y1:cy0,x2:cx0,y2:cy1-6,stroke:"#334155","stroke-width":2},chart);
+  rows.forEach(r=>{ el("line",{x1:CX(r[0]),y1:cy0,x2:CX(r[0]),y2:cy0+6,stroke:"#334155"},chart); el("text",{x:CX(r[0]),y:cy0+24,"font-size":15,"text-anchor":"middle",class:"mono"},chart).textContent=r[0].toFixed(1); });
+  [0,5,10,15].forEach(n=>{ el("text",{x:cx0-8,y:CY(n)+5,"font-size":15,"text-anchor":"end",class:"mono"},chart).textContent=n; });
+  el("text",{x:(cx0+cx1)/2,y:cy0+48,"font-size":17,"text-anchor":"middle"},chart).textContent="contact position y_c from mid-plane (mm)";
+  el("text",{transform:"translate(26,140) rotate(-90)","font-size":17,"text-anchor":"middle"},chart).textContent="load to trigger N (N)";
+  el("line",{x1:cx0,y1:CY(N_ds),x2:cx1,y2:CY(N_ds),stroke:"#0e7490","stroke-width":2,"stroke-dasharray":"7 5"},chart);
+  el("text",{x:cx1,y:CY(N_ds)-6,"font-size":15,"text-anchor":"end",fill:"#0e7490"},chart).textContent="available, double support 7.9 N";
+  el("line",{x1:cx0,y1:CY(N_ss),x2:cx1,y2:CY(N_ss),stroke:"#0e7490","stroke-width":2},chart);
+  el("text",{x:cx1,y:CY(N_ss)-6,"font-size":15,"text-anchor":"end",fill:"#0e7490"},chart).textContent="available, single support 15.9 N";
+  el("path",{d:pathD(rows.map(r=>[CX(r[0]),CY(r[2])]),false),fill:"none",stroke:"#0f172a","stroke-width":2.5},chart);
+  const dots = rows.map(r=>el("circle",{cx:CX(r[0]),cy:CY(r[2]),r:7,fill:"#fff",stroke:"#0f172a","stroke-width":2.5},chart));
+  const btns = Array.from(document.querySelectorAll('#slide-switch .btn-sel[data-row]'));
+  let row = 0, manual = false;
+  function setRow(i){ row = i; btns.forEach((b,k)=>b.classList.toggle("on",k===i)); dots.forEach((d,k)=>{ d.setAttribute("fill", k===i?"#0e7490":"#fff"); d.setAttribute("r", k===i?9:7); }); }
+  btns.forEach((b,k)=>b.addEventListener("click", e=>{ manual = true; setRow(k); obj.t = 0; obj.render(1.0); e.currentTarget.blur(); }));
+  const obj = {
+    period: 3.0,
+    draw(t){
+      if(!manual){ const k = Math.floor(t/this.period) % rows.length; if(k!==row) setRow(k); }
+      const ph = (t % this.period)/this.period;          // 0..1 load ramp, then hold
+      this.render(Math.min(1, ph/0.7));
+    },
+    render(load){
+      const r = rows[row], need = r[2], avail = row===0 ? N_ds : (row===rows.length-1 ? N_ss : null);
+      const frac = load;                                // 0..1 of the arrow ramp
+      const closed = frac >= 0.55;                      // ramp passes the trigger load at 55 % of its travel
+      shoe.setAttribute("transform", "rotate("+(closed?0:-3.2)+" "+hingeX+" "+hingeY+")");
+      const ax = X(r[0]);
+      const len = 20 + 70*frac;
+      arrow.setAttribute("x1",ax); arrow.setAttribute("y1",178+len); arrow.setAttribute("x2",ax); arrow.setAttribute("y2",176);
+      nLab.setAttribute("x", ax+10); nLab.setAttribute("y", 178+len-4); nLab.textContent = "N";
+      lever.setAttribute("x1", ax); lever.setAttribute("x2", hingeX);
+      levT.setAttribute("x", (ax+hingeX)/2); levT.textContent = "lever "+r[1].toFixed(1)+" mm";
+      swLed.setAttribute("fill", closed ? "#22c55e" : "#94a3b8");
+      readout.innerHTML = "Contact y<sub>c</sub> = <span class='num'>"+r[0].toFixed(1)+" mm</span>, lever <span class='num'>"+r[1].toFixed(1)+" mm</span><br>"+
+        "switch closes at N = <b class='num'>"+need.toFixed(2)+" N</b>"+(avail? " (available <span class='num'>"+avail.toFixed(1)+" N</span>)" : "")+
+        "<br>switch: <b style='color:"+(closed?"#15803d":"#64748b")+"'>"+(closed?"ON (shoe on set screw)":"OFF")+"</b>";
+    },
+    staticFrame(){ setRow(0); this.render(1); }
+  };
+  setRow(0);
+  Anim.add("switch", document.getElementById("slide-switch"), obj);
+})();
+
+/* ---------------------------------------------------------------- gait timeline (static, computed) */
+(function(){
+  const Tl = 1.239, Ts = 0.620, Tsw = 0.53, phiMax = 5.70;
+  const x0 = 110, x1 = 860, X = t => x0 + (x1-x0)*t/1.24, Y = p => 180 - p/phiMax*110;
+  const pts=[]; for(let i=0;i<=200;i++){ const t=1.24*i/200; pts.push([X(t), Y(phiMax*Math.sin(2*Math.PI*t/Tl))]); }
+  document.getElementById("gaitRoll").setAttribute("d", pathD(pts,false));
+  const t0 = (Ts-Tsw)/2;
+  const sw1 = document.getElementById("sw1"), sw2 = document.getElementById("sw2");
+  sw1.setAttribute("x", X(t0)); sw1.setAttribute("width", X(t0+Tsw)-X(t0));
+  sw2.setAttribute("x", X(Ts+t0)); sw2.setAttribute("width", X(Ts+t0+Tsw)-X(Ts+t0));
+  const bars = document.getElementById("gaitBars");
+  el("text",{x:(X(t0)+X(t0+Tsw))/2,y:376,"font-size":17,"text-anchor":"middle",fill:"#0e7490"},bars).textContent="swing 0.53 s";
+  el("text",{x:(X(Ts+t0)+X(Ts+t0+Tsw))/2,y:446,"font-size":17,"text-anchor":"middle",fill:"#0e7490"},bars).textContent="swing 0.53 s";
+  const swg = document.getElementById("gaitSw");
+  // L switch ON except during the left swing; R switch ON except during the right swing
+  el("rect",{x:x0,y:490,width:X(Ts+t0)-x0,height:22,fill:"#22c55e",opacity:.8},swg);
+  el("rect",{x:X(Ts+t0+Tsw),y:490,width:x1-X(Ts+t0+Tsw),height:22,fill:"#22c55e",opacity:.8},swg);
+  el("rect",{x:x0,y:530,width:X(t0)-x0,height:22,fill:"#22c55e",opacity:.8},swg);
+  el("rect",{x:X(t0+Tsw),y:530,width:x1-X(t0+Tsw),height:22,fill:"#22c55e",opacity:.8},swg);
+  el("text",{x:X(Ts+t0)+8,y:507,"font-size":15,fill:"#475569"},swg).textContent="OFF";
+  el("text",{x:X(t0)+8,y:547,"font-size":15,fill:"#475569"},swg).textContent="OFF";
+  const tk = document.getElementById("gaitTicks");
+  [[0,"0"],[Ts,"0.62"],[1.24,"1.24"]].forEach(v=>{ el("line",{x1:X(v[0]),y1:570,x2:X(v[0]),y2:578,stroke:"#334155"},tk); el("text",{x:X(v[0]),y:592,"text-anchor":"middle"},tk).textContent=v[1]; el("line",{x1:X(v[0]),y1:60,x2:X(v[0]),y2:560,stroke:"#e2e8f0"},tk); });
+  el("text",{x:(X(0)+X(Ts))/2,y:338,"font-size":16,"text-anchor":"middle",fill:"#475569"},tk).textContent="step 1";
+  el("text",{x:(X(Ts)+X(1.24))/2-90,y:338,"font-size":16,"text-anchor":"middle",fill:"#475569"},tk).textContent="step 2";
+})();
+
+/* ---------------------------------------------------------------- start */
+requestAnimationFrame(Anim.frame);
+fit();
+const h = parseInt(location.hash.slice(1),10);
+show(h ? h-1 : 0, true);
+
+/* KaTeX (CDN); the raw TeX stays readable if the CDN is unreachable */
+function renderMath(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.getElementById("deck"), {delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false});
+    document.body.dataset.math = "ok";
+  }
+}
+window.__katexReady = renderMath;
+if(window.renderMathInElement) renderMath();
+window.addEventListener("load", renderMath);
+
+/* ?selftest=1 : simulated keyboard walk-through, written into #selftest (for automated checks) */
+if(/[?&]selftest=1/.test(location.search)){
+  window.addEventListener("load", ()=>setTimeout(()=>{
+    const out = {slides: slides.length, notesMissing: [], katex: 0, rawTex: 0, imgs: [], nav: [], notesToggle: null, anims: Object.keys(Anim.items), pauseButtons: document.querySelectorAll(".anim-ctl").length};
+    slides.forEach((s,i)=>{ const n=s.querySelector(".notes"); if(!n || n.textContent.trim().split(/[.!?](\s|$)/).filter(x=>x && x.trim().length>3).length<3) out.notesMissing.push(i+1); });
+    out.katex = document.querySelectorAll("#deck .katex").length;
+    const clone = document.getElementById("deck").cloneNode(true); clone.querySelectorAll(".katex").forEach(k=>k.remove());
+    out.rawTex = (clone.textContent.match(/\$\$|\\\(|\\frac|\\varphi/g)||[]).length;
+    document.querySelectorAll("#deck img").forEach(im=>out.imgs.push([im.getAttribute("src"), im.complete && im.naturalWidth>0]));
+    // layout: content must stay above the footer and inside the slide; SVG text inside its SVG
+    out.overflow = []; out.svgClip = [];
+    slides.forEach((s,i)=>{
+      const was = s.classList.contains("active"); s.classList.add("active");
+      const sr = s.getBoundingClientRect(), k = sr.width/1600;
+      const f = s.querySelector("footer"), ft = f ? f.getBoundingClientRect().top : sr.bottom;
+      const bad = [];
+      s.querySelectorAll(".body *, .sub, h1").forEach(e=>{
+        if((e.closest("svg") && e.tagName.toLowerCase()!=="svg") || e.closest(".katex-mathml")) return;
+        const r = e.getBoundingClientRect(); if(r.width===0 && r.height===0) return;
+        if(r.bottom > ft + 2*k || r.right > sr.right - 30*k || r.left < sr.left + 30*k) bad.push((e.className && e.className.baseVal===undefined ? e.className : e.tagName)+":"+Math.round((r.bottom-ft)/k));
+      });
+      if(bad.length) out.overflow.push([i+1, bad.slice(0,3)]);
+      s.querySelectorAll("svg text").forEach(t=>{
+        const svg = t.ownerSVGElement; if(!svg) return;
+        const a = svg.getBoundingClientRect(), r = t.getBoundingClientRect();
+        if(r.width && (r.right > a.right + 1 || r.left < a.left - 1 || r.bottom > a.bottom + 1 || r.top < a.top - 1)) out.svgClip.push([i+1, t.textContent.slice(0,30)]);
+      });
+      if(!was) s.classList.remove("active");
+    });
+    show(0);
+    const key = k=>document.dispatchEvent(new KeyboardEvent("keydown",{key:k, bubbles:true}));
+    key("ArrowRight"); out.nav.push(counter.textContent);
+    key(" "); out.nav.push(counter.textContent);
+    key("ArrowLeft"); out.nav.push(counter.textContent);
+    key("End"); out.nav.push(counter.textContent);
+    key("Home"); out.nav.push(counter.textContent);
+    key("n"); out.notesToggle = document.body.classList.contains("notes-open") && getComputedStyle(document.getElementById("notesPanel")).display!=="none";
+    key("n");
+    document.getElementById("nextBtn").click(); out.nav.push(counter.textContent);
+    out.progress = bar.style.width;
+    const pre = document.getElementById("selftest"); pre.textContent = JSON.stringify(out);
+  }, 1500));
+}
+})();
+</script>
+</body>
+</html>

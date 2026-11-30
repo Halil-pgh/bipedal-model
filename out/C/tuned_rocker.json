@@ -1,0 +1,13 @@
+{
+  "R": 908.8926365704548,
+  "y_in": 49.9,
+  "y_out": 119.9,
+  "history": [
+    {
+      "R": 908.8932996429309,
+      "y_in": 49.9,
+      "y_out": 119.9,
+      "note": "R reduced below period-matched value to reach clearance"
+    }
+  ]
+}

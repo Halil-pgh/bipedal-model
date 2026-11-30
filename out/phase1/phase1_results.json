@@ -1,0 +1,1766 @@
+{
+  "A": {
+    "name": "Keel Rocker",
+    "swing_strategy": "lateral rocking (single-circle rocker feet)",
+    "leg_structure": "16x1 mm aluminium tube + printed PETG hub/foot nodes",
+    "mass_layout": "battery low in a keel between the legs, below the hip axis",
+    "mass_total_kg": 1.28761320424255,
+    "com_height_m": 0.34417864487401545,
+    "com_xyz_m": [
+      -0.0010717504258678343,
+      -1.0595123195105162e-18,
+      0.34417864487401545
+    ],
+    "I_whole_kgm2": [
+      [
+        0.050725949007831866,
+        2.2737367544323207e-22,
+        0.0005278334700738589
+      ],
+      [
+        2.2737367544323207e-22,
+        0.04859739484238058,
+        -2.3283064365386964e-19
+      ],
+      [
+        0.0005278334700738589,
+        -2.3283064365386964e-19,
+        0.004038564967219047
+      ]
+    ],
+    "torso": {
+      "mass_kg": 0.835534682772,
+      "com_above_hip_m": -0.020114298179272627,
+      "I_kgm2": [
+        [
+          0.015926417848289375,
+          1.0637662678828975e-21,
+          0.0004095577314873963
+        ],
+        [
+          1.0637662678828975e-21,
+          0.015559170803456023,
+          -5.27651949074057e-21
+        ],
+        [
+          0.0004095577314873963,
+          -5.27651949074057e-21,
+          0.0014373635494891236
+        ]
+      ]
+    },
+    "leg": {
+      "mass_kg": 0.22603926073527514,
+      "com_below_hip_m": 0.26422573674613137,
+      "I_kgm2": [
+        [
+          0.00762916628561498,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.007778153098185836,
+          0.0001900983817832362
+        ],
+        [
+          0.0,
+          0.0001900983817832362,
+          0.0002701600925076368
+        ]
+      ]
+    },
+    "leg_R_check_mass_kg": 0.22603926073527514,
+    "natural_swing_half_period_s": 0.6299637682816454,
+    "rocker": {
+      "R_m": 0.7084853389708996,
+      "R_minus_h_m": 0.36430669409688415,
+      "y_in_m": 0.041999999999999996,
+      "y_out_m": 0.112,
+      "y_contact_m": 0.077,
+      "phi_max_deg": 6.239376472123868,
+      "T_lat_small_s": 1.320504718877213,
+      "T_lat_exact_s": 1.2913224334698539,
+      "gap_restitution": 0.9777780754961276,
+      "note": "R reduced below period-matched value to reach clearance"
+    },
+    "step_period_s": 0.6456612167349269,
+    "swing_time_s": 0.5488120342246878,
+    "alpha_deg": 12.0,
+    "step_length_m": 0.18712052173598342,
+    "speed_m_s": 0.2898122372631293,
+    "clearance": {
+      "rocking_mm": 9.999999907980172,
+      "folded_mm": null,
+      "sagittal_timing_penetration_mm": 0.48718994803516047,
+      "net_mm": 9.512809959945013
+    },
+    "pumping": {
+      "dz_mm": 4.370479853238862,
+      "static_roll_deg": 2.97838265575828,
+      "needed_roll_deg": 6.239376472123868
+    },
+    "torque_cases_Nm": {
+      "nominal step": {
+        "swing": 0.18135830004147113,
+        "stance": 0.16314568850734162
+      },
+      "nominal step, torso lean 10 deg": {
+        "swing": 0.1844991882309911,
+        "stance": 0.1933034741611468
+      },
+      "recovery step 40 deg in 0.30 s": {
+        "swing": 0.8353806237994035,
+        "stance": 0.8552391274307013
+      },
+      "suspended swing 40 deg in 0.30 s (Test 1)": {
+        "swing": 0.8821675126060966,
+        "stance": 0.0
+      },
+      "static hold: lean 15 deg + swing leg at 20 deg": {
+        "swing": 0.0,
+        "stance": 0.24306285593451285
+      }
+    },
+    "peak_torque_Nm": 0.8821675126060966,
+    "stall_torque_Nm": 3.138128,
+    "servo_voltage": 6.0,
+    "speed_utilisation": {
+      "suspended swing 40 deg / 0.30 s": 0.5385407913508286,
+      "recovery step, swing servo": 0.5328063750799182,
+      "recovery step, stance servo": 0.3696376665043945,
+      "nominal step, swing servo": 0.1640567698048898
+    },
+    "servo_noload_speed_rad_s": 8.726646259971647,
+    "class_check_sf": {
+      "MG996R class (~10 kg cm)": 1.111653950056404,
+      "20 kg cm class": 2.223307900112808
+    },
+    "safety_factor": 3.5572926401804934,
+    "sf_ok": true,
+    "nominal_min_Fz_N": 12.330798989448622,
+    "nominal_stance_friction_ratio": 0.10220740980670437,
+    "stance_rate_rad_s": -1.0069260309436063,
+    "shuffle": null,
+    "foot_length_mm": 170.18585236136838,
+    "foot_width_mm": 70.0,
+    "printed_mass_g": 677.4092409132699,
+    "print_time_h": 37.633846717403884,
+    "n_components": 45,
+    "components": [
+      {
+        "group": "torso",
+        "name": "servo_L",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": 23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_L",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_L",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_L",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": 59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "servo_R",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": -23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_R",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_R",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_R",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": -59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_block",
+        "mass_g": 91.53089999599999,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "imu",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 480.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "fasteners_torso",
+        "mass_g": 30.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 450.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_F",
+        "mass_g": 24.416512000000004,
+        "x": 42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_B",
+        "mass_g": 24.416512000000004,
+        "x": -42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "keel",
+        "mass_g": 97.62807500000001,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 323.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "battery",
+        "mass_g": 122.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 255.5,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "ubec",
+        "mass_g": 35.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 315.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "buck5v",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 355.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "wiring_torso",
+        "mass_g": 50.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 380.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "mast",
+        "mass_g": 31.47195391999999,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 593.5,
+        "source": "PRINTED:PLA@30%"
+      },
+      {
+        "group": "torso",
+        "name": "head",
+        "mass_g": 42.24528,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 727.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "esp32",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 727.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "estop",
+        "mass_g": 35.0,
+        "x": -40.0,
+        "y": 0.0,
+        "z": 727.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "led",
+        "mass_g": 1.0,
+        "x": 20.0,
+        "y": 0.0,
+        "z": 750.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "hip_hub_L",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "horn_L",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": 46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "shaft_M8_L",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": 77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_L",
+        "name": "c168_L",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "fasteners_L",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "switch_wire_L",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "hub_socket_L",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 414.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "tube_L",
+        "mass_g": 46.186124396750344,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 243.5,
+        "source": "UNVERIFIED:AL6063"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_frame_L",
+        "mass_g": 38.7791325,
+        "x": 0.0,
+        "y": 76.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_shoe_L",
+        "mass_g": 46.512480000000004,
+        "x": 0.0,
+        "y": 76.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_socket_L",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "hip_hub_R",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "horn_R",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": -46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "shaft_M8_R",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": -77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_R",
+        "name": "c168_R",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "fasteners_R",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "switch_wire_R",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "hub_socket_R",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 414.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "tube_R",
+        "mass_g": 46.186124396750344,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 243.5,
+        "source": "UNVERIFIED:AL6063"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_frame_R",
+        "mass_g": 38.7791325,
+        "x": 0.0,
+        "y": -76.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_shoe_R",
+        "mass_g": 46.512480000000004,
+        "x": 0.0,
+        "y": -76.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_socket_R",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      }
+    ]
+  },
+  "B": {
+    "name": "Tower Glider",
+    "swing_strategy": "shuffling on dual-zone soles (PTFE inner skid + rubber stance pad)",
+    "leg_structure": "fully printed PLA truss legs, 2 segments per leg, PETG splice",
+    "mass_layout": "battery high on a torso tower (~280 mm above the hip axis)",
+    "mass_total_kg": 1.5286700728490497,
+    "com_height_m": 0.43179180003054835,
+    "com_xyz_m": [
+      -0.0006116427714564984,
+      5.949581390560378e-19,
+      0.43179180003054835
+    ],
+    "I_whole_kgm2": [
+      [
+        0.09299867203769509,
+        -1.5916157281026246e-21,
+        0.0002411046669714377
+      ],
+      [
+        -1.5916157281026246e-21,
+        0.09077054852469055,
+        1.7462298274040224e-19
+      ],
+      [
+        0.0002411046669714377,
+        1.7462298274040224e-19,
+        0.004991709581785101
+      ]
+    ],
+    "torso": {
+      "mass_kg": 0.991856846236,
+      "com_above_hip_m": 0.12692877623923254,
+      "I_kgm2": [
+        [
+          0.015836860308178706,
+          3.0154728026448714e-22,
+          0.0001054015942163177
+        ],
+        [
+          3.0154728026448714e-22,
+          0.015064351344776931,
+          4.666284417050981e-21
+        ],
+        [
+          0.0001054015942163177,
+          4.666284417050981e-21,
+          0.00200586764419945
+        ]
+      ]
+    },
+    "leg": {
+      "mass_kg": 0.26840661330652477,
+      "com_below_hip_m": 0.2863742889513501,
+      "I_kgm2": [
+        [
+          0.007794369183565719,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.008104401069687163,
+          -1.4386831154817508e-05
+        ],
+        [
+          0.0,
+          -1.4386831154817508e-05,
+          0.0004547722914660757
+        ]
+      ]
+    },
+    "leg_R_check_mass_kg": 0.26840661330652477,
+    "natural_swing_half_period_s": 0.6278471521658681,
+    "rocker": {
+      "R_m": 1.0629129364282093,
+      "R_minus_h_m": 0.631121136397661,
+      "y_in_m": 0.025,
+      "y_out_m": 0.099,
+      "y_contact_m": 0.037000000000000005,
+      "phi_max_deg": 1.994869135906598,
+      "T_lat_small_s": 1.2556943043317361,
+      "T_lat_exact_s": 1.1999138016530049,
+      "gap_restitution": 0.9949525874360846,
+      "note": "R period-matched"
+    },
+    "step_period_s": 0.5999569008265024,
+    "swing_time_s": 0.5099633657025271,
+    "alpha_deg": 8.0,
+    "step_length_m": 0.12525579086405889,
+    "speed_m_s": 0.20877464813140098,
+    "clearance": {
+      "rocking_mm": 1.808296081261318,
+      "folded_mm": null,
+      "sagittal_timing_penetration_mm": 0.17051648181230616,
+      "net_mm": 1.6377795994490119
+    },
+    "pumping": {
+      "dz_mm": 0.6812351880900748,
+      "static_roll_deg": 0.7806011784262202,
+      "needed_roll_deg": 1.994869135906598
+    },
+    "torque_cases_Nm": {
+      "nominal step": {
+        "swing": 0.13197608620935347,
+        "stance": 0.17733596192728407
+      },
+      "nominal step, torso lean 10 deg": {
+        "swing": 0.17125880138004762,
+        "stance": 0.49338471352219476
+      },
+      "recovery step 40 deg in 0.30 s": {
+        "swing": 1.0629683065055424,
+        "stance": 0.9391532739388156
+      },
+      "suspended swing 40 deg in 0.30 s (Test 1)": {
+        "swing": 1.1262270883660128,
+        "stance": 0.0
+      },
+      "static hold: lean 15 deg + swing leg at 20 deg": {
+        "swing": 0.0,
+        "stance": 0.5775476910973578
+      }
+    },
+    "peak_torque_Nm": 1.1262270883660128,
+    "stall_torque_Nm": 3.138128,
+    "servo_voltage": 6.0,
+    "speed_utilisation": {
+      "suspended swing 40 deg / 0.30 s": 0.5666877186071404,
+      "recovery step, swing servo": 0.554784412853893,
+      "recovery step, stance servo": 0.3847579890226568,
+      "nominal step, swing servo": 0.11773256357430008
+    },
+    "servo_noload_speed_rad_s": 8.726646259971647,
+    "class_check_sf": {
+      "MG996R class (~10 kg cm)": 0.8707524531511653,
+      "20 kg cm class": 1.7415049063023307
+    },
+    "safety_factor": 2.7864078500837293,
+    "sf_ok": true,
+    "nominal_min_Fz_N": 14.930813376409963,
+    "nominal_stance_friction_ratio": 0.03294171277863005,
+    "stance_rate_rad_s": -0.6431184381579415,
+    "shuffle": {
+      "drag_torque_Nm": 0.1518370658233229,
+      "stance_friction_ratio_max": 0.03294171277863005,
+      "mu_rubber": 0.6,
+      "mu_ptfe": 0.15,
+      "slip_margin": 18.21398917633791
+    },
+    "foot_length_mm": 194.96280130133738,
+    "foot_width_mm": 74.0,
+    "printed_mass_g": 998.8383583132699,
+    "print_time_h": 55.49101990629277,
+    "n_components": 49,
+    "components": [
+      {
+        "group": "torso",
+        "name": "servo_L",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": 23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_L",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_L",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_L",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": 59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "servo_R",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": -23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_R",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_R",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_R",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": -59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_block",
+        "mass_g": 91.53089999599999,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "imu",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 480.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "fasteners_torso",
+        "mass_g": 30.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 450.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_F",
+        "mass_g": 24.416512000000004,
+        "x": 42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_B",
+        "mass_g": 24.416512000000004,
+        "x": -42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "tower",
+        "mass_g": 157.26793420799999,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 597.5,
+        "source": "PRINTED:PLA@30%"
+      },
+      {
+        "group": "torso",
+        "name": "top_deck",
+        "mass_g": 72.61945344000002,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 719.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "battery",
+        "mass_g": 122.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 734.5,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "battery_cover",
+        "mass_g": 36.33240473600001,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 745.0,
+        "source": "PRINTED:PLA@15%"
+      },
+      {
+        "group": "torso",
+        "name": "ubec",
+        "mass_g": 35.0,
+        "x": 20.0,
+        "y": 0.0,
+        "z": 660.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "buck5v",
+        "mass_g": 10.0,
+        "x": 20.0,
+        "y": 0.0,
+        "z": 620.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "esp32",
+        "mass_g": 10.0,
+        "x": -30.0,
+        "y": 0.0,
+        "z": 580.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "estop",
+        "mass_g": 35.0,
+        "x": -45.0,
+        "y": 0.0,
+        "z": 690.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "led",
+        "mass_g": 1.0,
+        "x": 40.0,
+        "y": 0.0,
+        "z": 748.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "wiring_torso",
+        "mass_g": 50.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 600.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "tower_bumper_F",
+        "mass_g": 30.723840000000003,
+        "x": 43.0,
+        "y": 0.0,
+        "z": 640.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "tower_bumper_B",
+        "mass_g": 30.723840000000003,
+        "x": -43.0,
+        "y": 0.0,
+        "z": 640.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "hip_hub_L",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "horn_L",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": 46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "shaft_M8_L",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": 77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_L",
+        "name": "c168_L",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "fasteners_L",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "switch_wire_L",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "truss_L",
+        "mass_g": 53.77361580799998,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 245.5,
+        "source": "PRINTED:PLA@30%"
+      },
+      {
+        "group": "leg_L",
+        "name": "splice_L",
+        "mass_g": 22.9825296,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 245.5,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_frame_L",
+        "mass_g": 48.1688775,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_shoe_L",
+        "mass_g": 57.4294,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_socket_L",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "ptfe_rubber_soles_L",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 3.0,
+        "source": "TO_BUY"
+      },
+      {
+        "group": "leg_R",
+        "name": "hip_hub_R",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "horn_R",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": -46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "shaft_M8_R",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": -77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_R",
+        "name": "c168_R",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "fasteners_R",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "switch_wire_R",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "truss_R",
+        "mass_g": 53.77361580799998,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 245.5,
+        "source": "PRINTED:PLA@30%"
+      },
+      {
+        "group": "leg_R",
+        "name": "splice_R",
+        "mass_g": 22.9825296,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 245.5,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_frame_R",
+        "mass_g": 48.1688775,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_shoe_R",
+        "mass_g": 57.4294,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_socket_R",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "ptfe_rubber_soles_R",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 3.0,
+        "source": "TO_BUY"
+      }
+    ]
+  },
+  "C": {
+    "name": "Shell Folder",
+    "swing_strategy": "spring-loaded folding sole, timed by a hip slip-clutch + Bowden cable; small rocking only unloads the swing foot",
+    "leg_structure": "printed PETG clamshell (monocoque) legs, 2 halves x 2 segments",
+    "mass_layout": "battery directly above the hip axis (mid height)",
+    "mass_total_kg": 1.5508990246791277,
+    "com_height_m": 0.3925001188787968,
+    "com_xyz_m": [
+      -0.0006093240017321664,
+      -1.1728612724623998e-18,
+      0.3925001188787968
+    ],
+    "I_whole_kgm2": [
+      [
+        0.06911173901545713,
+        2.8990143619012088e-21,
+        0.00040824238765953697
+      ],
+      [
+        2.8990143619012088e-21,
+        0.0667791987479157,
+        -8.149072527885438e-19
+      ],
+      [
+        0.00040824238765953697,
+        -8.149072527885438e-19,
+        0.004932659186214525
+      ]
+    ],
+    "torso": {
+      "mass_kg": 0.941328885852,
+      "com_above_hip_m": 0.07287122843042665,
+      "I_kgm2": [
+        [
+          0.008342295893730964,
+          6.516651292705373e-22,
+          0.0002850416891332469
+        ],
+        [
+          6.516651292705373e-22,
+          0.00801177099512432,
+          -8.960799507192726e-20
+        ],
+        [
+          0.0002850416891332469,
+          -8.960799507192726e-20,
+          0.001945625778678157
+        ]
+      ]
+    },
+    "leg": {
+      "mass_kg": 0.30478506941356387,
+      "com_below_hip_m": 0.25882550960040346,
+      "I_kgm2": [
+        [
+          0.00884792306782462,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00903026875475216,
+          -2.4871679756204226e-05
+        ],
+        [
+          0.0,
+          -2.4871679756204226e-05,
+          0.0003097904581236642
+        ]
+      ]
+    },
+    "leg_R_check_mass_kg": 0.30478506941356387,
+    "natural_swing_half_period_s": 0.6128342276958765,
+    "rocker": {
+      "R_m": 0.9245653494885377,
+      "R_minus_h_m": 0.5320652306097409,
+      "y_in_m": 0.026999999999999996,
+      "y_out_m": 0.097,
+      "y_contact_m": 0.03899999999999999,
+      "phi_max_deg": 2.4175669055813414,
+      "T_lat_small_s": 1.2256684553917532,
+      "T_lat_exact_s": 1.166389824893512,
+      "gap_restitution": 0.9926747776457938,
+      "note": "R period-matched"
+    },
+    "step_period_s": 0.583194912446756,
+    "swing_time_s": 0.4957156755797426,
+    "alpha_deg": 12.0,
+    "step_length_m": 0.18712052173598342,
+    "speed_m_s": 0.32085417369457414,
+    "clearance": {
+      "rocking_mm": 2.355800859875856,
+      "folded_mm": 10.012441848390118,
+      "sagittal_timing_penetration_mm": 0.48718994803516047,
+      "net_mm": 9.52525190035496
+    },
+    "pumping": {
+      "dz_mm": 4.370479853238862,
+      "static_roll_deg": 3.8933213089499765,
+      "needed_roll_deg": 2.4175669055813414
+    },
+    "torque_cases_Nm": {
+      "nominal step": {
+        "swing": 0.2569750266427932,
+        "stance": 0.34788361706155485
+      },
+      "nominal step, torso lean 10 deg": {
+        "swing": 0.2733923828321886,
+        "stance": 0.4898356323014559
+      },
+      "recovery step 40 deg in 0.30 s": {
+        "swing": 0.9949568042845757,
+        "stance": 0.882305796711667
+      },
+      "suspended swing 40 deg in 0.30 s (Test 1)": {
+        "swing": 1.090536050848885,
+        "stance": 0.0
+      },
+      "static hold: lean 15 deg + swing leg at 20 deg": {
+        "swing": 0.0,
+        "stance": 0.4388459364185323
+      }
+    },
+    "peak_torque_Nm": 1.090536050848885,
+    "stall_torque_Nm": 3.138128,
+    "servo_voltage": 6.0,
+    "speed_utilisation": {
+      "suspended swing 40 deg / 0.30 s": 0.5621199309694066,
+      "recovery step, swing servo": 0.5473617436907263,
+      "recovery step, stance servo": 0.3754643013495175,
+      "nominal step, swing servo": 0.18176325604586763
+    },
+    "servo_noload_speed_rad_s": 8.726646259971647,
+    "class_check_sf": {
+      "MG996R class (~10 kg cm)": 0.8992504183943664,
+      "20 kg cm class": 1.7985008367887327
+    },
+    "safety_factor": 2.8776013388619726,
+    "sf_ok": true,
+    "nominal_min_Fz_N": 14.769953024779712,
+    "nominal_stance_friction_ratio": 0.12434338865334821,
+    "stance_rate_rad_s": -1.1269251340195716,
+    "shuffle": null,
+    "foot_length_mm": 170.18585236136838,
+    "foot_width_mm": 70.0,
+    "printed_mass_g": 989.067310143348,
+    "print_time_h": 54.94818389685267,
+    "n_components": 51,
+    "components": [
+      {
+        "group": "torso",
+        "name": "servo_L",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": 23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_L",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_L",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": 79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_L",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": 59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "servo_R",
+        "mass_g": 60.0,
+        "x": 0.0,
+        "y": -23.2,
+        "z": 440.0,
+        "source": "DATASHEET"
+      },
+      {
+        "group": "torso",
+        "name": "bearing608_R",
+        "mass_g": 12.0,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_R",
+        "mass_g": 27.903391488,
+        "x": 0.0,
+        "y": -79.0,
+        "z": 456.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "yoke_bridge_R",
+        "mass_g": 14.509333439999999,
+        "x": 0.0,
+        "y": -59.5,
+        "z": 490.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_block",
+        "mass_g": 91.53089999599999,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "imu",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 480.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "fasteners_torso",
+        "mass_g": 30.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 450.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_F",
+        "mass_g": 24.416512000000004,
+        "x": 42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "hip_bumper_B",
+        "mass_g": 24.416512000000004,
+        "x": -42.0,
+        "y": 0.0,
+        "z": 444.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "battery_bay",
+        "mass_g": 64.4398,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 503.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "torso",
+        "name": "battery",
+        "mass_g": 122.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 503.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "electronics_deck",
+        "mass_g": 93.55948800000002,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 590.0,
+        "source": "PRINTED:PLA@15%"
+      },
+      {
+        "group": "torso",
+        "name": "head",
+        "mass_g": 57.692544,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 705.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "ubec",
+        "mass_g": 35.0,
+        "x": 20.0,
+        "y": 0.0,
+        "z": 560.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "buck5v",
+        "mass_g": 10.0,
+        "x": 20.0,
+        "y": 0.0,
+        "z": 600.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "esp32",
+        "mass_g": 10.0,
+        "x": -30.0,
+        "y": 0.0,
+        "z": 625.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "estop",
+        "mass_g": 35.0,
+        "x": -45.0,
+        "y": 0.0,
+        "z": 715.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "led",
+        "mass_g": 1.0,
+        "x": 30.0,
+        "y": 0.0,
+        "z": 749.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "torso",
+        "name": "wiring_torso",
+        "mass_g": 50.0,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 560.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "torso",
+        "name": "deck_bumper_F",
+        "mass_g": 30.723840000000003,
+        "x": 52.0,
+        "y": 0.0,
+        "z": 600.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "torso",
+        "name": "deck_bumper_B",
+        "mass_g": 30.723840000000003,
+        "x": -52.0,
+        "y": 0.0,
+        "z": 600.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "hip_hub_L",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "horn_L",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": 46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "shaft_M8_L",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": 77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_L",
+        "name": "c168_L",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_L",
+        "name": "fasteners_L",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "switch_wire_L",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_L",
+        "name": "shell_L",
+        "mass_g": 111.70920000000001,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 245.5,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "clutch_drum_L",
+        "mass_g": 5.732066515039056,
+        "x": 0.0,
+        "y": 70.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "bowden_L",
+        "mass_g": 14.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 250.0,
+        "source": "TO_BUY"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_frame_L",
+        "mass_g": 38.7791325,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_shoe_L",
+        "mass_g": 46.512480000000004,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_L",
+        "name": "foot_socket_L",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_L",
+        "name": "fold_hinge_spring_L",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": 62.0,
+        "z": 3.0,
+        "source": "TO_BUY"
+      },
+      {
+        "group": "leg_R",
+        "name": "hip_hub_R",
+        "mass_g": 21.277022090634915,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "horn_R",
+        "mass_g": 10.0,
+        "x": 0.0,
+        "y": -46.9,
+        "z": 450.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "shaft_M8_R",
+        "mass_g": 13.415857267889852,
+        "x": 0.0,
+        "y": -77.0,
+        "z": 450.0,
+        "source": "STANDARD:STEEL"
+      },
+      {
+        "group": "leg_R",
+        "name": "c168_R",
+        "mass_g": 2.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 24.0,
+        "source": "UNVERIFIED"
+      },
+      {
+        "group": "leg_R",
+        "name": "fasteners_R",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 80.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "switch_wire_R",
+        "mass_g": 6.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 240.0,
+        "source": "ASSUMED"
+      },
+      {
+        "group": "leg_R",
+        "name": "shell_R",
+        "mass_g": 111.70920000000001,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 245.5,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_R",
+        "name": "clutch_drum_R",
+        "mass_g": 5.732066515039056,
+        "x": 0.0,
+        "y": -70.0,
+        "z": 450.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "bowden_R",
+        "mass_g": 14.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 250.0,
+        "source": "TO_BUY"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_frame_R",
+        "mass_g": 38.7791325,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 28.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_shoe_R",
+        "mass_g": 46.512480000000004,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 5.0,
+        "source": "PRINTED:PETG@25%"
+      },
+      {
+        "group": "leg_R",
+        "name": "foot_socket_R",
+        "mass_g": 19.35931104,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 61.0,
+        "source": "PRINTED:PETG@40%"
+      },
+      {
+        "group": "leg_R",
+        "name": "fold_hinge_spring_R",
+        "mass_g": 8.0,
+        "x": 0.0,
+        "y": -62.0,
+        "z": 3.0,
+        "source": "TO_BUY"
+      }
+    ]
+  }
+}

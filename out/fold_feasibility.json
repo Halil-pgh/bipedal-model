@@ -1,0 +1,16 @@
+{
+ "retraction_deg": 5.0,
+ "drum_radius_mm": 21.0,
+ "cable_travel_mm": 1.832595714594046,
+ "fold_deg": 10.0,
+ "required_lift_mm": 12.155372436685123,
+ "amplification": 6.6328718003019915,
+ "cable_tension_N": 18.95106228657712,
+ "clutch_drag_torque_Nm": 0.3979723080181195,
+ "slack_share_of_travel": 0.27283704530039204,
+ "assumptions": {
+  "return_force_N": 2.0,
+  "bowden_eff": 0.7,
+  "slack_mm": 0.5
+ }
+}

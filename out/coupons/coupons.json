@@ -1,0 +1,132 @@
+{
+ "bearing_608_seats": {
+  "valid": true,
+  "dims": [
+   92.0,
+   32.0,
+   9.0
+  ],
+  "note": "Press a 608ZZ into each bore; report the label of the bore that holds it snugly by hand (bearing must still slide axially).",
+  "volume_cm3": 16.0
+ },
+ "m8_head_hex": {
+  "valid": true,
+  "dims": [
+   26.0,
+   26.0,
+   8.0
+  ],
+  "note": "M8 hex bolt head must drop in and not rotate.",
+  "volume_cm3": 4.3
+ },
+ "insert_m3_holes": {
+  "valid": true,
+  "dims": [
+   64.0,
+   16.0,
+   10.0
+  ],
+  "note": "Install M3 heat-set inserts; report the smallest hole that gives a flush, straight insert with good pull-out.",
+  "volume_cm3": 9.5
+ },
+ "servo_pocket_ears": {
+  "valid": true,
+  "dims": [
+   66.5,
+   36.0,
+   10.0
+  ],
+  "note": "Servo body must slide through the pocket; ear holes must line up with the 4 inserts. Report any offset.",
+  "volume_cm3": 15.0
+ },
+ "horn_adapter": {
+  "valid": true,
+  "dims": [
+   42.0,
+   42.0,
+   8.0
+  ],
+  "note": "Bolt to the metal horn with 4 countersunk M3; report fit of the \u00d825 recess and the bolt pattern.",
+  "volume_cm3": 9.6
+ },
+ "tube16_socket_A": {
+  "valid": true,
+  "dims": [
+   106.5,
+   27.4,
+   14.0
+  ],
+  "note": "Slide the Al tube into each ring; report the label with a snug sliding fit (no wobble).",
+  "volume_cm3": 10.6
+ },
+ "truss_socket_B": {
+  "valid": true,
+  "dims": [
+   81.4,
+   23.6,
+   24.0
+  ],
+  "note": "Printed truss stub into the socket ring: snug sliding fit; cross-bolt hole aligned.",
+  "volume_cm3": 17.2
+ },
+ "shell_socket_C": {
+  "valid": true,
+  "dims": [
+   89.4,
+   23.6,
+   24.0
+  ],
+  "note": "Printed shell stub into the socket ring: snug sliding fit; cross-bolt hole aligned.",
+  "volume_cm3": 11.3
+ },
+ "switch_mount": {
+  "valid": true,
+  "dims": [
+   94.0,
+   24.0,
+   33.0
+  ],
+  "note": "Mount the C-168 with 2x M2 in the slotted holes; the base plate is the shoe top in the CLOSED state. Adjust until the switch clicks with the roller on the plate and has ~0.5 mm overtravel left; report the slot position used, free height, pretravel.",
+  "volume_cm3": 20.8
+ },
+ "perfboard_standoffs": {
+  "valid": true,
+  "dims": [
+   70.0,
+   50.0,
+   9.0
+  ],
+  "note": "Perfboard holes must land on the 4 standoffs (pilot \u00d82.5 for M2.5/M3 self-tapping).",
+  "volume_cm3": 11.1
+ },
+ "imu_pocket": {
+  "valid": true,
+  "dims": [
+   33.4,
+   28.4,
+   8.0
+  ],
+  "note": "MPU6050 PCB must drop into the pocket edge-located; holes must align (or report hole positions).",
+  "volume_cm3": 5.8
+ },
+ "estop_led_panel": {
+  "valid": true,
+  "dims": [
+   70.0,
+   36.0,
+   4.0
+  ],
+  "note": "E-stop body and LED must fit their holes; report anti-rotation tab size if any.",
+  "volume_cm3": 8.1
+ },
+ "foot_hinge": {
+  "valid": true,
+  "dims": [
+   40.0,
+   50.0,
+   9.0
+  ],
+  "note": "M3 x 25 screw through cheeks and tab: tab must rotate freely without play.",
+  "volume_cm3": 4.7
+ }
+}
