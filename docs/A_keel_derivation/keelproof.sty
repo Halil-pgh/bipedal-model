@@ -1,0 +1,181 @@
+%% keelproof.sty -- layout, typography and semantic environments for the
+%% variant-A (Keel Rocker) derivation. Content lives in sections/*.tex;
+%% every number lives in generated/numbers.tex (analysis/derivation_A.py).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{keelproof}[2026/12/06 v1.0 Keel Rocker derivation style]
+
+% ---------------------------------------------------------------- fonts
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb,mathtools}
+\RequirePackage{libertinus}                 % Libertinus Serif / Sans (Type 1)
+\RequirePackage{libertinust1math}           % matching math
+\RequirePackage[scaled=0.95,varqu,varl]{inconsolata}
+\RequirePackage[final]{microtype}
+\RequirePackage[english]{babel}
+\RequirePackage{csquotes}
+
+% ---------------------------------------------------------------- page
+\RequirePackage[a4paper,top=27mm,bottom=27mm,inner=25mm,outer=25mm,
+  headsep=9mm,footskip=12mm]{geometry}
+\RequirePackage[dvipsnames,table]{xcolor}
+\definecolor{kpblue}{HTML}{1F4E79}
+\definecolor{kpblueL}{HTML}{DCE6F2}
+\definecolor{kporange}{HTML}{C8641E}
+\definecolor{kpamber}{HTML}{B7791F}
+\definecolor{kpgreen}{HTML}{2E7D32}
+\definecolor{kpred}{HTML}{B23A3A}
+\definecolor{kpgrey}{HTML}{5F6B73}
+\definecolor{kppurple}{HTML}{6A4C93}
+\definecolor{kpteal}{HTML}{1B7F86}
+
+\setkomafont{disposition}{\sffamily\bfseries\color{kpblue}}
+\setkomafont{descriptionlabel}{\sffamily\bfseries}
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\sffamily\bfseries\color{kpblue}}
+\RedeclareSectionCommand[beforeskip=-2.2\baselineskip,afterskip=1.0\baselineskip]{section}
+\RedeclareSectionCommand[beforeskip=-1.4\baselineskip,afterskip=0.5\baselineskip]{subsection}
+% keep headings with what follows (boxes after a heading can otherwise strand it)
+\RequirePackage{needspace}
+\newcommand*{\kp@needsec}[1]{\Needspace{12\baselineskip}}
+\newcommand*{\kp@needsub}[1]{\Needspace{8\baselineskip}}
+\AddtoDoHook{heading/preinit/section}{\kp@needsec}
+\AddtoDoHook{heading/preinit/subsection}{\kp@needsub}
+
+\RequirePackage[automark,headsepline=0.4pt]{scrlayer-scrpage}
+\clearpairofpagestyles
+\automark[section]{section}
+\ihead{\sffamily\footnotesize\color{kpgrey}Variant A (Keel Rocker): locomotion mechanics, derivation and proof}
+\ohead{\sffamily\footnotesize\color{kpgrey}\leftmark}
+\cfoot*{\sffamily\footnotesize\pagemark}
+\addtokomafont{pageheadfoot}{\upshape}
+\setkomafont{pagenumber}{\sffamily\footnotesize}
+
+\RequirePackage[inline]{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\RequirePackage{booktabs,tabularx,longtable,array,multirow,threeparttable}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\RequirePackage{caption,subcaption}
+\captionsetup{format=plain,labelsep=period,font=small,margin=4mm}
+
+% ---------------------------------------------------------------- units
+\RequirePackage{siunitx}
+\sisetup{detect-all,per-mode=power,inter-unit-product=\ensuremath{{}\cdot{}},
+  exponent-product=\times,group-minimum-digits=5,range-phrase=\,--\,,
+  range-units=single,list-units=single}
+
+% ---------------------------------------------------------------- graphics
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns,angles,quotes,
+  decorations.pathreplacing,shapes.geometric,fit,backgrounds}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\pgfplotsset{
+  kp/.style={
+    width=\linewidth, height=0.62\linewidth,
+    grid=major, grid style={line width=0.2pt,draw=black!12},
+    axis line style={draw=black!55}, tick style={draw=black!55},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={font=\footnotesize,draw=black!20,fill=white,fill opacity=0.92,
+      text opacity=1,row sep=-1pt,inner sep=2pt},
+    legend cell align=left, every axis plot/.append style={line width=1.1pt},
+    title style={font=\small\sffamily\bfseries,color=kpblue},
+    table/col sep=comma, scaled ticks=false,
+  },
+  kpmark/.style={only marks,mark=*,mark size=2.2pt,line width=0.6pt},
+}
+
+% ---------------------------------------------------------------- theorems
+\RequirePackage{amsthm,thmtools}
+\declaretheoremstyle[headfont=\sffamily\bfseries\color{kpblue},bodyfont=\normalfont,
+  notefont=\sffamily\mdseries,notebraces={(}{)},headpunct={.},postheadspace=0.6em,
+  spaceabove=9pt,spacebelow=9pt]{kpthm}
+\declaretheorem[style=kpthm,name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[style=kpthm,name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[style=kpthm,name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[style=kpthm,name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[style=kpthm,name=Definition,sibling=theorem]{definition}
+\declaretheoremstyle[headfont=\sffamily\bfseries\color{kpblue},bodyfont=\normalfont,
+  notefont=\sffamily\bfseries,notebraces={}{},headpunct={},postheadspace=0.7em,
+  spaceabove=3pt,spacebelow=3pt]{kpasm}
+\declaretheorem[style=kpasm,name=Assumption]{assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\renewcommand{\qedsymbol}{\textcolor{kpblue}{\ensuremath{\blacksquare}}}
+\renewcommand{\proofname}{\sffamily\bfseries\color{kpblue}Proof}
+
+\RequirePackage[most]{tcolorbox}
+\tcbset{kpbase/.style={enhanced,breakable,arc=0pt,outer arc=0pt,boxrule=0pt,
+  leftrule=2.6pt,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=8pt,after skip=8pt}}
+\tcolorboxenvironment{theorem}{kpbase,colback=kpblueL!45,colframe=kpblue}
+\tcolorboxenvironment{proposition}{kpbase,colback=kpblueL!45,colframe=kpblue}
+\tcolorboxenvironment{lemma}{kpbase,colback=kpblueL!25,colframe=kpblue!70}
+\tcolorboxenvironment{corollary}{kpbase,colback=kpblueL!25,colframe=kpblue!70}
+\tcolorboxenvironment{definition}{kpbase,colback=black!3,colframe=kpgrey}
+\tcolorboxenvironment{assumption}{kpbase,colback=kporange!6,colframe=kporange,
+  before skip=5pt,after skip=5pt,top=3pt,bottom=3pt}
+
+% Note boxes. Each has a small sans-serif title on its first line.
+\newtcolorbox{insight}[1][Physical meaning]{kpbase,colback=kpamber!7,colframe=kpamber,
+  title={#1},detach title,coltitle=kpamber!75!black,fonttitle=\sffamily\bfseries\small,
+  before upper={\tcbtitle.\enspace}}
+\newtcolorbox{numeric}[1][Numerical evaluation (variant A)]{kpbase,colback=black!3.5,
+  colframe=kpgrey,title={#1},detach title,coltitle=kpgrey!85!black,fonttitle=\sffamily\bfseries\small,
+  before upper={\tcbtitle\par\smallskip}}
+\newtcolorbox{verdict}[1][Result]{kpbase,colback=kpgreen!7,colframe=kpgreen,
+  title={#1},detach title,coltitle=kpgreen!75!black,fonttitle=\sffamily\bfseries\small,
+  before upper={\tcbtitle.\enspace}}
+\newtcolorbox{caveat}[1][Open point]{kpbase,colback=kpred!6,colframe=kpred,
+  title={#1},detach title,coltitle=kpred!80!black,fonttitle=\sffamily\bfseries\small,
+  before upper={\tcbtitle.\enspace}}
+
+% ---------------------------------------------------------------- references
+\RequirePackage[backend=biber,style=numeric-comp,sorting=none,maxbibnames=6,
+  giveninits=true,doi=false,url=false,isbn=false]{biblatex}
+\RequirePackage[hidelinks=false,colorlinks=true,linkcolor=kpblue,citecolor=kpteal,
+  urlcolor=kpteal,pdfusetitle,bookmarksnumbered=true]{hyperref}
+\RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
+\crefname{assumption}{assumption}{assumptions}
+\Crefname{assumption}{Assumption}{Assumptions}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Eq.}{Eqs.}
+\creflabelformat{equation}{#2(#1)#3}
+
+% ---------------------------------------------------------------- values
+% \DefVal{key}{value} is written by analysis/derivation_A.py; \V{key} expands
+% to the value and stops the run with an error if the key does not exist.
+\newcommand*\DefVal[2]{\expandafter\gdef\csname kp@v@#1\endcsname{#2}}
+\newcommand*\V[1]{\ifcsname kp@v@#1\endcsname\csname kp@v@#1\endcsname
+  \else\errmessage{keelproof: undefined generated value `#1'}\fi}
+
+% ---------------------------------------------------------------- notation
+\newcommand*{\dif}{\mathop{}\!\mathrm{d}}
+\newcommand*{\e}{\mathrm{e}}
+\newcommand*{\T}{\mathsf{T}}
+\newcommand*{\vect}[1]{\boldsymbol{#1}}
+\newcommand*{\unitvec}[1]{\hat{\vect{#1}}}
+\newcommand*{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand*{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand*{\code}[1]{\texttt{\small#1}}
+\newcommand*{\file}[1]{\texttt{\small#1}}
+\newcommand*{\Jt}{J}                       % frontal moment of inertia about contact
+\newcommand*{\Rin}{\beta_{\mathrm{in}}}
+\newcommand*{\Rout}{\beta_{\mathrm{out}}}
+\newcommand*{\yin}{y_{\mathrm{in}}}
+\newcommand*{\yout}{y_{\mathrm{out}}}
+\newcommand*{\yc}{y_{\mathrm{c}}}
+\newcommand*{\Ixx}{I_{xx}}
+\newcommand*{\Tsmall}{T_{\mathrm{lin}}}
+\newcommand*{\Tex}{T_{\mathrm{lat}}}
+\newcommand*{\Tnat}{T_{\mathrm{nat}}}
+\newcommand*{\Tstep}{T_{\mathrm{step}}}
+\newcommand*{\Tsw}{T_{\mathrm{sw}}}
+\newcommand*{\taus}{\tau_{\mathrm{stall}}}
+\newcommand*{\pass}{\textcolor{kpgreen}{\sffamily\bfseries pass}}
+\newcommand*{\cond}{\textcolor{kpamber}{\sffamily\bfseries conditional}}
+\newcommand*{\open}{\textcolor{kpred}{\sffamily\bfseries open}}
+\newcommand*{\fail}{\textcolor{kpred}{\sffamily\bfseries fail}}
+
+\endinput

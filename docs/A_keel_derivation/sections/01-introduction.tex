@@ -1,0 +1,104 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{What problem the design has to solve}
+
+The proposal asks for a biped that stands and walks on level ground with only
+two actuators, one hobby servo per hip, and with no knee or ankle joints. A
+robot like this has three difficulties that a conventional biped does not have:
+
+\begin{description}[leftmargin=0pt]
+  \item[No sideways actuation.] Both servos turn the legs forwards and
+    backwards, in the \emph{sagittal} plane. Nothing can push the robot left or
+    right, in the \emph{frontal} plane. Lateral balance must therefore come from
+    the mechanics alone.
+  \item[No knee.] A straight leg cannot shorten itself to swing forward. If the
+    robot stood upright on both feet, the swinging foot would scrape the ground.
+    Something has to lift that foot off the ground (\emph{swing-foot clearance}).
+  \item[Weak actuators.] Hobby servos have limited torque and speed. The
+    \qty{\V{height_mm}}{\milli\metre} structure must be light and well balanced
+    enough for them to move it with margin.
+\end{description}
+
+Variant~A (\cref{fig:renders}) solves the first two problems with one
+mechanism, the \emph{single-circle rocker} known from the passive walkers of
+McGeer and Tedrake~\cite{mcgeer1990passive,tedrake2004actuating}. Both soles are
+arcs of one circle of radius $R$ whose centre lies on the robot's plane of
+symmetry, high above the centre of mass. When the robot leans sideways it
+\emph{rolls} on this circle like a rocking chair. Gravity pulls it back
+(stability), it oscillates with a predictable period (timing), and while it is
+rolled onto one foot the other foot is lifted (clearance). The heavy battery
+sits in a \emph{keel} below the hip axis, so the centre of mass is low, which
+helps all three effects and also reduces the servo torques.
+
+\subsection{What this document proves}
+
+A design argument is only as strong as its weakest unstated assumption. This
+document therefore follows a strict pattern:
+
+\begin{enumerate}
+  \item State the \textbf{assumptions} explicitly (\cref{sec:assumptions}). Each
+    has an identifier (\ref{asm:rigid}, \ref{asm:decouple}, \dots), and every
+    derivation names the assumptions it uses.
+  \item \textbf{Derive} each model from first principles (Newton--Euler,
+    Lagrange, energy conservation, rigid-body geometry). The derivations are
+    written as theorems and propositions with proofs.
+  \item Explain the \textbf{physical meaning} of each result in plain words
+    (amber boxes).
+  \item \textbf{Evaluate} each formula step by step with the robot's numbers
+    (grey boxes), so that the reader can repeat every step with a calculator.
+  \item \textbf{Compare} the result with the requirement (green boxes), or
+    flag it as an open point (red boxes).
+  \item \textbf{Verify} the numerics independently: closed form against the
+    design code, two different numerical methods against each other, model
+    against CAD geometry (\cref{sec:verification}).
+\end{enumerate}
+
+\Cref{fig:proofmap} shows how the parts of the argument depend on each other.
+Each later step uses only quantities established by an earlier one.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/proofmap}
+  \caption{Structure of the argument. Arrows show which result feeds which.
+    Requirements (right) are checked only against quantities derived on the
+    left. The verification layer (bottom) re-computes the whole chain
+    independently.}
+  \label{fig:proofmap}
+\end{figure}
+
+\subsection{Where the numbers come from}
+
+No computed value in this document is typed by hand. Fixed model constants,
+such as the swing fraction 0.85, are quoted from the code. The CAD model (build123d) of
+variant~A is built by \file{build.py}, which computes the mass properties from
+the exact solid volumes and writes them, together with the results of the
+design-analysis code, to \file{out/A/results.json}. The script
+\file{analysis/derivation\_A.py} reads that file, evaluates every formula of
+this document with the formula exactly as written here, checks each result
+against the stored value, and writes the values to
+\file{generated/numbers.tex}, from which the text takes them. If the design
+changes, rerunning the two scripts and recompiling updates every number and
+every plot (\cref{app:reproduce}).
+
+\begin{figure}[tbp]
+  \centering
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[height=0.42\textheight,trim=330 20 300 60,clip]{iso.png}
+    \caption{Isometric view}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[height=0.42\textheight,trim=200 20 200 60,clip]{front.png}
+    \caption{Front view, neutral pose}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[height=0.42\textheight,trim=200 20 200 60,clip]{rolled_front.png}
+    \caption{Rolled \ang{\V{phi_deg1}} onto one foot}
+  \end{subfigure}
+  \caption{Variant~A as built in CAD. Blue parts are PETG, orange parts are
+    sacrificial PETG (shoes, bumpers, head), and the legs are
+    \qtyproduct{16 x 1}{\milli\metre} aluminium tubes. The keel below the hip
+    block carries the battery and the regulators. In~(c) the robot is rolled
+    to the operating roll $\Phi$ and the unloaded foot is lifted off the
+    ground. \Cref{thm:clearance} proves this lift.}
+  \label{fig:renders}
+\end{figure}

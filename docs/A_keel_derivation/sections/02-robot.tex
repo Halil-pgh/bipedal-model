@@ -1,0 +1,115 @@
+\section{The robot, its frames and its requirements}\label{sec:robot}
+
+\subsection{Architecture of variant A}
+
+The robot (\cref{fig:renders}) consists of three rigid bodies connected by two
+revolute hip joints with a common lateral axis:
+
+\begin{description}[leftmargin=0pt]
+  \item[Torso.] A printed PETG \emph{hip block} holds both servos (DS3235,
+    \qty{\V{stall_kgcm}}{\kilo\gram\centi\metre} stall at \qty{\V{servo_V}}{\volt}). Two \emph{yokes} carry the
+    608 bearings that support the outboard end of each hip shaft. Below the hip
+    block hangs the \emph{keel} with the 2S LiPo battery (centre
+    \qty{\V{battery_z_mm}}{\milli\metre} above ground), the servo regulator (UBEC) and the
+    \qty{5}{\volt} buck converter. Above it, a light PLA \emph{mast} carries the
+    electronics \emph{head} with the ESP32, the emergency stop and the sync LED.
+  \item[Two legs.] Each leg is a \qtyproduct{16 x 1}{\milli\metre} aluminium tube
+    between a PETG \emph{hub}, which is bolted to the servo horn through a
+    printed adapter, and a PETG \emph{foot frame}. The foot frame carries a
+    \emph{rocker shoe}, which is hinged along its outer edge and closes a
+    micro-switch when the foot is loaded.
+\end{description}
+
+The overall height is \qty{\V{height_mm}}{\milli\metre} and the width
+\qty{\V{width_mm}}{\milli\metre}. There are no knees, no ankles and no lateral actuators.
+
+\subsection{Coordinate frames and sign conventions}\label{sec:frames}
+
+\begin{definition}[Robot frame and angles]\label{def:frames}
+The \emph{robot frame} has $x$ forward, $y$ to the left and $z$ up. Its origin
+is on the ground, midway between the feet, in the \emph{neutral pose} (both
+legs vertical, inner sole edges touching the ground). The hip axis is the line
+$z=L=\qty{\V{L_mm}}{\milli\metre}$, $x=0$.
+\begin{itemize}
+  \item \textbf{Roll} $\varphi$ (frontal plane) is the rotation of the whole
+    robot about an axis parallel to $x$. $\varphi>0$ rolls the robot onto the
+    $+y$ foot, which is then called the \emph{stance} foot. The other foot is the
+    \emph{swing} foot.
+  \item \textbf{Pitch angles} (sagittal plane) are \emph{absolute}, measured
+    from the vertical. $\theta_1$ belongs to the stance leg and $\theta_2$ to
+    the swing leg; $\theta>0$ puts the foot \emph{ahead} of the hip. The torso
+    pitch is $\psi$, and $\psi>0$ is a forward lean.
+  \item \textbf{Hip torques} $\tau_1,\tau_2$ act from the torso on the stance
+    and swing leg. They are positive in the $+\theta$ direction.
+\end{itemize}
+The analysis uses SI units. Lengths are quoted in millimetres where that
+reads more easily.
+\end{definition}
+
+\subsection{Requirements}\label{sec:requirements}
+
+\Cref{tab:requirements} lists the requirements that this document checks. R1
+to R3 and R6 come from the design brief and the proposal. R4 and R5 are
+conditions without which R1 to R3 would be meaningless: a servo that cannot
+follow the trajectory, or a switch that does not close, would invalidate the
+gait on which the torque analysis rests.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Requirements for variant~A and the section that proves each one.}
+  \label{tab:requirements}
+  \begin{tabularx}{\linewidth}{@{}l L l l@{}}
+    \toprule
+    \textbf{ID} & \textbf{Requirement} & \textbf{Criterion} & \textbf{Proved in} \\
+    \midrule
+    R1 & Lateral static stability without lateral actuation & $R>h$, restoring $U'(\varphi)$ & \cref{thm:stability} \\
+    R2 & Swing-foot clearance at mid-swing & $\geq\qty{\V{clear_req_mm}}{\milli\metre}$ (target \qty{\V{clear_target_mm}}{\milli\metre}) & \cref{cor:net} \\
+    R3 & Hip-servo torque margin & $\taus/\tau_{\max}\geq\V{sf_min}$ & \cref{thm:sf} \\
+    R4 & Servo can follow the commanded motion & speed use $<1$ & \cref{prop:speed} \\
+    R5 & Foot switch closes in every support phase & load margin $>1$ & \cref{prop:switch} \\
+    R6 & Total height & \qtyrange{700}{800}{\milli\metre} & CAD: \qty{\V{height_mm}}{\milli\metre} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Input data}\label{sec:inputs}
+
+\Cref{tab:inputs} collects every input of the analysis. \enquote{CAD} values
+are computed from the solid model (\cref{sec:mass}). \enquote{Design} values are
+parameters the designer chose. \enquote{Datasheet} values come from the
+manufacturer.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{Inputs of the analysis (variant~A). Masses and inertias include
+    every printed part, every purchased part and the lumped wiring and fasteners.}
+  \label{tab:inputs}
+  \begin{tabularx}{\linewidth}{@{}l L r l@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Meaning} & \textbf{Value} & \textbf{Source} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\sffamily\bfseries\color{kpblue}Whole robot}\\
+    $m$ & total mass & \qty{\V{m_kg}}{\kilo\gram} & CAD \\
+    $h$ & CoM height above ground, neutral pose & \qty{\V{h_mm}}{\milli\metre} & CAD \\
+    $\Ixx$ & roll inertia about the CoM & \qty{\V{Ixx}}{\kilo\gram\metre\squared} & CAD \\
+    \multicolumn{4}{@{}l}{\sffamily\bfseries\color{kpblue}Links}\\
+    $m_t$, $l_t$ & torso mass; CoM above the hip axis & \qty{\V{mt_kg}}{\kilo\gram}; \qty{\V{lt_mm}}{\milli\metre} & CAD \\
+    $I_t$ & torso pitch inertia about its CoM & \qty{\V{It_e3}e-3}{\kilo\gram\metre\squared} & CAD \\
+    $m_\ell$, $d_\ell$ & one leg: mass; CoM below the hip axis & \qty{\V{ml_kg}}{\kilo\gram}; \qty{\V{dl_mm}}{\milli\metre} & CAD \\
+    $I_\ell$ & leg pitch inertia about its CoM & \qty{\V{Il_e3}e-3}{\kilo\gram\metre\squared} & CAD \\
+    \multicolumn{4}{@{}l}{\sffamily\bfseries\color{kpblue}Geometry}\\
+    $L$ & hip axis height, legs vertical & \qty{\V{L_mm}}{\milli\metre} & design \\
+    $R$ & frontal rocker radius (both soles, one circle) & \qty{\V{R_mm}}{\milli\metre} & design (\cref{sec:timing}) \\
+    $\yin$, $\yout$ & lateral position of inner/outer sole edge & \qtylist{\V{yin_mm};\V{yout_mm}}{\milli\metre} & design \\
+    $\yc$ & stance contact at the operating roll (foot centre) & \qty{\V{yc_mm}}{\milli\metre} & design \\
+    $r_s$ & sagittal sole radius & \qty{\V{rs_mm}}{\milli\metre} & design \\
+    -- & foot length $\times$ width & \qtyproduct{\V{footLen_mm} x \V{footW_mm}}{\milli\metre} & design \\
+    $\alpha$ & nominal step half-angle & \ang{\V{alpha_deg}} & design \\
+    \multicolumn{4}{@{}l}{\sffamily\bfseries\color{kpblue}Servo (DS3235 at \qty{\V{servo_V}}{\volt})}\\
+    $\taus$ & stall torque (\qty{\V{stall_kgcm}}{\kilo\gram\centi\metre}) & \qty{\V{stall}}{\newton\metre} & datasheet \\
+    $\omega_0$ & no-load speed (\qty{\V{t60}}{\second} per \ang{60}) & \qty{\V{w0}}{\radian\per\second} & datasheet \\
+    \multicolumn{4}{@{}l}{\sffamily\bfseries\color{kpblue}Constants}\\
+    $g$ & gravitational acceleration & \qty{\V{g}}{\metre\per\second\squared} & standard \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

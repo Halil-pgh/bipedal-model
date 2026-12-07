@@ -1,0 +1,121 @@
+\section{Foot-contact switch}\label{sec:switch}
+
+The controller switches gait phases when a foot touches down, so it needs a
+reliable contact signal. In variant~A each rocker shoe is hinged to its foot
+frame along the \emph{outer} edge. A ground load on the sole turns the shoe
+about this hinge until it rests on an adjustable set-screw stop near the inner
+edge, and a micro-switch next to the stop closes. The weight of the robot
+goes through the hinge and the stop, never through the switch.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2mm]},font=\small,
+      frc/.style={->,line width=0.9pt},
+      dim/.style={<->,draw=black!70,line width=0.45pt},
+      aux/.style={draw=kpgrey,dash pattern=on 3pt off 2pt,line width=0.45pt}]
+    \foreach \nm/\val in {xin/\V{yin_mm},xout/\V{yout_mm},xh/\V{yh_mm},xtr/\V{ytr_mm},
+        xsw/\V{ysw_mm},xs/\V{yshoe_mm},xc/\V{yc_mm},xmid/80}{%
+      \pgfmathsetmacro{\tmp}{(\val-40)*0.11}\global\expandafter\let\csname kp\nm\endcsname\tmp}
+    % frame (fixed to the leg) above the shoe
+    \fill[kpblue!18] ({\kpxin-0.2},1.6) rectangle ({\kpxout+0.2},2.0);
+    \draw[kpblue!70!black,line width=0.5pt] ({\kpxin-0.2},1.6) rectangle ({\kpxout+0.2},2.0);
+    \node[font=\footnotesize\sffamily,text=kpblue!70!black] at (6.2,1.8) {foot frame};
+    % shoe (the lever)
+    \draw[kporange!80!black,fill=kporange!45,line width=0.5pt] (\kpxin,0) rectangle (\kpxout,0.38);
+    \node[font=\footnotesize\sffamily,text=kporange!60!black] at (6.2,0.19) {rocker shoe};
+    % hinge near the outer edge
+    \draw[line width=0.6pt] (\kpxh,0.38) -- (\kpxh,0.86);
+    \draw[line width=0.6pt] (\kpxh,1.12) -- (\kpxh,1.6);
+    \draw[fill=white,line width=0.7pt] (\kpxh,0.99) circle (0.13);
+    \node[font=\footnotesize,anchor=west] at ({\kpxh+0.2},0.99) {hinge};
+    % set-screw stop near the inner edge
+    \draw[black!70,fill=black!25] ({\kpxin+0.12},1.6) rectangle ({\kpxin+0.27},0.48);
+    \node[font=\footnotesize,anchor=east] at ({\kpxin-0.25},1.8) {stop};
+    \draw[black!50,line width=0.4pt] ({\kpxin-0.27},1.8) -- ({\kpxin+0.12},1.45);
+    % forces on the shoe (in the gap between frame and shoe)
+    \draw[frc,kpgreen!60!black] (\kpxtr,1.5) -- (\kpxtr,0.42);
+    \node[font=\footnotesize,text=kpgreen!50!black,anchor=east] at ({\kpxtr-0.04},1.0) {$F_{\mathrm{spr}}$};
+    \draw[frc,kpteal] (\kpxsw,1.5) -- (\kpxsw,0.42);
+    \node[font=\footnotesize,text=kpteal,anchor=west] at ({\kpxsw+0.04},1.0) {$F_{\mathrm{sw}}$};
+    \draw[frc,kppurple] (\kpxs,1.3) -- (\kpxs,0.42);
+    \node[font=\footnotesize,text=kppurple,anchor=east] at ({\kpxs-0.04},1.0) {$m_s g$};
+    \draw[frc,kpred] (\kpxc,-1.2) -- (\kpxc,-0.02) node[pos=0,below,font=\footnotesize] {$N$ at $y_c$};
+    \draw[frc,kpred,dashed] (\kpxin,-1.2) -- (\kpxin,-0.02) node[pos=0,below,font=\footnotesize] {$N$ at $y_{\mathrm{in}}$};
+    % lever arm of N about the hinge
+    \draw[aux] (\kpxh,0) -- (\kpxh,-0.75);
+    \draw[dim] (\kpxc,-0.6) -- (\kpxh,-0.6) node[midway,below,font=\footnotesize] {$y_h-y_c$};
+    \draw[->,kpgrey,line width=0.5pt] (6.6,-1.45) -- (7.4,-1.45) node[right,font=\footnotesize] {$+y$ (outboard)};
+  \end{tikzpicture}
+  \caption{Moment balance on the hinged rocker shoe (frontal section, left foot,
+    to scale in $y$). The ground load $N$ closes the shoe against the spring,
+    the switch actuation force and the shoe's own weight, all taken about the
+    hinge near the outer edge.}
+  \label{fig:switch}
+\end{figure}
+
+\begin{proposition}[Switch closing load, requirement R5]\label{prop:switch}
+Under \ref{asm:rigid} and \ref{asm:switch}, a vertical ground load $N$ applied
+at lateral position $y_c$ closes the switch if and only if
+\begin{equation}\label{eq:switch}
+  N\geq N_{\mathrm{req}}(y_c)=\frac{M_{\mathrm{open}}}{y_h-y_c},\qquad
+  M_{\mathrm{open}}=F_{\mathrm{spr}}\,(y_h-y_{\mathrm{tr}})+F_{\mathrm{sw}}\,(y_h-y_{\mathrm{sw}})+m_s g\,(y_h-y_s),
+\end{equation}
+where $F_{\mathrm{spr}}=F_0+k\,(\delta_{\mathrm{cl}}+0.5\,\unit{\milli\metre})$ is the
+spring force in the closed state, $\delta_{\mathrm{cl}}$ is the pretravel plus
+half the overtravel, and $y_{\mathrm{tr}},y_{\mathrm{sw}},y_s$ are the lateral
+positions of the spring, the switch roller and the shoe CoM.
+\end{proposition}
+
+\begin{proof}
+The shoe is a rigid lever about the hinge axis. It rotates closed exactly when
+the closing moment of $N$ about the hinge, $N\,(y_h-y_c)$, exceeds the sum of
+the opening moments. These are the spring, the switch actuation force and the
+weight, each times its lever arm to the hinge. Dividing by $y_h-y_c>0$ gives
+\cref{eq:switch}.
+\end{proof}
+
+\begin{numeric}
+$y_h=\yout-6=\qty{\V{yh_mm}}{\milli\metre}$, $y_{\mathrm{tr}}=\yin+8=\qty{\V{ytr_mm}}{\milli\metre}$,
+$y_{\mathrm{sw}}=\yin+10=\qty{\V{ysw_mm}}{\milli\metre}$,
+$y_s=\qty{\V{yshoe_mm}}{\milli\metre}$ (CAD), $m_s=\qty{\V{mshoe_g}}{\gram}$,
+$\delta_{\mathrm{cl}}=\V{pretravel}+\tfrac12\times\V{overtravel}=\qty{\V{dcl}}{\milli\metre}$,
+$F_{\mathrm{spr}}=\V{F_pre}+\V{k_spr}\times(\V{dcl}+0.5)=\qty{\V{Fspr}}{\newton}$.
+\begin{align*}
+  M_{\mathrm{open}}&=\underbrace{\V{Fspr}\times(\V{yh_mm}-\V{ytr_mm})}_{\V{M1}}
+    +\underbrace{\V{Fsw}\times(\V{yh_mm}-\V{ysw_mm})}_{\V{M2}}\\
+    &\quad+\underbrace{\num{\V{mshoe_g}e-3}\times\V{g}\times(\V{yh_mm}-\V{yshoe_mm})}_{\V{M3}}
+    =\qty{\V{Mopen}}{\newton\milli\metre},\\
+  N_{\mathrm{req}}(\yin)&=\V{Mopen}/\V{lev_in}=\qty{\V{N_in}}{\newton}\quad\text{(inner edge: double support)},\\
+  N_{\mathrm{req}}(\yc)&=\V{Mopen}/\V{lev_c}=\qty{\V{N_c}}{\newton}\quad\text{(sole centre: full roll).}
+\end{align*}
+The available loads are $\frac12mg=\qty{\V{N_ds}}{\newton}$ per foot in double support,
+where the contact is at the inner edge (\ref{asm:switch}), and
+$mg=\qty{\V{N_ss}}{\newton}$ in single support. The margins are
+$\V{N_ds}/\V{N_in}=\V{marg_ds}$ and $\V{N_ss}/\V{N_c}=\V{marg_ss}$. During the
+nominal step the vertical force never drops below
+$\min F_z=\qty{\V{nom_Fzmin}}{\newton}$ (\cref{tab:sagcases}), which is still
+\num{\V{nom_Fzmin}}/\num{\V{N_c}} $>2$ times the worst-case requirement. The
+switch therefore stays closed during the whole single-support phase.
+\end{numeric}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[kp,height=0.42\linewidth,width=0.8\linewidth,xlabel={Contact position $y_c$ (\unit{\milli\metre})},
+      ylabel={Load (\unit{\newton})},xmin=\V{yin_mm},xmax=\V{yc_mm},ymin=0,ymax=18,legend pos=north west,legend columns=1]
+      \addplot[kpblue] table[x=y,y=N] {generated/switch.csv}; \addlegendentry{$N_{\mathrm{req}}(y_c)$, \cref{eq:switch}}
+      \addplot[kpgreen!70!black,dashed,domain=\V{yin_mm}:\V{yc_mm}] {\V{N_ss}}; \addlegendentry{single support $mg$}
+      \addplot[kpteal,dashed,domain=\V{yin_mm}:\V{yc_mm}] {\V{N_ds}}; \addlegendentry{double support $mg/2$}
+      \addplot[kporange,dotted,line width=1.1pt,domain=\V{yin_mm}:\V{yc_mm}] {\V{nom_Fzmin}}; \addlegendentry{$\min F_z$, nominal step}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Load needed to close the switch against the contact position. The
+    lever arm shrinks as the contact moves outboard, so the load needed grows,
+    but it stays well below the load available in every phase.}
+  \label{fig:switchplot}
+\end{figure}
+
+\begin{verdict}[R5 satisfied]
+The switch closes with a load margin of at least \V{marg_ss} in every support
+phase. The weight is carried by the hinge and the stop, not by the switch.
+\end{verdict}

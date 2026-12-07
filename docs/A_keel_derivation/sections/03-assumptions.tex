@@ -1,0 +1,189 @@
+\section{Assumptions}\label{sec:assumptions}
+
+Every model is a simplification. The assumptions below are the
+\emph{complete} list on which the proofs rest. Each one states what is
+assumed, why it is reasonable for this robot, and where it is used. If a test
+shows one of them to be wrong, the listed sections show which conclusions must
+be revisited.
+
+\subsection{Mechanical modelling}
+
+\begin{assumption}[Rigid bodies]\label{asm:rigid}
+The robot consists of three rigid bodies: the torso and two legs. Tube
+bending, compliance of the printed parts, servo backlash and the
+$\leq\qty{2.5}{\milli\metre}$ travel of the hinged shoe are neglected.
+\emph{Justification:} the deflections are small compared with the
+dimensions that matter: \qty{\V{c_mm}}{\milli\metre} of clearance and
+\qty{\V{RmH_mm}}{\milli\metre} of $R-h$. \emph{Used in:} all sections.
+\end{assumption}
+
+\begin{assumption}[Plane decoupling]\label{asm:decouple}
+The frontal (roll) and sagittal (pitch) motions are analysed separately. In
+the frontal analysis the robot is one rigid body in the mid-swing posture,
+with both legs vertical. In the sagittal analysis it does not roll. At small
+angles their effects on the swing-foot height add up.
+\emph{Justification:} the roll stays below $\ang{\V{phi_deg1}}$ and the step
+half-angle below \ang{20}, so the cross terms are second order. This is the
+standard first step for walkers of this type~\cite{kuo1999stabilization,tedrake2004actuating}.
+\emph{Used in:} \cref{sec:frontal,sec:clearance,sec:sagittal}.
+\end{assumption}
+
+\begin{assumption}[Lateral symmetry]\label{asm:symmetry}
+The robot is mirror-symmetric about its $x$--$z$ plane, so the CoM lies on
+that plane and $U(\varphi)$, $J(\varphi)$ are even functions of $\varphi$.
+\emph{Justification:} the CAD CoM lies \qty{\V{com_y_mm}}{\milli\metre} from the plane.
+\emph{Used in:} \cref{sec:frontal}.
+\end{assumption}
+
+\begin{assumption}[Ground and contact]\label{asm:ground}
+The ground is rigid, flat and horizontal. Soles roll without slipping and
+without bouncing, so the contact point is the instantaneous centre of rotation
+and the contact force does no work.
+\emph{Justification:} PETG soles on a hard floor. The no-slip condition needs
+the friction coefficient to exceed the force ratio $\abs{F_x}/F_z$ computed in
+\cref{sec:grf}; that ratio is a measurable requirement (\cref{sec:conclusion}).
+\emph{Used in:} \cref{sec:frontal,sec:sagittal}.
+\end{assumption}
+
+\begin{assumption}[Single-circle rocker]\label{asm:circle}
+In the frontal plane both soles are arcs of one circle $\Gamma$ of radius $R$
+whose centre $C$ lies on the plane of symmetry. Each sole covers
+$\yin\leq\abs{y}\leq\yout$. The analysis places $C$ at height $R$ above the
+ground and the CoM at height $h$, so that $\abs{CG}=R-h$. In the CAD the inner
+edges touch the ground in the neutral pose, so $C$ is really
+$\delta=R-\sqrt{R^2-\yin^2}=\qty{\V{sag_mm}}{\milli\metre}$ lower.
+\emph{Justification:} $\delta/(R-h)=\qty{\V{sag_rel_pct}}{\percent}$. The
+frequency scales with $\sqrt{R-h}$, so this changes it by
+\qty{\V{sag_T_pct}}{\percent}, which is negligible. The clearance
+(\cref{sec:clearance}) does not depend on this choice at all.
+\emph{Used in:} \cref{sec:frontal,sec:clearance}.
+\end{assumption}
+
+\begin{assumption}[Gap crossing]\label{asm:impact}
+When the robot rolls through upright, its pivot jumps from one inner sole edge
+to the other. This is modelled as an instantaneous, perfectly inelastic impact
+whose impulse passes through the new pivot (the rocking-block model of
+Housner~\cite{housner1963}).
+\emph{Used in:} \cref{prop:restitution}.
+\end{assumption}
+
+\begin{assumption}[No ankle torque]\label{asm:ankle}
+The stance foot exerts no torque on the leg except through its rolling
+contact. This is a project constraint: there is no ankle joint and no ankle
+actuator.
+\emph{Used in:} \cref{sec:sagittal}.
+\end{assumption}
+
+\begin{assumption}[Servos are position sources]\label{asm:servo}
+Each hip servo follows its commanded angle trajectory exactly. The torque it
+must deliver is obtained from the prescribed motion by \emph{inverse dynamics}.
+\emph{Justification:} hobby servos are stiff position controllers. Tracking
+error and backlash affect accuracy, but they do not change the torque the
+motion requires.
+\emph{Used in:} \cref{sec:sagittal,sec:servo}.
+\end{assumption}
+
+\begin{assumption}[Linear torque--speed envelope]\label{asm:tsline}
+The servo can deliver torque $\tau$ at speeds up to
+$\omega_{\mathrm{av}}(\tau)=\omega_0\,(1-\abs{\tau}/\taus)$, the straight
+torque--speed line of a DC motor through the datasheet no-load speed and stall
+torque.
+\emph{Used in:} \cref{prop:speed}.
+\end{assumption}
+
+\begin{assumption}[Mass model]\label{asm:massmodel}
+\begin{enumerate*}[label=(\roman*)]
+  \item A printed part has a solid skin of mean thickness $t_s$ and an infill of
+    volume fraction $\kappa$ inside (\cref{eq:printed}).
+  \item Its inertia is that of the same solid at uniform density, scaled to its
+    mass.
+  \item Densities: PLA \qty{\V{rho_PLA}}{\gram\per\centi\metre\cubed}, PETG
+    \qty{\V{rho_PETG}}{\gram\per\centi\metre\cubed}, aluminium
+    \qty{\V{rho_AL6063}}{\gram\per\centi\metre\cubed}, steel
+    \qty{\V{rho_STEEL}}{\gram\per\centi\metre\cubed}.
+  \item Wiring and small fasteners are \V{n_lumped} lumped point masses.
+\end{enumerate*}
+\emph{Justification:} (ii) slightly underestimates the inertia of thin-walled
+parts, whose mass sits at the skin. \Cref{sec:sensitivity} shows how much
+the conclusions depend on it.
+\emph{Used in:} \cref{sec:mass}.
+\end{assumption}
+
+\subsection{Gait}
+
+\begin{assumption}[Gait timing]\label{asm:timing}
+\begin{enumerate*}[label=(\roman*)]
+  \item One full lateral rock per stride (two steps), so $\Tstep=\Tex/2$.
+  \item The swing lasts $\Tsw=0.85\,\Tstep$. The rest of the step is double support.
+  \item The swing leg moves from $-\alpha$ to $+\alpha$ along a minimum-jerk
+    profile (\cref{lem:minjerk}).
+  \item The torso pitch is held constant.
+\end{enumerate*}
+\emph{Used in:} \cref{sec:timing,sec:sagittal}.
+\end{assumption}
+
+\begin{assumption}[Symmetric step]\label{asm:period1}
+The gait is period-one and symmetric: during single support the stance leg
+moves from $+\alpha$ to $-\alpha$ while the swing leg moves from $-\alpha$ to
+$+\alpha$. The double-support phase is not simulated dynamically. Both feet
+share the load there, so its torques are smaller.
+\emph{Used in:} \cref{sec:sagittal}.
+\end{assumption}
+
+\begin{assumption}[Operating roll]\label{asm:amplitude}
+The rocking amplitude $\Phi$ is the roll at which the stance contact reaches
+the centre of the stance sole, $\yc=(\yin+\yout)/2$. This leaves half the sole
+as margin towards the outer edge. Whether the robot actually reaches $\Phi$ is
+not assumed: \cref{sec:pump} examines it.
+\emph{Used in:} \cref{sec:frontal,sec:clearance}.
+\end{assumption}
+
+\begin{assumption}[Timing error]\label{asm:timingerr}
+At the moment the swing foot passes the stance foot, the stance leg may be up
+to $\varepsilon=\ang{\V{timing_err_deg}}$ away from vertical.
+\emph{Used in:} \cref{prop:penetration}.
+\end{assumption}
+
+\begin{assumption}[Load cases]\label{asm:cases}
+The torque envelope consists of five cases:
+\begin{enumerate*}[label=(\roman*)]
+  \item the nominal step;
+  \item the same step with a \ang{\V{lean_deg}} forward torso lean;
+  \item a recovery step of \ang{40} in \qty{0.30}{\second};
+  \item the suspended swing of proposal Test~1 (\ang{40} in \qty{0.30}{\second},
+    robot held in the air);
+  \item a static hold with a \ang{\V{hold_lean_deg}} lean and the swing leg at
+    \ang{\V{hold_swing_deg}}.
+\end{enumerate*}
+Heel-strike impacts are not included. The servo hard stops at
+$\pm\ang{\V{hip_stop_deg}}$ limit them (\cref{sec:hardstop}).
+\emph{Used in:} \cref{sec:servo}.
+\end{assumption}
+
+\subsection{Parameters}
+
+\begin{assumption}[Constants and datasheet]\label{asm:datasheet}
+$g=\qty{\V{g}}{\metre\per\second\squared}$. The servo values are those of the
+DS3235 datasheet at a regulated \qty{\V{servo_V}}{\volt} rail: stall
+\qty{\V{stall_kgcm}}{\kilo\gram\centi\metre} and \qty{\V{t60}}{\second} per \ang{60}
+at no load. The regulator is assumed to hold \qty{\V{servo_V}}{\volt} at stall current.
+\emph{Used in:} \cref{sec:servo}.
+\end{assumption}
+
+\begin{assumption}[Unverified purchased parts]\label{asm:unverified}
+\V{n_unverified} dimensions and masses of purchased parts (battery, horn,
+switch, boards and others) are nominal values marked \code{UNVERIFIED} in
+\file{parts/dimensions.py}. They are used as they are.
+\emph{Justification:} \cref{sec:sensitivity} bounds their effect. Every mating
+feature that depends on one has a fit-test coupon.
+\end{assumption}
+
+\begin{assumption}[Foot switch]\label{asm:switch}\label{asm:last}
+The switch needs \qty{\V{Fsw}}{\newton} to actuate, with a pretravel of
+\qty{\V{pretravel}}{\milli\metre} and an overtravel of \qty{\V{overtravel}}{\milli\metre}
+(\code{UNVERIFIED}). The return spring has a preload of \qty{\V{F_pre}}{\newton}
+and a rate of \qty{\V{k_spr}}{\newton\per\milli\metre}. The ground load is quasi-static
+and vertical, double support shares it equally between the feet, and hinge
+friction is neglected.
+\emph{Used in:} \cref{sec:switch}.
+\end{assumption}

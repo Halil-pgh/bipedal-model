@@ -1,0 +1,86 @@
+% Sagittal three-link model (schematic, angles exaggerated). x forward (right).
+% Proportions r_s/L and d_l/L follow variant A; l_t is drawn larger for legibility.
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2mm]},font=\small,
+    leg/.style={draw=black!60,line width=2.2pt,line cap=round},
+    tor/.style={draw=kpblue!80!black,line width=3.2pt,line cap=round},
+    sole/.style={draw=kporange!80!black,fill=kporange!45,line width=0.5pt},
+    aux/.style={draw=kpgrey,dash pattern=on 3pt off 2pt,line width=0.45pt},
+    dim/.style={<->,draw=black!70,line width=0.45pt},
+    frc/.style={->,draw=kpred,line width=0.9pt},
+    lbl/.style={font=\footnotesize,inner sep=1pt},
+  ]
+  \pgfmathsetmacro{\LL}{4.6}\pgfmathsetmacro{\rs}{2.56}\pgfmathsetmacro{\dl}{2.57}
+  \pgfmathsetmacro{\tA}{14}\pgfmathsetmacro{\tB}{-24}\pgfmathsetmacro{\ps}{10}
+  \pgfmathsetmacro{\half}{18.8}\pgfmathsetmacro{\shoe}{0.3}
+  \tikzset{com/.pic={
+    \draw[fill=white,line width=0.6pt] (0,0) circle (2.4pt);
+    \fill[black] (0,0) -- (2.4pt,0) arc[start angle=0,end angle=90,radius=2.4pt] -- cycle;
+    \fill[black] (0,0) -- (-2.4pt,0) arc[start angle=180,end angle=270,radius=2.4pt] -- cycle;}}
+  % ground
+  \fill[pattern=north east lines,pattern color=black!45] (-3.6,-0.25) rectangle (2.7,0);
+  \draw[black!80,line width=0.7pt] (-3.6,0) -- (2.7,0);
+  % key points
+  \coordinate (O) at (0,\rs);
+  \coordinate (P) at (0,0);
+  \coordinate (H) at ({-(\LL-\rs)*sin(\tA)},{\rs+(\LL-\rs)*cos(\tA)});
+  \coordinate (O2) at ($(H)+({(\LL-\rs)*sin(\tB)},{-(\LL-\rs)*cos(\tB)})$);
+  % soles: arcs of radius r_s about O and O2, fixed to their legs
+  \foreach \c/\t in {O/\tA,O2/\tB}{
+    \draw[sole] ($(\c)+({-90+\t-\half}:\rs)$) arc[start angle={-90+\t-\half},end angle={-90+\t+\half},radius=\rs]
+      -- ++({90+\t}:\shoe) -- ($(\c)+({-90+\t-\half}:\rs)+({90+\t}:\shoe)$) -- cycle;
+  }
+  % legs and torso
+  \draw[leg] (H) -- ($(H)+({sin(\tA)*(\LL-\shoe)},{-cos(\tA)*(\LL-\shoe)})$);
+  \draw[leg] (H) -- ($(H)+({sin(\tB)*(\LL-\shoe)},{-cos(\tB)*(\LL-\shoe)})$);
+  \draw[tor] ($(H)+({-sin(\ps)*0.8},{-cos(\ps)*0.8})$) -- ($(H)+({sin(\ps)*2.7},{cos(\ps)*2.7})$);
+  \fill[kpblue!80!black] (H) circle (3.4pt);
+  \fill[white] (H) circle (1.4pt);
+  \node[lbl,anchor=west] at ($(H)+(0.22,0.3)$) {$H$};
+  % verticals through the hip
+  \draw[aux] (H) -- ++(0,-2.3);
+  \draw[aux] (H) -- ++(0,2.6);
+  % angles
+  \draw[kpblue,line width=0.6pt] ($(H)+(-90:1.55)$) arc[start angle=-90,end angle={-90+\tA},radius=1.55];
+  \node[lbl,text=kpblue] at ($(H)+(-70:1.5)$) {$\theta_1$};
+  \draw[kpblue,line width=0.6pt] ($(H)+(-90:1.2)$) arc[start angle=-90,end angle={-90+\tB},radius=1.2];
+  \node[lbl,text=kpblue] at ($(H)+({-90+\tB/2}:1.5)$) {$\theta_2$};
+  \draw[kpblue,line width=0.6pt] ($(H)+(90:1.9)$) arc[start angle=90,end angle={90-\ps},radius=1.9];
+  \node[lbl,text=kpblue] at ($(H)+({90-\ps/2}:2.2)$) {$\psi$};
+  % hip torques (positive = counter-clockwise)
+  \draw[->,kpgreen!70!black,line width=0.8pt] ($(H)+(-62:0.62)$) arc[start angle=-62,end angle=-15,radius=0.62];
+  \node[lbl,text=kpgreen!50!black,anchor=west] at ($(H)+(-15:0.66)$) {$\tau_1$};
+  \draw[->,kpgreen!70!black,line width=0.8pt] ($(H)+(-172:0.62)$) arc[start angle=-172,end angle=-128,radius=0.62];
+  \node[lbl,text=kpgreen!50!black,anchor=east] at ($(H)+(-172:0.66)$) {$\tau_2$};
+  % centres of mass and weights
+  \coordinate (G1) at ($(H)+({sin(\tA)*\dl},{-cos(\tA)*\dl})$);
+  \coordinate (G2) at ($(H)+({sin(\tB)*\dl},{-cos(\tB)*\dl})$);
+  \coordinate (Gt) at ($(H)+({sin(\ps)*1.1},{cos(\ps)*1.1})$);
+  \pic at (G1) {com}; \pic at (G2) {com}; \pic at (Gt) {com};
+  \draw[frc] (G1) -- ++(0,-0.65);
+  \draw[frc] (G2) -- ++(0,-0.65);
+  \node[lbl,text=kpred,anchor=east] at ($(G2)+(-0.06,-0.5)$) {$m_\ell g$};
+  \draw[frc] ($(Gt)+(-0.4,0)$) -- ++(0,-0.65);
+  \node[lbl,text=kpred,anchor=east] at ($(Gt)+(-0.44,-0.5)$) {$m_t g$};
+  \draw[aux] ($(Gt)+(-0.4,0)$) -- (Gt);
+  % stance-foot geometry and ground force
+  \draw[aux] (O) -- (P);
+  \fill[black] (O) circle (1.3pt);
+  \node[lbl,anchor=west] at ($(O)+(0.1,0.1)$) {$O$};
+  \node[lbl,anchor=east] at (-0.06,1.3) {$r_s$};
+  \draw[frc] ($(P)+(0.1,0)$) -- ++(0,0.8);
+  \node[lbl,text=kpred,anchor=east] at (-0.04,0.62) {$F_z$};
+  \draw[frc] (P) -- ++(0.85,0);
+  \node[lbl,text=kpred,fill=white,anchor=north] at (0.75,-0.04) {$F_x$};
+  \fill[kpred] (P) circle (1.6pt);
+  \node[lbl,text=kpred,fill=white,anchor=north] at (0,-0.04) {$P$};
+  % L dimension parallel to the stance leg
+  \path ($(H)+({cos(\tA)*0.42},{sin(\tA)*0.42})$) coordinate (L0)
+        ++({sin(\tA)*\LL},{-cos(\tA)*\LL}) coordinate (L1);
+  \draw[dim] (L0) -- (L1) node[pos=0.45,right=1pt,lbl] {$L$};
+  % labels
+  \node[font=\footnotesize\sffamily,text=kpgrey,anchor=west] at (1.55,0.55) {stance foot};
+  \node[font=\footnotesize\sffamily,text=kpgrey,align=center] at (-3.0,1.45) {swing\\foot};
+  \node[font=\footnotesize\sffamily,text=kpgrey,anchor=west] at ($(H)+({sin(\ps)*2.7+0.15},{cos(\ps)*2.7})$) {torso};
+  \draw[->,kpgrey,line width=0.5pt] (-3.3,6.4) -- (-2.5,6.4) node[right,font=\footnotesize] {$x$ (forward)};
+  \draw[->,kpgrey,line width=0.5pt] (-3.3,6.4) -- (-3.3,7.2) node[above,font=\footnotesize] {$z$};
+\end{tikzpicture}

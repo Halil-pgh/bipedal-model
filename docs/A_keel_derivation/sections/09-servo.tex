@@ -1,0 +1,213 @@
+\section{Servo adequacy: torque, speed and hard stops}\label{sec:servo}
+
+Walking (\cref{tab:sagcases}) is not the hardest job of the servos. This
+section adds the two remaining load cases of \ref{asm:cases}, proves the
+torque requirement R3 over the whole envelope, and checks that the servo is
+also fast enough (R4).
+
+\subsection{Suspended swing (proposal Test 1)}
+
+In Test~1 the robot is held in the air and one leg is swung through \ang{40}
+in \qty{0.30}{\second}. With the hip fixed, the leg is a compound pendulum driven
+by the servo (\cref{prop:legpendulum}).
+
+\begin{proposition}[Suspended-swing torque]\label{prop:suspended}
+For a leg swung along $q(t)$ about a fixed hip,
+\begin{equation}\label{eq:suspended}
+  \tau(t)=\underbrace{I_{\mathrm{hip}}\,\ddot q(t)}_{\text{inertia}}
+  +\underbrace{m_\ell g\,d_\ell\sin q(t)}_{\text{gravity}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Euler's equation about the fixed hip axis is
+$I_{\mathrm{hip}}\ddot q=\tau-m_\ell g d_\ell\sin q$.
+\end{proof}
+
+\begin{numeric}
+For $q$ from $-\ang{20}$ to $+\ang{20}$ ($\Delta=\qty{\V{sweep_rad}}{\radian}$) in
+$T=\qty{\V{Tsw1}}{\second}$, \cref{lem:minjerk} gives the peak acceleration
+$\ddot q_{\max}=\frac{10}{\sqrt3}\frac{\V{sweep_rad}}{\V{Tsw1}^2}=\qty{\V{qddmax}}{\radian\per\second\squared}$
+at $s^\star=\V{s_star}$, where the leg is at
+$q(s^\star)=-\ang{20}+\ang{40}\,(10s^{\star3}-15s^{\star4}+6s^{\star5})=\ang{\V{q_star_deg}}$.
+\Cref{eq:suspended} at that instant gives
+\begin{equation*}
+  \tau(s^\star)=\V{Ihip}\times\V{qddmax}+\V{mgd}\times\sin(\ang{\V{q_star_deg}})
+  =\V{tauin_star}\V{taug_star}=\qty{\V{tau_star}}{\newton\metre}.
+\end{equation*}
+A dense numerical evaluation of \cref{eq:suspended} finds the true maximum
+$\abs{\tau}_{\max}=\qty{\V{peak_s}}{\newton\metre}$ at $s=\V{s_peak}$, mirror-symmetric
+to $s^\star$. It lies \qty{\V{peak_vs_hand_pct}}{\percent} above the hand value,
+because the gravity term shifts the maximum slightly away from $s^\star$.
+\end{numeric}
+
+\begin{insight}
+Gravity \emph{helps} the servo here. When the leg is accelerated forward from
+behind ($\ddot q>0$, $q<0$), gravity already pulls it forward, and at the end
+it brakes the leg. The peak is therefore smaller than the inertial term
+alone. A crude but safe bound adds the two maxima as if they occurred together:
+$\abs{\tau}\leq I_{\mathrm{hip}}\ddot q_{\max}+m_\ell g d_\ell\sin\ang{20}
+=\V{tau_in_only}+\V{tau_g_max}=\qty{\V{tau_bound}}{\newton\metre}$.
+\end{insight}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[kp,group style={group size=2 by 1,horizontal sep=17mm},
+        width=0.5\linewidth,height=0.42\linewidth]
+      \nextgroupplot[title={Suspended swing (Test 1)},xlabel={Time (\unit{\second})},
+          ylabel={Torque (\unit{\newton\metre})},xmin=0,xmax=0.3,ymin=-1.5,ymax=1.5,legend pos=south west,
+          xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+        \addplot[kpgrey,dashed] table[x=t,y=tau_in] {generated/suspended.csv}; \addlegendentry{inertia $I_{\mathrm{hip}}\ddot q$}
+        \addplot[kpteal,dotted,line width=1.1pt] table[x=t,y=tau_g] {generated/suspended.csv}; \addlegendentry{gravity}
+        \addplot[kpblue] table[x=t,y=tau] {generated/suspended.csv}; \addlegendentry{total $\tau$}
+        \draw[kpred,line width=0.6pt] (axis cs:0,\V{tau_allow}) -- (axis cs:0.3,\V{tau_allow})
+          node[pos=0.5,above,font=\footnotesize,text=kpred] {$\taus/2$};
+        \draw[kpred,line width=0.6pt] (axis cs:0,-\V{tau_allow}) -- (axis cs:0.3,-\V{tau_allow});
+      \nextgroupplot[title={Recovery step (\ang{40} in \qty{0.3}{\second})},xlabel={Normalised time $t/\Tsw$},
+          ylabel={Torque (\unit{\newton\metre})},xmin=0,xmax=1,ymin=-1.5,ymax=1.5,legend pos=south west]
+        \addplot[kpblue] table[x=s,y=tau_st] {generated/step_recovery.csv}; \addlegendentry{$\tau_1$ stance}
+        \addplot[kporange] table[x=s,y=tau_sw] {generated/step_recovery.csv}; \addlegendentry{$\tau_2$ swing}
+        \draw[kpred,line width=0.6pt] (axis cs:0,\V{tau_allow}) -- (axis cs:1,\V{tau_allow})
+          node[pos=0.5,above,font=\footnotesize,text=kpred] {$\taus/2$};
+        \draw[kpred,line width=0.6pt] (axis cs:0,-\V{tau_allow}) -- (axis cs:1,-\V{tau_allow});
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{The two most demanding torque cases. The red lines mark half the stall
+    torque, the largest torque that still satisfies the safety factor of 2 (R3).}
+  \label{fig:torques}
+\end{figure}
+
+\subsection{Static hold}\label{sec:static}
+
+\begin{proposition}[Static stance torque]\label{prop:hold}
+In single support at rest, with the torso leaning by $\psi$ and the swing leg
+held at $\theta_{\mathrm{sw}}$, the stance servo carries
+\begin{equation}\label{eq:hold}
+  \abs{\tau_1}\leq m_t g\,l_t\abs{\sin\psi}+m_\ell g\,d_\ell\abs{\sin\theta_{\mathrm{sw}}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At rest, $\ddot{\vect q}=\dot{\vect q}=\vect 0$, so \cref{eq:eom} reduces to
+$\vect g(\vect q)=\vect Q$. Row 3 gives
+$\tau_2=\partial V/\partial\theta_2=m_\ell g d_\ell\sin\theta_{\mathrm{sw}}$, and row 2
+gives $-\tau_1-\tau_2=\partial V/\partial\psi=-m_t g l_t\sin\psi$. Hence
+$\tau_1=m_t g l_t\sin\psi-m_\ell g d_\ell\sin\theta_{\mathrm{sw}}$, and the
+triangle inequality gives \cref{eq:hold}, with equality when the two terms
+have opposite signs. Row~1 then fixes the stance angle at which this pose
+balances, because \cref{eq:zero} requires the overall CoM to lie above the
+contact. The stance servo holds the torso \emph{and}, through the
+torso, the reaction of the swing servo.
+\end{proof}
+
+\begin{numeric}
+For $\psi=\ang{\V{hold_lean_deg}}$ and $\theta_{\mathrm{sw}}=\ang{\V{hold_swing_deg}}$:
+$\V{mtglt}\times\sin\ang{\V{hold_lean_deg}}+\V{mgd}\times\sin\ang{\V{hold_swing_deg}}
+=\V{hold1}+\V{hold2}=\qty{\V{hold}}{\newton\metre}$. The torso contributes only
+\qty{\V{hold1}}{\newton\metre}, thanks to the keel (\cref{sec:linkparams}).
+\end{numeric}
+
+\subsection{Torque requirement}
+
+\begin{theorem}[Servo torque adequacy, requirement R3]\label{thm:sf}
+Under \ref{asm:rigid}--\ref{asm:servo}, \ref{asm:timing}--\ref{asm:cases} and
+\ref{asm:datasheet}, the largest hip torque over the load envelope is
+$\tau_{\max}=\qty{\V{peak}}{\newton\metre}$ (suspended swing). The DS3235 stalls at
+$\taus=\qty{\V{stall}}{\newton\metre}$ at \qty{\V{servo_V}}{\volt}, so
+\begin{equation}\label{eq:sf}
+  \mathrm{SF}=\frac{\taus}{\tau_{\max}}=\frac{\V{stall}}{\V{peak}}=\V{sf}\;\geq\;\V{sf_min}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The five cases of \ref{asm:cases} give the peaks of \cref{tab:sagcases},
+\cref{prop:suspended} and \cref{prop:hold}. Their maximum is the suspended
+swing. The stall torque is
+$\V{stall_kgcm}\,\unit{\kilo\gram\centi\metre}\times\qty{9.80665}{\newton\per\kilo\gram}\times\qty{0.01}{\metre\per\centi\metre}=\qty{\V{stall}}{\newton\metre}$.
+For a bound that is independent of the numerics: the crude bound of the
+suspended swing (\qty{\V{tau_bound}}{\newton\metre}) alone already gives
+$\mathrm{SF}\geq\V{sf_bound}$, and no other case exceeds
+\qty{\V{rec_sw}}{\newton\metre}.
+\end{proof}
+
+\begin{numeric}[How much the design can change before R3 fails]
+R3 allows peaks up to $\taus/2=\qty{\V{tau_allow}}{\newton\metre}$. The suspended-swing
+torque \cref{eq:suspended} is linear in $(m_\ell,I_\ell)$. If both grow by a factor
+$k$, the peak grows by exactly $k$, so the legs may become
+$k_{\max}=\V{tau_allow}/\V{peak_s}=\V{k_leg_max}$ times heavier
+(\qty{\V{k_leg_pct}}{\percent}) before R3 is violated. At $k_{\max}$ the coupled
+recovery step peaks at \qty{\V{rec_k_peak}}{\newton\metre}, which is still below the
+limit. For comparison, the same peak with an MG996R-class servo
+(\qty{10}{\kilo\gram\centi\metre}) would give SF $=\V{sf_mg996}$, and with a
+\qty{20}{\kilo\gram\centi\metre} servo SF $=\V{sf_20kg}$. Both would fail R3, which
+is why the \qty{\V{stall_kgcm}}{\kilo\gram\centi\metre} class was chosen.
+\end{numeric}
+
+\begin{verdict}[R3 satisfied]
+SF $=\V{sf}$ over the full envelope (\V{sf_bound} even with the crude bound),
+and the legs could be \qty{\V{k_leg_pct}}{\percent} heavier before the margin drops to 2.
+\end{verdict}
+
+\subsection{Speed}
+
+\begin{proposition}[Speed utilisation, requirement R4]\label{prop:speed}
+Under \ref{asm:tsline}, the servo can follow a motion $(\tau(t),\dot q(t))$ if
+\begin{equation}\label{eq:speeduse}
+  u=\max_t\frac{\abs{\dot q(t)}}{\omega_0\bigl(1-\abs{\tau(t)}/\taus\bigr)}<1,
+  \qquad \omega_0=\frac{\ang{60}}{t_{60}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+A DC motor can deliver torque $\tau$ at any speed up to
+$\omega_0(1-\abs{\tau}/\taus)$, the torque--speed line. The motion is feasible
+if at every instant the required speed lies inside this region, which is what
+$u<1$ states.
+\end{proof}
+
+\begin{numeric}
+$\omega_0=\frac{\pi/3}{\V{t60}}=\qty{\V{w0}}{\radian\per\second}$
+(\qty{\V{w0_rpm}}{rpm}). A hand check: at mid-swing of the suspended case the
+torque is zero ($\ddot q=0$, $q=0$) and the speed is at its maximum
+$\frac{15}{8}\Delta/T=\qty{\V{qdmax}}{\radian\per\second}$, so $u\geq\V{qdmax}/\V{w0}=\V{su_mid}$.
+The full evaluation gives $u=\V{su_susp}$ (suspended swing), \V{su_rec_sw}
+(recovery, swing), \V{su_rec_st} (recovery, stance) and \V{su_nom_sw}
+(nominal, swing), all below 1.
+\end{numeric}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[kp,height=0.5\linewidth,width=0.8\linewidth,xlabel={Torque $\abs{\tau}$ (\unit{\newton\metre})},
+      ylabel={Speed $\abs{\dot q}$ (\unit{\radian\per\second})},xmin=0,xmax=3.3,ymin=0,ymax=9.5,legend pos=north east]
+      \fill[kpgreen!7] (axis cs:0,0) -- (axis cs:0,\V{w0}) -- (axis cs:\V{stall},0) -- cycle;
+      \addplot[black,line width=1.2pt] coordinates {(0,\V{w0}) (\V{stall},0)}; \addlegendentry{servo limit, \cref{eq:speeduse}}
+      \addplot[kpblue] table[x=tau,y=qd] {generated/ts_susp.csv}; \addlegendentry{suspended swing}
+      \addplot[kporange] table[x=tau,y=qd] {generated/ts_rec_sw.csv}; \addlegendentry{recovery, swing}
+      \addplot[kpteal] table[x=tau,y=qd] {generated/ts_rec_st.csv}; \addlegendentry{recovery, stance}
+      \addplot[kppurple] table[x=tau,y=qd] {generated/ts_nom_sw.csv}; \addlegendentry{nominal, swing}
+      \draw[kpred,densely dashed,line width=0.6pt] (axis cs:\V{tau_allow},0) -- (axis cs:\V{tau_allow},9.5)
+        node[pos=0.55,right,font=\footnotesize,text=kpred] {SF $=2$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Operating points of the servo during the load cases, in the
+    torque--speed plane. Every trajectory stays inside the shaded region below
+    the servo's torque--speed line and to the left of the SF $=2$ torque limit.}
+  \label{fig:torquespeed}
+\end{figure}
+
+\begin{verdict}[R4 satisfied]
+The highest speed utilisation is \V{su_susp}, so the servo has about
+\qty{\V{speed_reserve_pct}}{\percent} speed in reserve in the fastest case.
+\end{verdict}
+
+\subsection{Hard stops}\label{sec:hardstop}
+
+The yoke arms stop the leg hubs at $\pm\ang{\V{hip_stop_deg}}$, outside the gait
+range $\pm\ang{\V{hip_range_deg}}$. In the worst case, a stalled servo driving into
+the stop, the contact at radius $r=\qty{30}{\milli\metre}$ carries
+$F=\taus/r=\V{stall}/0.030=\qty{\V{hardstop_N}}{\newton}$. The CAD interference
+sweep confirms that the hub touches the stop exactly at
+$\pm\ang{\V{hip_stop_deg}}$ and that nothing collides at any smaller angle
+(\cref{sec:verification}).

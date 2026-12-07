@@ -1,0 +1,101 @@
+% Title page and abstract
+\begin{titlepage}
+\newgeometry{top=22mm,bottom=20mm,inner=22mm,outer=22mm}
+\noindent
+\begin{minipage}[t]{0.60\textwidth}
+  \vspace{0pt}
+  {\sffamily\small\color{kpgrey}CENG 483 Behavioral Robotics \textbullet{} Fall 2026 \textbullet{} Group 08\par}
+  \vspace{14mm}
+  {\sffamily\bfseries\fontsize{27}{31}\selectfont\color{kpblue}
+    Keel Rocker\par}
+  \vspace{2mm}
+  {\sffamily\fontsize{15}{19}\selectfont\color{kpblue!85!black}
+    Locomotion mechanics of the two-servo biped, variant~A:\\ derivation, assumptions and proof\par}
+  \vspace{6mm}
+  {\color{kporange}\rule{0.92\linewidth}{1.6pt}\par}
+  \vspace{6mm}
+  \begin{minipage}{0.94\linewidth}
+  \small
+  This document derives, from first principles, every calculation behind the
+  design of variant~A: its mass properties, the frontal rocking on circular
+  soles, the swing-foot clearance, the gait timing, the hip-servo torques,
+  the speed limits and the foot-contact switch. It states every assumption
+  where it is used and evaluates every formula step by step with the robot's
+  CAD data. It then proves, requirement by requirement, that the design
+  meets its specification, and it marks clearly the points that the
+  analysis cannot settle and that still need a test.
+  \end{minipage}
+  \vfill
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}
+  \vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio,trim=380 80 330 120,clip]{iso.png}
+\end{minipage}
+
+\vfill
+\noindent
+\begin{tcolorbox}[kpbase,colback=kpblueL!40,colframe=kpblue,leftrule=0pt,toprule=1.2pt,left=6pt]
+\small\sffamily
+\begin{tabularx}{\linewidth}{@{}l L l L@{}}
+  \textbf{Robot}       & two hip servos, no knees, no ankles, \qty{\V{height_mm}}{\milli\metre} tall &
+  \textbf{Variant}     & A, \enquote{Keel Rocker} \\
+  \textbf{Data source} & \file{out/A/results.json} (CAD-derived) &
+  \textbf{Generator}   & \file{analysis/derivation\_A.py} \\
+  \textbf{Commit}      & \V{commit} &
+  \textbf{Data date}   & \V{gen_date} \\
+  \textbf{Cross-checks}& \V{n_checks} passed, worst rel.\ error \num{\V{worst_relerr}} &
+  \textbf{Status}      & design proof for review \\
+\end{tabularx}
+\end{tcolorbox}
+\restoregeometry
+\end{titlepage}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+The robot of the project proposal is \qtyrange{700}{800}{\milli\metre} tall,
+has straight legs and is driven by two hobby servos at the hips. Nothing can
+actively control its sideways (frontal) motion. Variant~A answers this
+mechanically. Both soles are arcs of \emph{one} large circle of radius
+$R=\qty{\V{R_mm}}{\milli\metre}$, and the battery hangs in a keel below the hips, so
+the centre of mass sits only $h=\qty{\V{h_mm}}{\milli\metre}$ above the ground. The
+robot therefore behaves like a rocking chair. It returns to upright on its own,
+it rocks sideways with a natural period that the gait can use, and when it rolls
+onto one foot it lifts the other one off the ground so that the straight leg can
+swing through.
+
+The central results proved in this document are:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item \textbf{Lateral stability} (\cref{thm:stability}). Upright is the unique
+    minimum of the potential energy for every roll below
+    $\varphi_{\mathrm{tip}}=\ang{\V{phi_tip_deg}}$, because $R>h$
+    ($R-h=\qty{\V{RmH_mm}}{\milli\metre}$). The operating roll
+    $\Phi=\ang{\V{phi_deg1}}$ is \V{tip_ratio}\,times smaller than the tip-over
+    roll, and tipping over takes \V{tip_energy_ratio}\,times the rocking energy.
+  \item \textbf{Rocking period} (\cref{thm:linear,prop:exact}). The linearised
+    period is $\Tsmall=\qty{\V{T_small}}{\second}$. The exact period at the
+    operating amplitude, including the gap between the feet, is
+    $\Tex=\qty{\V{T_exact}}{\second}$. Two independent numerical methods agree to
+    \num{\V{T_td_relerr}}.
+  \item \textbf{Swing clearance} (\cref{thm:clearance,cor:net}). At the operating
+    roll the swing sole clears the ground by \qty{\V{c_mm}}{\milli\metre}, and by
+    \qty{\V{net_mm}}{\milli\metre} after a \ang{\V{timing_err_deg}} timing error.
+    The requirement is \qty{\V{clear_req_mm}}{\milli\metre}. The CAD gives
+    \qty{\V{cad_min_mm}}{\milli\metre} or more.
+  \item \textbf{Servo adequacy} (\cref{thm:sf}). Over all load cases the peak
+    hip torque is \qty{\V{peak}}{\newton\metre}. The stall torque at \qty{\V{servo_V}}{\volt}
+    is \qty{\V{stall}}{\newton\metre}, so the safety factor is \V{sf}, against a
+    required 2. Speed use stays at \V{su_susp} or below (the limit is 1).
+  \item \textbf{Contact sensing} (\cref{prop:switch}). The foot switch closes with
+    a load margin of \V{marg_ss} or more in every support phase.
+\end{enumerate}
+
+One part of the argument is \emph{conditional}. The clearance proof needs the
+robot to actually reach a roll of at least \ang{\V{phi_min_deg}}. The
+hip-angle asymmetry alone rolls it only \ang{\V{pump_deg}}
+(\cref{prop:pump}), so the rocking must be built up dynamically, over several
+strides. \Cref{sec:conclusion} lists this point and every other one that a
+test must still close.
+\clearpage

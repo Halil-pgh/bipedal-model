@@ -1,0 +1,268 @@
+[
+ {
+  "name": "composite CoM height",
+  "ours": 0.370147994760517,
+  "ref": 0.370147994760517,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "composite mass",
+  "ours": 1.6197102556245588,
+  "ref": 1.6197102556245588,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "composite roll inertia (parallel axis)",
+  "ours": 0.07332673371369419,
+  "ref": 0.0733267337136942,
+  "rel_err": 1.892595933974173e-16,
+  "ok": true
+ },
+ {
+  "name": "torso CoM above hip",
+  "ours": 0.01115394203790493,
+  "ref": 0.01115394203790493,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "leg CoM below hip",
+  "ours": 0.2511093363422189,
+  "ref": 0.2511093363422189,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "keel printed mass",
+  "ours": 123.94719688946867,
+  "ref": 123.94719688946867,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "roll needed",
+  "ours": 5.696332823934821,
+  "ref": 5.696332823934821,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "small-angle period",
+  "ours": 1.2697404333593727,
+  "ref": 1.2697404333593727,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "leg natural half period",
+  "ours": 0.634580065872381,
+  "ref": 0.634580065872381,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "leg natural half period (repo fn)",
+  "ours": 0.634580065872381,
+  "ref": 0.634580065872381,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "period-matched R",
+  "ours": 0.82555468970676,
+  "ref": 0.82555468970676,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "period-matched R vs tuning history",
+  "ours": 825.5546897067601,
+  "ref": 825.5546897067601,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "exact period",
+  "ours": 1.2391025917594314,
+  "ref": 1.2391025917594314,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "exact period: time integration vs quadrature",
+  "ours": 1.2391025926337111,
+  "ref": 1.2391025917594314,
+  "rel_err": 7.055749584528244e-10,
+  "ok": true
+ },
+ {
+  "name": "kinetic energy at the gap vs potential drop",
+  "ours": 0.056895444230258045,
+  "ref": 0.05689548139755907,
+  "rel_err": 6.532557614179129e-07,
+  "ok": true
+ },
+ {
+  "name": "gap restitution",
+  "ours": 0.9760253855236245,
+  "ref": 0.9760253855236245,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "tip-over roll: closed form vs maximisation",
+  "ours": 0.3124981167453815,
+  "ref": 0.3124981185620462,
+  "rel_err": 5.813361886474033e-09,
+  "ok": true
+ },
+ {
+  "name": "clearance closed form vs model",
+  "ours": 0.010057069632629308,
+  "ref": 0.010057069632629312,
+  "rel_err": 3.4497593023491526e-16,
+  "ok": true
+ },
+ {
+  "name": "clearance closed form vs results",
+  "ours": 10.05706963262931,
+  "ref": 10.057069632629311,
+  "rel_err": 1.7662767628027663e-16,
+  "ok": true
+ },
+ {
+  "name": "timing penetration",
+  "ours": 0.48718994803516047,
+  "ref": 0.48718994803516047,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "min roll for requirement",
+  "ours": 0.007999999999999941,
+  "ref": 0.008,
+  "rel_err": 7.37257477290143e-15,
+  "ok": true
+ },
+ {
+  "name": "pumping dz",
+  "ours": 4.370479853238862,
+  "ref": 4.370479853238862,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "pumping static roll",
+  "ours": 2.66769732471985,
+  "ref": 2.66769732471985,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "step period",
+  "ours": 0.6195512958797157,
+  "ref": 0.6195512958797157,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "speed",
+  "ours": 0.30202587417767646,
+  "ref": 0.30202587417767646,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "nominal swing peak",
+  "ours": 0.21690018459628155,
+  "ref": 0.21690018459628155,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "nominal stance peak",
+  "ours": 0.230172467770129,
+  "ref": 0.230172467770129,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "recovery swing peak",
+  "ours": 1.0056018722147253,
+  "ref": 1.0055996822006588,
+  "rel_err": 2.1778189724027162e-06,
+  "ok": true
+ },
+ {
+  "name": "recovery stance peak",
+  "ours": 0.9917096173827831,
+  "ref": 0.9917099887120275,
+  "rel_err": 3.744333007538784e-07,
+  "ok": true
+ },
+ {
+  "name": "forward replay: stance angle error (rad)",
+  "ours": 6.045025591205899e-11,
+  "ref": 0.0,
+  "rel_err": null,
+  "ok": true
+ },
+ {
+  "name": "forward replay: swing angle error (rad)",
+  "ours": 1.460817578013973e-11,
+  "ref": 0.0,
+  "rel_err": null,
+  "ok": true
+ },
+ {
+  "name": "suspended swing peak",
+  "ours": 1.0606202047597848,
+  "ref": 1.0606200689973564,
+  "rel_err": 1.280028847075685e-07,
+  "ok": true
+ },
+ {
+  "name": "static hold",
+  "ours": 0.26672262096956156,
+  "ref": 0.26672262096956156,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "static hold vs results",
+  "ours": 0.26672262096956156,
+  "ref": 0.26672262096956156,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "overall peak",
+  "ours": 1.0606202047597848,
+  "ref": 1.0606200689973564,
+  "rel_err": 1.280028847075685e-07,
+  "ok": true
+ },
+ {
+  "name": "speed use suspended",
+  "ours": 0.5580280851374043,
+  "ref": 0.5580279705855198,
+  "rel_err": 2.0527982569293147e-07,
+  "ok": true
+ },
+ {
+  "name": "switch load at inner edge",
+  "ours": 2.69699913696843,
+  "ref": 2.69699913696843,
+  "rel_err": 0.0,
+  "ok": true
+ },
+ {
+  "name": "switch load at foot centre",
+  "ours": 5.951998095378604,
+  "ref": 5.951998095378604,
+  "rel_err": 0.0,
+  "ok": true
+ }
+]

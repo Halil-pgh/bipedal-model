@@ -1,0 +1,45 @@
+\section{Nomenclature}\label{app:nomenclature}
+
+{\small\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+  \toprule
+  \textbf{Symbol} & \textbf{Meaning} & \textbf{Unit} \\
+  \midrule
+  \multicolumn{3}{@{}l}{\sffamily\bfseries\color{kpblue}Geometry and mass}\\
+  $m$, $m_t$, $m_\ell$ & total, torso, one-leg mass & \unit{\kilo\gram} \\
+  $h$ & CoM height above ground in the neutral pose & \unit{\metre} \\
+  $\Ixx$ & roll moment of inertia about the CoM & \unit{\kilo\gram\metre\squared} \\
+  $I_t$, $I_\ell$ & pitch inertia of torso and leg about their own CoMs & \unit{\kilo\gram\metre\squared} \\
+  $I_{\mathrm{hip}}$ & leg pitch inertia about the hip axis, $I_\ell+m_\ell d_\ell^2$ & \unit{\kilo\gram\metre\squared} \\
+  $L$ & hip-axis height with the legs vertical & \unit{\metre} \\
+  $l_t$, $d_\ell$ & torso CoM above, leg CoM below the hip axis & \unit{\metre} \\
+  $R$, $C$ & frontal rocker radius and centre (one circle for both soles) & \unit{\metre} \\
+  $\yin$, $\yout$ & lateral position of the inner and outer sole edges & \unit{\metre} \\
+  $\Rin$, $\Rout$ & sole-edge angles seen from $C$, \cref{eq:betas} & \unit{\radian} \\
+  $\delta$ & gap sag $R-\sqrt{R^2-\yin^2}$ & \unit{\metre} \\
+  $r_s$ & sagittal sole radius & \unit{\metre} \\
+  $y_c$ & lateral position of the stance contact & \unit{\metre} \\
+  \multicolumn{3}{@{}l}{\sffamily\bfseries\color{kpblue}Frontal dynamics}\\
+  $\varphi$, $\Phi$ & roll angle; rocking amplitude (operating roll) & \unit{\radian} \\
+  $\varphi_{\mathrm{tip}}$ & tip-over roll, \cref{eq:tip} & \unit{\radian} \\
+  $U$, $E$ & potential energy; rocking energy $U(\Phi)-U(0)$ & \unit{\joule} \\
+  $J(\varphi)$ & roll inertia about the contact point, $\Ixx+m\abs{GP}^2$ & \unit{\kilo\gram\metre\squared} \\
+  $\omega$, $\Tsmall$ & linear rocking frequency and period, \cref{eq:linear} & \unit{\radian\per\second}, \unit{\second} \\
+  $\Tex$ & exact rocking period, \cref{eq:Texact} & \unit{\second} \\
+  $e$ & gap-crossing restitution (velocity ratio), \cref{eq:restitution} & -- \\
+  $c(\varphi)$ & swing-sole height produced by rolling, \cref{eq:clearance} & \unit{\metre} \\
+  $\Delta z(\varepsilon)$ & loss of clearance from a stance-leg timing error $\varepsilon$ & \unit{\metre} \\
+  \multicolumn{3}{@{}l}{\sffamily\bfseries\color{kpblue}Sagittal dynamics and gait}\\
+  $\theta_1$, $\theta_2$, $\psi$ & stance-leg, swing-leg and torso pitch (absolute) & \unit{\radian} \\
+  $\vect q$ & generalised coordinates $(\theta_1,\psi,\theta_2)$ & -- \\
+  $\mathbf M$, $\vect c$, $\vect g$ & mass matrix, velocity terms, gravity terms, \cref{eq:eom} & -- \\
+  $\tau_1$, $\tau_2$ & hip torques on the stance and swing leg & \unit{\newton\metre} \\
+  $F_x$, $F_z$ & ground reaction at the stance foot & \unit{\newton} \\
+  $\alpha$ & step half-angle & \unit{\radian} \\
+  $\Tnat$ & natural half-period of the leg swing, \cref{eq:Tnat} & \unit{\second} \\
+  $\Tstep$, $\Tsw$ & step period and swing duration & \unit{\second} \\
+  $\taus$, $\omega_0$ & servo stall torque and no-load speed & \unit{\newton\metre}, \unit{\radian\per\second} \\
+  SF, $u$ & torque safety factor; speed utilisation & -- \\
+  \bottomrule
+\end{tabularx}
+}

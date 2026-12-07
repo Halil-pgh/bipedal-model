@@ -15,7 +15,7 @@ are in **`DESIGN_REPORT.md`**.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install build123d numpy scipy sympy matplotlib vtk pytest
+.venv/bin/pip install build123d numpy scipy sympy matplotlib vtk pytest mujoco
 # optional interactive viewer:
 .venv/bin/pip install ocp_vscode
 ```
@@ -49,6 +49,42 @@ It then builds the coupons and writes `DESIGN_REPORT.md`.
 - **URDF** (`out/<v>/urdf/biped_<v>.urdf`): PyBullet / Webots / RViz. Meshes are in mm with
   `scale="0.001"`. Positive hip angle = foot forward (joint axis 0 −1 0).
 - **Renders**: `out/<v>/renders/` (iso, iso_back, front, side, exploded, stride, rolled_front).
+
+## Simulation (MuJoCo, real time)
+
+```bash
+.venv/bin/pip install mujoco                       # 4.1, once
+.venv/bin/python -m sim.run                        # viewer, walk baseline, real time
+.venv/bin/python -m sim.run --mode shift --rig frontal          # resonant weight-shift pump
+.venv/bin/python -m sim.run --mode passive --rig frontal --init-roll 5.7   # free rocking
+.venv/bin/python -m sim.run --mode stand           # scissor stance (watch it tip: see below)
+.venv/bin/python -m sim.run --mode walk --headless --duration 10 --log out/A/sim/walk.csv
+.venv/bin/python -m sim.run --mu 0.3 --slope 3     # other floor
+.venv/bin/python -m sim.validate                   # sim vs derivation -> out/A/sim/validation.json
+```
+
+Viewer keys: SPACE pause, BACKSPACE reset, arrows push the torso, `[` `]` slow down / speed up.
+MuJoCo's own mouse perturbation also works (double-click a body, then Ctrl + right-drag).
+Run `.venv/bin/python -m sim.run -h` for every option.
+
+What the model contains (`sim/model.py` writes `out/<v>/mjcf/biped_<v>.xml`):
+
+- **Bodies**: masses, CoMs, inertias and joints read from the URDF (CAD-derived). Visual meshes come from `out/<v>/urdf/meshes`.
+- **Feet**: the collider is the convex hull of the *analytic* rocker surface (`designs/shared/foot.Rocker.z_bottom` with R, y_in, y_out, r_s from `results.json`), the same formula the CAD uses.
+- **Servo** (`sim/hardware.py`): a position loop clipped by the DS3235 torque-speed line, with stall torque and speed from the datasheet values in the URDF. The loop gains are ASSUMPTIONS until checklist item 4.7.
+- **Sensors**: MPU6050 at its pocket on the hip block, plus the hinged-shoe switch as a moment balance about the hinge. The opening moment and hinge position come from `results.json["switch"]`.
+- **Controller** (`sim/controller.py`): it sees only what the ESP32 sees (IMU and switches) and outputs hip angles at `--ctrl-hz`. Its logic ports to the firmware unchanged.
+- **Floor friction** (`--mu`) is an ASSUMPTION until the inclined-plane test (checklist 6).
+- **Test rigs** (`--rig frontal|sagittal`): they hold the torso in one plane, like the planar models of the derivation. Use them to separate lateral and sagittal effects.
+
+`sim.validate` (also run by `tests/test_sim.py`) compares the sim with the derivation's closed forms: mass,
+rocking period, gap-crossing loss, static weight-shift roll, and the standing pitch divergence rate.
+
+Status: with locked hips the robot cannot stand still (r_s < h, so every pose tips in pitch), and the `walk`
+baseline reproduces the derivation's first steps but falls within a few seconds. A self-sustaining
+gait controller is the next task. The sim is meant for developing it.
+Every known problem, with evidence and fix directions, is listed in `docs/SIM_ISSUES.md`
+(numbers from `.venv/bin/python -m sim.diagnose`).
 
 ## Outputs
 

@@ -1,0 +1,44 @@
+% Dependency map of the argument (used in Section 1).
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize, node distance=5mm and 7mm,
+    box/.style={draw=kpblue,fill=kpblueL!55,rounded corners=2pt,align=center,
+      minimum height=9mm,text width=27mm,inner sep=3pt},
+    inp/.style={box,draw=kpgrey,fill=black!5},
+    req/.style={box,draw=kpgreen,fill=kpgreen!8,text width=29mm},
+    cnd/.style={box,draw=kpamber,fill=kpamber!10,text width=29mm},
+    ver/.style={box,draw=kpteal,fill=kpteal!8,text width=128mm,minimum height=7mm},
+    arr/.style={-{Stealth[length=2.2mm]},draw=kpgrey,line width=0.6pt},
+  ]
+  % column 1: inputs
+  \node[inp] (cad) {CAD solids,\\part data (§\ref{sec:robot})};
+  \node[inp,below=of cad] (asm) {Assumptions\\\ref{asm:rigid}--\ref{asm:last} (§\ref{sec:assumptions})};
+  % column 2: mass properties
+  \node[box,right=of cad,yshift=-7mm] (mass) {Mass properties\\$m,\ h,\ I_{xx},\ d_\ell,\ I_\ell$ (§\ref{sec:mass})};
+  % column 3: models
+  \node[box,right=of mass,yshift=19mm] (front) {Frontal rocking\\$U(\varphi)$, $T_{\mathrm{lat}}$ (§\ref{sec:frontal})};
+  \node[box,below=of front] (clear) {Rocker geometry\\$c(\varphi)$ (§\ref{sec:clearance})};
+  \node[box,below=of clear] (timing) {Gait timing,\\$R$ sizing (§\ref{sec:timing})};
+  \node[box,below=of timing] (sag) {Sagittal dynamics\\$\tau_1,\ \tau_2$ (§\ref{sec:sagittal})};
+  % column 4: requirements
+  \node[req,right=of front] (r1) {R1 lateral stability\\$R>h$};
+  \node[req,right=of clear] (r2) {R2 clearance\\$\geq\qty{\V{clear_req_mm}}{mm}$};
+  \node[cnd,right=of timing] (r3) {Rocking amplitude\\reached? (§\ref{sec:pump})};
+  \node[req,right=of sag] (r4) {R3 servo SF $\geq 2$,\\speed, switch (§\ref{sec:servo}--\ref{sec:switch})};
+  % verification bar
+  \node[ver,below=6mm of sag.south west,anchor=north west,xshift=-68mm] (ver)
+    {Verification (§\ref{sec:verification}): closed form vs.\ design code \textbullet{} two integrators \textbullet{} forward replay \textbullet{} CAD geometry \textbullet{} unit tests};
+  \draw[arr] (cad) -- (mass);
+  \draw[arr] (asm) -- (mass);
+  \draw[arr] (mass.east) -- ++(3mm,0) |- (front.west);
+  \draw[arr] (mass.east) -- ++(3mm,0) |- (clear.west);
+  \draw[arr] (mass.east) -- ++(3mm,0) |- (timing.west);
+  \draw[arr] (mass.east) -- ++(3mm,0) |- (sag.west);
+  \draw[arr] (front) -- (r1);
+  \draw[arr] (clear) -- (r2);
+  \draw[arr] (timing) -- (r3);
+  \draw[arr] (sag) -- (r4);
+  \draw[arr] (front.south east) ++(-3mm,0) -- ([xshift=-3mm]clear.north east);
+  \draw[arr] (timing.north east) ++(-3mm,0) -- ([xshift=-3mm]clear.south east);
+  \draw[arr] (timing.south east) ++(-3mm,0) -- ([xshift=-3mm]sag.north east);
+  \draw[arr,dashed] (r3.north) -- (r2.south);
+\end{tikzpicture}

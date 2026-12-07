@@ -1,0 +1,144 @@
+\section{Gait timing and the choice of \texorpdfstring{$R$}{R}}\label{sec:timing}
+
+The rocker radius $R$ has so far been taken as given. This section shows where
+it comes from: the lateral rock is \emph{tuned to the natural swing of the
+legs}. It then fixes the step timing and asks whether the gait can actually
+excite the rocking amplitude that the clearance needs.
+
+\subsection{Natural swing of a leg}
+
+\begin{proposition}[Leg as a compound pendulum]\label{prop:legpendulum}
+A free leg (servo torque zero) hanging from a fixed hip obeys
+$I_{\mathrm{hip}}\ddot\theta+m_\ell g\,d_\ell\sin\theta=0$, with
+$I_{\mathrm{hip}}=I_\ell+m_\ell d_\ell^2$. For small swings, one swing from one
+side to the other takes the half period
+\begin{equation}\label{eq:Tnat}
+  \Tnat=\pi\sqrt{\frac{I_{\mathrm{hip}}}{m_\ell g\,d_\ell}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The leg rotates about the fixed hip axis, and its inertia about that axis is
+$I_\ell+m_\ell d_\ell^2$ (parallel-axis theorem, \cref{prop:composite}).
+Gravity acts at the CoM, a distance $d_\ell$ below the axis, and gives the
+moment $-m_\ell g d_\ell\sin\theta$. Euler's equation about the fixed axis
+gives the equation of motion. Linearising $\sin\theta\approx\theta$ gives
+$\omega_\ell^2=m_\ell g d_\ell/I_{\mathrm{hip}}$, and half a period is
+$\pi/\omega_\ell$.
+\end{proof}
+
+\begin{numeric}
+\begin{align*}
+  I_{\mathrm{hip}}&=\num{\V{Il}}+\V{ml_kg}\times(\num{\V{dl_mm}e-3})^2=\num{\V{Il}}+\num{\V{ml_dl2}}=\qty{\V{Ihip}}{\kilo\gram\metre\squared},\\
+  m_\ell g d_\ell&=\V{ml_kg}\times\V{g}\times\num{\V{dl_mm}e-3}=\qty{\V{mgd}}{\newton\metre},\qquad
+  \Tnat=\pi\sqrt{\V{Ihip}/\V{mgd}}=\qty{\V{Tnat}}{\second}.
+\end{align*}
+\end{numeric}
+
+\subsection{Sizing \texorpdfstring{$R$}{R} by period matching}\label{sec:Rsizing}
+
+\begin{definition}[Design rule for $R$]\label{def:Rrule}
+One full lateral rock spans one stride, which is two steps (\ref{asm:timing}),
+and each step should last as long as one natural leg swing. The target lateral
+period is therefore $T^\star=2\Tnat$. Solving \cref{eq:linear} for $R$ gives
+\begin{equation}\label{eq:Rstar}
+  R^\star=h+\frac{\omega^{\star2}\,\bigl(\Ixx+mh^2\bigr)}{m\,g},\qquad \omega^\star=\frac{2\pi}{T^\star}.
+\end{equation}
+\end{definition}
+
+\begin{insight}
+A pendulum driven at its natural frequency needs the least effort. If each
+step lasts one natural leg swing, gravity does most of the work of swinging the
+leg and the servo only trims it. The lateral rock must then complete half a
+cycle per step, so that the robot is rolled onto the new stance foot just when
+that foot lands. \Cref{eq:Rstar} picks the one radius for which both rhythms
+coincide.
+\end{insight}
+
+\begin{numeric}
+\begin{align*}
+  T^\star&=2\times\V{Tnat}=\qty{\V{Tlat_target}}{\second},\qquad
+  \omega^{\star2}=\Bigl(\frac{2\pi}{\V{Tlat_target}}\Bigr)^2=\qty{\V{w2_target}}{\per\second\squared},\\
+  R^\star&=\V{h_m}+\frac{\V{w2_target}\times\V{J0}}{\V{m_kg}\times\V{g}}\,\unit{\metre}=\qty{\V{Rstar_mm}}{\milli\metre}.
+\end{align*}
+$R$ changes the shoe shape, the shoe mass changes the mass properties, and
+those change $R^\star$. \file{build.py} therefore iterates to a fixed point:
+build the CAD with $R$, recompute the mass properties and $R^\star$, and stop
+when $\abs{R^\star-R}<\qty{0.5}{\milli\metre}$. The built radius is
+$R=\qty{\V{R_mm}}{\milli\metre}$, and the period-matched value for the final CAD is
+\qty{\V{Rdiff_mm}}{\milli\metre} larger, inside the tolerance (check \V{chk_rhist} in
+\cref{tab:checks}). With the built $R$, $\Tsmall=\qty{\V{T_small}}{\second}$ against the
+target \qty{\V{Tlat_target}}{\second}.
+\end{numeric}
+
+\subsection{Step timing}
+
+The step period uses the \emph{exact} period of \cref{prop:exact}, because that
+is how the robot will actually rock:
+\begin{equation}\label{eq:Tstep}
+  \Tstep=\tfrac12\Tex=\qty{\V{T_step}}{\second},\qquad
+  \Tsw=0.85\,\Tstep=\qty{\V{T_sw}}{\second}\quad(\ref{asm:timing}).
+\end{equation}
+This is \qty{\V{mismatch_pct}}{\percent} shorter than the natural leg swing
+$\Tnat=\qty{\V{Tnat}}{\second}$. The servos are position sources
+(\ref{asm:servo}), so a mismatch only costs some torque, which
+\cref{sec:sagittal} includes. With the step half-angle $\alpha$, the step
+length and the walking speed are
+\begin{equation}\label{eq:speed}
+  s=2L\sin\alpha=2\times\V{L_mm}\times\V{sin_alpha}=\qty{\V{step_mm}}{\milli\metre},\qquad
+  v=\frac{s}{\Tstep}=\qty{\V{speed}}{\metre\per\second}.
+\end{equation}
+
+\subsection{Can the gait excite the rocking?}\label{sec:pump}
+
+\Cref{sec:clearance} needs a roll of at least \ang{\V{phi_min_deg}}. Nothing
+pushes the robot sideways directly. The only lateral excitation on level ground
+comes from the legs being of unequal \emph{effective} length during the step.
+
+\begin{proposition}[Static roll from hip-angle asymmetry]\label{prop:pump}
+If one leg is vertical and the other is inclined by $\alpha$, the inclined leg's
+hip side is lower by $\Delta z_\alpha=(L-r_s)(1-\cos\alpha)$
+(\cref{prop:penetration} with $\varepsilon=\alpha$). The robot settles at the
+roll $\varphi_{\mathrm s}$ that minimises $U(\varphi)$ with that foot lowered by
+$\Delta z_\alpha$ in body coordinates.
+\end{proposition}
+
+\begin{proof}
+The first statement is \cref{eq:penetration}. For the second, \cref{lem:zG}
+holds with the sole points of one foot shifted by $\Delta z_\alpha$, and a
+static configuration is a minimum of the potential. The code finds it with a
+bounded Brent search~\cite{brent1973}.
+\end{proof}
+
+\begin{numeric}
+$\Delta z_\alpha=\V{LmRs_mm}\times(1-\cos\ang{\V{alpha_deg}})=\qty{\V{dz_mm}}{\milli\metre}$,
+which gives $\varphi_{\mathrm s}=\ang{\V{pump_deg}}$. That is
+\qty{\V{pump_ratio_pct}}{\percent} of the operating roll $\Phi=\ang{\V{phi_deg1}}$
+and less than the minimum \ang{\V{phi_min_deg}} of \cref{eq:phimin}. In energy,
+the static roll corresponds to \qty{\V{E_pump_mJ}}{\milli\joule}, against
+$E(\Phi)=\qty{\V{E_rock_mJ}}{\milli\joule}$.
+\end{numeric}
+
+\begin{caveat}[Open point: amplitude build-up]
+The asymmetry alone produces \emph{less} roll than the clearance needs, so
+\cref{thm:clearance} cannot be applied from the first step. The rocking must be
+\emph{built up resonantly}: the asymmetry alternates sides once per step, which
+is the rocking frequency by construction (\cref{def:Rrule}), and the energy
+lost per stride is small, \qty{\V{loss_stride_mJ}}{\milli\joule}
+(\cref{prop:restitution}). Both facts favour build-up, but this document does
+not prove that the gait reaches $\Phi$, because that would need the coupled 3D
+dynamics. Until simulation (proposal Stage~3) and the weight-transfer test
+(proposal Test~3) confirm it, R2 is \emph{conditional} on the amplitude. If
+the robot reaches only $\ang{\V{phi_min_deg}}\leq\varphi<\Phi$, R2 still holds
+by \cref{eq:phimin}.
+
+The same static model also gives a fallback that does not depend on
+resonance. In double support the controller can hold one leg vertical and
+incline the other. From \cref{prop:pump}, a half-angle of
+\ang{\V{alpha_need_deg}} or more rolls the robot statically past
+$\varphi_{\min}$, and \ang{20} gives \ang{\V{pump20_deg}}, which is more than
+$\Phi$. Both lie inside the gait range of $\pm\ang{\V{hip_range_deg}}$. A
+deliberate weight-shift pose of this kind at the start of walking is
+therefore a mechanically sufficient way to reach the clearance roll. It is
+also what proposal Test~3 (controlled weight transfer) measures.
+\end{caveat}

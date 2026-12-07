@@ -1,0 +1,148 @@
+\section{Verification}\label{sec:verification}
+
+A proof that rests on numerical results is only as good as those numbers.
+This section checks them in four independent ways. Each check tests something
+different: the algebra, the numerical methods, the code, and the geometry.
+
+\subsection{Closed form against the design pipeline}
+
+\file{analysis/derivation\_A.py} re-evaluates every formula of this document
+exactly as it is written here, and compares the result with the value that the
+design pipeline (\file{build.py}, \file{analysis/evaluate.py}) computed
+independently and stored in \file{out/A/results.json}. The script stops
+with an error if any difference exceeds its tolerance (machine precision for
+closed forms; \num{5e-3} where the two sides use different time grids).
+\Cref{tab:checks} lists all \V{n_checks} checks. All of them pass, and the
+largest relative difference is \num{\V{worst_relerr}}.
+
+\begin{table}[tbp]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+  \caption{Cross-checks between the formulas of this document and the design
+    pipeline (SI units). Rows \V{chk_td}, \V{chk_egap}, \V{chk_tip}, \V{chk_rep1} and \V{chk_rep2}
+    compare independent numerical methods instead (see below).}\label{tab:checks}
+  \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{0.42\linewidth} r r l@{}}
+    \toprule
+    \textbf{\#} & \textbf{Check} & \textbf{This document} & \textbf{Pipeline / reference} & \textbf{Rel.\ difference} \\
+    \midrule
+    \kpRowsChecks
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Independent numerical methods}
+
+Agreement with the pipeline shows that the formulas are coded correctly. It
+does not show that the numerical \emph{methods} are accurate, because both
+sides could share a method. The following checks use a different method on
+each side:
+
+\begin{description}[leftmargin=0pt]
+  \item[Rocking period] (row \V{chk_td}). Gauss--Kronrod quadrature of
+    \cref{eq:Texact}, against explicit Runge--Kutta time integration of
+    \cref{eq:eom-frontal}. Relative difference \num{\V{T_td_relerr}}.
+  \item[Energy at the gap] (row \V{chk_egap}). $\frac12J(0)\dot\varphi^2$ from the time
+    integration, against $U(\Phi)-U(0)$ from the potential. This confirms energy
+    conservation in the integrator.
+  \item[Tip-over roll] (row \V{chk_tip}). Closed form \cref{eq:tip}, against numerical
+    maximisation of $U$.
+  \item[Inverse against forward dynamics] (rows \V{chk_rep1}, \V{chk_rep2}). The torques from the
+    inverse dynamics, fed back into the forward dynamics, reproduce the
+    prescribed motion within \qty{\V{rep_th1_deg}}{\degree}. Since the forward
+    dynamics solves \cref{eq:eom} for $\ddot{\vect q}$ with a matrix
+    inversion, while the inverse dynamics only evaluates it, this also confirms
+    that $\mathbf M$ is non-singular and well conditioned along the step.
+\end{description}
+
+\subsection{Repository unit tests}
+
+The repository test suite (\file{tests/}, 11 tests, all passing) checks the
+models against limits that are known in closed form:
+
+\begin{itemize}
+  \item \textbf{Energy conservation}: the symbolic three-link model, integrated
+    with $\vect Q=\vect 0$, conserves $T+V$ to within \num{e-6} relative. This
+    validates $\mathbf M$, $\vect c$ and $\vect g$ of \cref{thm:eom} as a whole.
+  \item \textbf{Gravity term}: $g_3=m_\ell g d_\ell\sin\theta_2$, as used in
+    \cref{prop:hold}.
+  \item \textbf{Quasi-static limit}: a very slow suspended swing gives
+    $m_\ell g d_\ell\sin\ang{20}$, the gravity term of \cref{eq:suspended}.
+  \item \textbf{Small-angle rocking}: without a gap, the exact period of
+    \cref{prop:exact} tends to $\Tsmall$ of \cref{thm:linear} (to
+    \num{2e-3}).
+  \item \textbf{Clearance geometry}: the general contact routine reproduces
+    \cref{eq:clearance} to \num{e-9}.
+  \item \textbf{Report and design checks} (6 tests): for each of the three
+    variants, the key numbers of the design report match
+    \file{results.json}, all solids are valid, all parts fit the printer, the
+    torque safety factor is at least 2, and $R>h$.
+\end{itemize}
+
+\subsection{Checks on the real CAD geometry}
+
+The models idealise the geometry. The CAD checks use the real solids:
+
+\begin{itemize}
+  \item \textbf{Swing clearance} in the rolled pose: at least
+    \qty{\V{cad_min_mm}}{\milli\metre} in all three timing cases, more than the
+    model (\cref{tab:cadclear}).
+  \item \textbf{Hard stops}: the gap between hub and yoke is
+    \qty{\V{hs33_gap}}{\milli\metre} at \ang{33}, \qty{\V{hs3375_gap}}{\milli\metre}
+    at \ang{33.75} and \qty{\V{hs34_gap}}{\milli\metre} at \ang{\V{hip_stop_deg}}.
+    At \ang{35} the solids overlap by \qty{\V{hs35_ov}}{\milli\metre\cubed}. Contact
+    therefore happens exactly at the designed stop angle, in both directions.
+  \item \textbf{Solid validity}: \V{n_valid} of \V{n_solids} solids are valid
+    B-rep solids. \textbf{Printability}: \V{n_bed_ok} of \V{n_bed} printed
+    parts fit the build volume in their print orientation.
+  \item \textbf{Interference sweep}: the full build (without \code{--quick})
+    sweeps the hip through a set of poses up to both hard stops, and checks
+    every pair of moving parts for overlaps. Its result is recorded in
+    \file{DESIGN\_REPORT.md}. The \file{results.json} used here comes from a
+    later \code{--quick} rebuild with the same design values, so the sweep is
+    not re-quoted. Rerun \file{build.py} without \code{--quick} to refresh it.
+\end{itemize}
+
+\subsection{Sensitivity to uncertain inputs}\label{sec:sensitivity}
+
+\V{n_unverified} purchased-part values are still nominal (\ref{asm:unverified}),
+and the inertia model slightly underestimates thin-walled parts
+(\ref{asm:massmodel}). Such errors change the conclusions in different ways.
+
+\begin{itemize}
+  \item \textbf{Clearance} (R2) depends on geometry only (\cref{thm:clearance}).
+    Mass errors cannot change it at a given roll.
+  \item \textbf{Stability} (R1) requires $R>h$. The margin is
+    \qty{\V{RmH_mm}}{\milli\metre}, and no plausible mass error can move the CoM
+    by that much.
+  \item \textbf{Torque} (R3): the legs may be \qty{\V{k_leg_pct}}{\percent}
+    heavier before SF reaches 2 (\cref{thm:sf}).
+  \item \textbf{Timing}: the rocking period is the most sensitive quantity.
+    \Cref{tab:sensitivity} shows its response to plausible errors in the CoM
+    height and the roll inertia. A uniform scaling of all masses has no effect,
+    as \cref{thm:linear} predicts.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Sensitivity of the lateral period. The last column is the step
+    period $\Tex/2$ relative to the natural leg swing $\Tnat$ (the leg data are
+    kept fixed).}
+  \label{tab:sensitivity}
+  \begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=+1.1]@{}}
+    \toprule
+    \textbf{Perturbation} & {$\Tsmall$ (\unit{\second})} & {$\Tex$ (\unit{\second})} & {$\Tex/2$ vs.\ $\Tnat$ (\unit{\percent})} \\
+    \midrule
+    \kpRowsSensitivity
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{insight}
+Even a \qty{10}{\milli\metre} error in the CoM height or a \qty{20}{\percent} error in the
+roll inertia moves the step period by at most about \qty{5}{\percent} away from the
+natural leg swing. The servos are position sources, so this costs a little
+torque, which the \V{sf} safety factor easily covers, but it does not break the
+gait. Once the robot is built, the lateral period can be measured directly
+(rock the robot by hand and time it) and the gait timing adjusted in
+firmware. No reprint is needed.
+\end{insight}

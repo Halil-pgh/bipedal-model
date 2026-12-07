@@ -1,0 +1,405 @@
+\section{Frontal plane: stability and rocking}\label{sec:frontal}
+
+This section studies the robot seen from the front, as a single rigid body
+standing on its two rocker soles (\ref{asm:rigid}, \ref{asm:decouple}). It
+answers three questions: does the robot return to upright by itself (R1), how
+fast does it rock, and how much energy does it lose when it rocks.
+
+\subsection{Geometry of the single-circle rocker}
+
+\Cref{fig:frontal} shows the geometry. Both soles are arcs of one circle
+$\Gamma$ of radius $R$ centred at $C$ on the plane of symmetry
+(\ref{asm:circle}). Seen from $C$, the edges of the $+y$ sole lie at the angles
+\begin{equation}\label{eq:betas}
+  \Rin=\arcsin\frac{\yin}{R},\qquad \Rout=\arcsin\frac{\yout}{R}
+\end{equation}
+from the downward vertical. The $-y$ sole is the mirror image. Between the two
+inner edges there is no sole: this is the \emph{gap}.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/frontal}
+  \caption{Frontal geometry (schematic; angles exaggerated). (a)~Neutral pose:
+    the robot stands on the two inner sole edges, the circle $\Gamma$ has
+    radius $R$ and centre $C$, and the CoM $G$ lies on the mid-plane at height
+    $h$. (b)~Rolled by $\varphi$ onto the stance foot: the contact $P$ lies
+    directly below $C$ (dashed, length $R$). Gravity acts on $G$ with lever arm
+    $(R-h)\sin\varphi$ about $P$ and turns the robot back to upright. The inner
+    edge of the swing sole is lifted by $c(\varphi)$.}
+  \label{fig:frontal}
+\end{figure}
+
+\begin{lemma}[Rolling circle]\label{lem:rolling}
+While a circular arc of radius $R$ rolls without slipping on a horizontal line
+(\ref{asm:ground}), its centre stays at height $R$, vertically above the
+contact point.
+\end{lemma}
+
+\begin{proof}
+At the contact point $P$ the arc is tangent to the ground. A radius of a
+circle is perpendicular to the tangent at its end point, so $CP$ is vertical,
+and its length is $R$.
+\end{proof}
+
+\begin{lemma}[CoM height as a function of roll]\label{lem:zG}
+Under \ref{asm:rigid}, \ref{asm:symmetry}--\ref{asm:circle}, let the robot be
+rolled by $\varphi\geq0$ and let
+$b^*(\varphi)=\min\bigl(\max(\varphi,\Rin),\Rout\bigr)$, the sole angle closest
+to $\varphi$. Then the CoM height is
+\begin{equation}\label{eq:zG}
+  z_G(\varphi)=R\cos\bigl(\varphi-b^*(\varphi)\bigr)-(R-h)\cos\varphi ,
+  \qquad z_G(-\varphi)=z_G(\varphi),
+\end{equation}
+which, branch by branch, reads
+\begin{equation}\label{eq:zGcases}
+  z_G(\varphi)=\begin{cases}
+    R\cos(\Rin-\varphi)-(R-h)\cos\varphi, & 0\leq\varphi\leq\Rin\quad\text{(pivot on the inner edge)},\\
+    R-(R-h)\cos\varphi, & \Rin\leq\varphi\leq\Rout\quad\text{(rolling on the arc)},\\
+    R\cos(\varphi-\Rout)-(R-h)\cos\varphi, & \varphi\geq\Rout\quad\text{(pivot on the outer edge)}.
+  \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In body coordinates, a sole point at angle $b$ (measured at $C$ from the
+body's downward axis) lies at distance $R$ from $C$. After a roll by $\varphi$,
+the angle between $CP_b$ and the downward vertical is $b-\varphi$, so the point
+lies $R\cos(b-\varphi)$ below $C$. The robot rests on its lowest sole point,
+the one that maximises $\cos(b-\varphi)$ over the sole set
+$[-\Rout,-\Rin]\cup[\Rin,\Rout]$. For $\varphi\geq0$ this is the point of
+$[\Rin,\Rout]$ nearest to $\varphi$, namely $b^*$. This point touches the
+ground, so $z_C=R\cos(\varphi-b^*)$. $G$ lies a distance $R-h$ below $C$ on the
+body axis (\ref{asm:circle}), and that axis is tilted by $\varphi$, so
+$z_G=z_C-(R-h)\cos\varphi$. On the arc $b^*=\varphi$ and $z_C=R$, as
+\cref{lem:rolling} requires. Symmetry (\ref{asm:symmetry}) gives evenness.
+\end{proof}
+
+\subsection{Static stability}
+
+The potential energy is $U(\varphi)=m\,g\,z_G(\varphi)$. A configuration is
+statically stable if it is a strict local minimum of $U$: any small
+displacement then raises the CoM, and gravity pushes the robot back.
+
+\begin{theorem}[Lateral static stability, requirement R1]\label{thm:stability}
+Assume \ref{asm:rigid}, \ref{asm:symmetry}--\ref{asm:circle} and $R>h$. Define
+the tip-over roll $\varphi_{\mathrm{tip}}\in(\Rout,\pi/2)$ by
+\begin{equation}\label{eq:tip}
+  \tan\varphi_{\mathrm{tip}}=\frac{\yout}{h-R\,(1-\cos\Rout)} .
+\end{equation}
+Then $U'(\varphi)>0$ for $0<\varphi<\varphi_{\mathrm{tip}}$ and $U$ is even, so
+$\varphi=0$ is the unique minimum of $U$ on
+$(-\varphi_{\mathrm{tip}},\varphi_{\mathrm{tip}})$. A robot released at rest
+from any roll in this interval moves back towards upright. Conversely, if $R<h$,
+then $U'<0$ along the arc and the robot cannot rest on a sole.
+\end{theorem}
+
+\begin{proof}
+Differentiate each branch of \cref{eq:zGcases} for $\varphi>0$ (and multiply by $mg$):
+\begin{align}
+  \text{inner edge:}\quad & U'=mg\bigl[R\sin(\Rin-\varphi)+(R-h)\sin\varphi\bigr], \label{eq:dU1}\\
+  \text{arc:}\quad        & U'=mg\,(R-h)\sin\varphi, \label{eq:dU2}\\
+  \text{outer edge:}\quad & U'=mg\bigl[(R-h)\sin\varphi-R\sin(\varphi-\Rout)\bigr] \notag\\
+  & \phantom{U'}=mg\cos\varphi\,\Bigl[\yout-\bigl(h-R(1-\cos\Rout)\bigr)\tan\varphi\Bigr]. \label{eq:dU3}
+\end{align}
+In \cref{eq:dU1} both terms are positive for $0<\varphi<\Rin$ when $R>h$. In
+\cref{eq:dU2} $U'>0$ exactly when $R>h$. For \cref{eq:dU3} we used
+$R\sin\Rout=\yout$. The bracket is positive exactly when
+$\tan\varphi<\tan\varphi_{\mathrm{tip}}$. The denominator of \cref{eq:tip} is
+positive because $h>R(1-\cos\Rout)$, and $\varphi_{\mathrm{tip}}>\Rout$ because
+$\tan\Rout=\yout/(R\cos\Rout)$ and $h-R(1-\cos\Rout)<R\cos\Rout\iff h<R$. The
+three branches join continuously, since $b^*$ is continuous. Hence $U$ is
+strictly increasing on $(0,\varphi_{\mathrm{tip}})$, and evenness gives the
+mirror statement. If $R<h$, \cref{eq:dU2} is negative.
+\end{proof}
+
+\begin{insight}
+The restoring moment about the contact point is the weight times the
+horizontal distance between $G$ and $P$. On the arc, $P$ lies directly below
+$C$ (\cref{lem:rolling}), so the lever arm is $(R-h)\sin\varphi$
+(\cref{fig:frontal}b). It restores only if $G$ lies \emph{below} $C$, that is
+$R>h$. This is the same condition as for a ship, whose \emph{metacentre} must
+lie above its centre of gravity. Two further effects come out of the proof.
+\begin{enumerate*}[label=(\roman*)]
+\item In the gap the robot stands on two edges $2\yin$ apart, like a person
+  with feet apart. The restoring moment does not vanish at $\varphi=0^+$: it
+  equals $U'(0^+)=mg\,\yin=\qty{\V{gap_slope}}{\newton\metre}$. The potential has
+  a \emph{V-shaped} bottom (\cref{fig:potential}).
+\item Past the outer sole edge the robot pivots on that edge, and it falls over
+  once $G$ is vertically above it, at $\varphi_{\mathrm{tip}}$.
+\end{enumerate*}
+\end{insight}
+
+\begin{numeric}
+$R-h=\V{R_mm}-\V{h_mm}=\qty{\V{RmH_mm}}{\milli\metre}>0$, so R1 holds
+($R/h=\V{R_over_h}$). For the tip-over roll, with
+$\Rout=\arcsin(\V{yout_mm}/\V{R_mm})=\ang{\V{bout_deg}}$:
+\begin{equation*}
+  R(1-\cos\Rout)=\qty{\V{Rcos_out_mm}}{\milli\metre},\qquad
+  \varphi_{\mathrm{tip}}=\arctan\frac{\V{yout_mm}}{\V{h_mm}-\V{Rcos_out_mm}}
+  =\arctan\frac{\V{yout_mm}}{\V{tipden_mm}}=\ang{\V{phi_tip_deg}} .
+\end{equation*}
+The operating roll is $\Phi=\ang{\V{phi_deg1}}$
+(\cref{sec:clearance}), so the robot can roll
+$\varphi_{\mathrm{tip}}/\Phi=\V{tip_ratio}$ times further before it tips. In
+energy, tipping from upright needs
+$U(\varphi_{\mathrm{tip}})-U(0)=\qty{\V{dU_tip_mJ}}{\milli\joule}$, which is
+\V{tip_energy_ratio} times the rocking energy $E(\Phi)=\qty{\V{E_rock_mJ}}{\milli\joule}$
+of \cref{eq:Erock}. A numerical maximisation of $U$ gives the same
+$\varphi_{\mathrm{tip}}$ (check \V{chk_tip} in \cref{tab:checks}).
+\end{numeric}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[kp,height=0.5\linewidth,xlabel={Roll $\varphi$ (\unit{\degree})},
+      ylabel={$U(\varphi)-U(0)$ (\unit{\milli\joule})},xmin=-22,xmax=22,ymin=0,ymax=200,
+      xtick={-20,-15,...,20},legend style={at={(0.5,1.03)},anchor=south},legend columns=2]
+      \fill[kpgrey!20,opacity=0.6] (axis cs:-\V{bin_deg},0) rectangle (axis cs:\V{bin_deg},200);
+      \node[font=\footnotesize,text=kpgrey] at (axis cs:0,150) {gap};
+      \addplot[kpblue] table[x=phi_deg,y=U_mJ] {generated/potential.csv};
+      \addlegendentry{exact, with gap, \cref{eq:zG}}
+      \addplot[kpgrey,dashed,line width=0.9pt] table[x=phi_deg,y=U_lin_mJ] {generated/potential.csv};
+      \addlegendentry{linear model $\frac12 mg(R-h)\varphi^2$}
+      \draw[kporange,line width=0.6pt,densely dashed] (axis cs:\V{phi_deg},0) -- (axis cs:\V{phi_deg},200)
+        node[pos=0.93,right,font=\footnotesize,text=kporange] {$\Phi$};
+      \draw[kporange,line width=0.6pt,densely dashed] (axis cs:-\V{phi_deg},0) -- (axis cs:-\V{phi_deg},200);
+      \draw[kpred,line width=0.6pt,densely dashed] (axis cs:\V{phi_tip_deg},0) -- (axis cs:\V{phi_tip_deg},200)
+        node[pos=0.93,left,font=\footnotesize,text=kpred] {$\varphi_{\mathrm{tip}}$};
+      \draw[kpred,line width=0.6pt,densely dashed] (axis cs:-\V{phi_tip_deg},0) -- (axis cs:-\V{phi_tip_deg},200);
+      \addplot[kpmark,kporange] coordinates {(\V{phi_deg},\V{E_rock_mJ})};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Potential energy of the robot against roll. The shaded band is the
+    gap $\abs{\varphi}<\Rin$, where the robot pivots on an inner edge and the
+    potential has a V-shaped bottom. On the arc the curve follows the parabola
+    shifted up by $mg\,\delta$, where $\delta$ is the gap sag. Beyond
+    $\pm\Rout=\pm\ang{\V{bout_deg}}$ the robot pivots on the outer edge, and
+    the potential peaks at the tip-over roll $\pm\varphi_{\mathrm{tip}}$. The
+    dot marks the rocking energy at the operating roll $\Phi$.}
+  \label{fig:potential}
+\end{figure}
+
+\begin{verdict}[R1 satisfied]
+Variant~A is laterally statically stable with $R-h=\qty{\V{RmH_mm}}{\milli\metre}$,
+and its region of attraction reaches $\pm\ang{\V{phi_tip_deg}}$.
+\end{verdict}
+
+\subsection{Equation of motion}
+
+\begin{lemma}[Kinetic energy about the contact point]\label{lem:T}
+Under \ref{asm:rigid} and \ref{asm:ground}, the kinetic energy of the rolling
+robot is $T=\frac12 J(\varphi)\,\dot\varphi^2$ with
+$J(\varphi)=\Ixx+m\,\abs{GP(\varphi)}^2$, where $P$ is the current contact
+point.
+\end{lemma}
+
+\begin{proof}
+Rolling without slipping means that the material point of the sole at $P$ has
+zero velocity: $P$ is the instantaneous centre of rotation. Then
+$\vect v_G=\dot\varphi\,\unitvec{x}\times(\vect r_G-\vect r_P)$ and
+$\abs{\vect v_G}=\abs{\dot\varphi}\,\abs{GP}$. König's theorem gives
+$T=\frac12 m\abs{\vect v_G}^2+\frac12\Ixx\dot\varphi^2=\frac12(\Ixx+m\abs{GP}^2)\dot\varphi^2$.
+The same holds while the robot pivots on a fixed edge.
+\end{proof}
+
+The contact force does no work (\ref{asm:ground}), so the energy
+$E=\frac12J(\varphi)\dot\varphi^2+U(\varphi)$ is conserved between gap
+crossings. Differentiating $E$ with respect to time and dividing by
+$\dot\varphi$ gives the equation of motion
+\begin{equation}\label{eq:eom-frontal}
+  J(\varphi)\,\ddot\varphi+\tfrac12J'(\varphi)\,\dot\varphi^2+U'(\varphi)=0 .
+\end{equation}
+On the arc, $\abs{GP}$ follows from the law of cosines in the triangle $CGP$,
+with $\abs{CP}=R$, $\abs{CG}=R-h$ and the angle $\varphi$ at $C$:
+\begin{equation}\label{eq:GP}
+  \abs{GP}^2=R^2+(R-h)^2-2R(R-h)\cos\varphi
+  \quad\Longrightarrow\quad \abs{GP(0)}=h .
+\end{equation}
+
+\subsection{Small oscillations: the linear rocking period}
+
+\begin{theorem}[Linear rocking frequency]\label{thm:linear}
+For a continuous arc ($\yin\to0$) and small rolls, \cref{eq:eom-frontal}
+reduces to the harmonic oscillator
+\begin{equation}\label{eq:linear}
+  \bigl(\Ixx+m h^2\bigr)\,\ddot\varphi+m g\,(R-h)\,\varphi=0,
+  \qquad
+  \omega^2=\frac{m g\,(R-h)}{\Ixx+m h^2},
+  \qquad
+  \Tsmall=\frac{2\pi}{\omega}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+With $\yin\to0$ the arc branch of \cref{eq:zGcases} holds for every small
+$\varphi$, so
+$U=mg[R-(R-h)\cos\varphi]=U(0)+\tfrac12mg(R-h)\varphi^2+O(\varphi^4)$ and
+$U'=mg(R-h)\varphi+O(\varphi^3)$. By \cref{eq:GP},
+$J=\Ixx+mh^2+O(\varphi^2)$. The term $\frac12J'\dot\varphi^2$ is of second
+order in the small quantities $(\varphi,\dot\varphi)$. Keeping only first-order
+terms in \cref{eq:eom-frontal} gives \cref{eq:linear}.
+\end{proof}
+
+\begin{insight}
+\Cref{eq:linear} is a pendulum equation. Its \emph{stiffness}
+$k=mg(R-h)$ is the restoring moment per radian of roll, and its
+\emph{inertia} $\Ixx+mh^2$ is the roll inertia about the contact point
+(parallel-axis theorem with distance $h$). A larger $R$ makes the robot stiffer
+and faster, and a lower CoM (smaller $h$) makes it both stiffer and lighter to
+rock. The period is therefore set by the designer's choice of $R$. If the
+total mass and inertia are scaled by the same factor, $m$ cancels and
+$\omega$ does not change. The period depends on the \emph{distribution} of mass,
+not on its amount.
+\end{insight}
+
+\begin{numeric}
+\begin{align*}
+  \Ixx+mh^2 &= \num{\V{Ixx}}+\V{m_kg}\times\V{h_m}^2=\num{\V{Ixx}}+\num{\V{mh2}}
+             =\qty{\V{J0}}{\kilo\gram\metre\squared},\\
+  mg(R-h)   &= \V{m_kg}\times\V{g}\times\V{RmH_m}=\qty{\V{num_w}}{\newton\metre},\\
+  \omega^2  &= \frac{\V{num_w}}{\V{J0}}=\qty{\V{w2}}{\per\second\squared},\qquad
+  \omega=\qty{\V{w}}{\radian\per\second},\qquad
+  \Tsmall=\frac{2\pi}{\V{w}}=\qty{\V{T_small}}{\second}.
+\end{align*}
+\end{numeric}
+
+\subsection{Finite amplitude and the gap: the exact period}
+
+The real rocking has a finite amplitude $\Phi$ and crosses the gap, where
+\cref{thm:linear} does not apply. The exact period follows from energy
+conservation alone.
+
+\begin{proposition}[Exact rocking period]\label{prop:exact}
+Under \ref{asm:rigid}--\ref{asm:circle}, the conservative rocking with
+amplitude $\Phi<\varphi_{\mathrm{tip}}$ has the period
+\begin{equation}\label{eq:Texact}
+  \Tex(\Phi)=4\int_0^{\pi/2}\Phi\cos u\,
+  \sqrt{\frac{J(\Phi\sin u)}{2\bigl[U(\Phi)-U(\Phi\sin u)\bigr]}}\;\dif u ,
+\end{equation}
+and the integrand is bounded on $[0,\pi/2]$.
+\end{proposition}
+
+\begin{proof}
+At the turning point $\varphi=\Phi$ the speed is zero, so energy conservation
+gives
+\begin{equation*}
+  \dot\varphi=\sqrt{2\,[U(\Phi)-U(\varphi)]/J(\varphi)}\qquad(0\leq\varphi<\Phi).
+\end{equation*}
+The time from $\varphi=0$ to $\Phi$ is
+$\int_0^\Phi\dif\varphi/\dot\varphi$. By symmetry (\ref{asm:symmetry}) the
+four quarters of a cycle take equal times. Substituting
+$\varphi=\Phi\sin u$, $\dif\varphi=\Phi\cos u\dif u$ gives \cref{eq:Texact}.
+For boundedness: on $[0,\pi/2)$ the denominator is positive because $U$ is
+strictly increasing (\cref{thm:stability}). As $u\to\pi/2$, put
+$s=\pi/2-u$. Then $\cos u\approx s$ and
+$U(\Phi)-U(\Phi\sin u)\approx U'(\Phi)\,\Phi\,s^2/2$, so the integrand tends to
+$\sqrt{\Phi J(\Phi)/U'(\Phi)}$, which is finite because $U'(\Phi)>0$.
+\end{proof}
+
+The design code evaluates \cref{eq:Texact} by adaptive Gauss--Kronrod
+quadrature~\cite{piessens1983,scipy2020}, with a break point at
+$u=\arcsin(\Rin/\Phi)$, where $U''$ jumps.
+
+\begin{numeric}
+At the operating roll $\Phi=\ang{\V{phi_deg}}$:
+$\Tex=\qty{\V{T_exact}}{\second}$, which is \qty{\V{T_gap_pct}}{\percent} shorter than
+$\Tsmall$. As an \emph{independent} check, \cref{eq:eom-frontal} was integrated
+in time (Dormand--Prince Runge--Kutta~\cite{dormand1980}, relative tolerance
+\num{e-11}) from rest at $\varphi=\Phi$ until $\varphi=0$. Four times that
+quarter period is \qty{\V{T_td}}{\second}, a relative difference of
+\num{\V{T_td_relerr}}. The robot reaches the gap with
+$\dot\varphi=\qty{\V{phidot0}}{\radian\per\second}$.
+\end{numeric}
+
+\begin{insight}
+Two effects move the period away from $\Tsmall$ (\cref{fig:period}). A larger
+amplitude on the arc makes the potential flatter than the parabola, so the
+period gets \emph{longer}: without the gap, at the same $\Phi$, it would be
+\qty{\V{T_nogap_phi}}{\second}. The gap adds the stiff V-shaped bottom, so the
+robot \enquote{falls} from one inner edge to the other faster than a pendulum
+would, and the period gets \emph{shorter}. At very small amplitudes the gap
+dominates and the period goes to zero, as for a rocking block. At
+$\Phi=\ang{\V{phi_deg1}}$ the net effect is $-\qty{\V{T_gap_pct}}{\percent}$.
+\end{insight}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[kp,height=0.5\linewidth,xlabel={Rocking amplitude $\Phi$ (\unit{\degree})},
+      ylabel={Full period (\unit{\second})},xmin=0,xmax=14,ymin=0.6,ymax=1.4,legend pos=south east]
+      \fill[kpgrey!20,opacity=0.6] (axis cs:0,0.6) rectangle (axis cs:\V{bin_deg},1.4);
+      \addplot[kpblue] table[x=amp_deg,y=T_gap] {generated/period_vs_amp.csv};
+      \addlegendentry{exact, with gap (design)}
+      \addplot[kpteal,dashed] table[x=amp_deg,y=T_nogap] {generated/period_vs_amp.csv};
+      \addlegendentry{exact, continuous arc}
+      \addplot[kpgrey,densely dotted,line width=1pt] table[x=amp_deg,y=T_small] {generated/period_vs_amp.csv};
+      \addlegendentry{linear $\Tsmall$, \cref{eq:linear}}
+      \addplot[kpmark,kporange] coordinates {(\V{phi_deg},\V{T_exact})};
+      \node[font=\footnotesize,anchor=north west,text=kporange] at (axis cs:\V{phi_deg},\V{T_exact}) {design point};
+      \draw[kpgrey,densely dashed,line width=0.5pt] (axis cs:\V{bout_deg},0.6) -- (axis cs:\V{bout_deg},1.4)
+        node[pos=0.06,right,font=\footnotesize,text=kpgrey] {$\Rout$};
+      \node[font=\footnotesize,text=kpgrey,rotate=90] at (axis cs:1.6,0.9) {gap only};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Full rocking period against amplitude. In the shaded band
+    ($\Phi<\Rin$) the robot only rocks between its inner edges. Beyond $\Rout$
+    it also pivots on the outer edges. The orange dot is the operating point.}
+  \label{fig:period}
+\end{figure}
+
+\subsection{Energy lost when crossing the gap}
+
+\begin{proposition}[Gap-crossing restitution]\label{prop:restitution}
+Let the robot pivot on the inner edge at $y=+b$, $b=\yin$, with angular
+velocity $\dot\varphi^-$, and let $h'$ be the height of $G$ above the line
+joining the inner edges. Under \ref{asm:impact}, after the pivot jumps to the
+edge at $y=-b$,
+\begin{equation}\label{eq:restitution}
+  e=\frac{\dot\varphi^+}{\dot\varphi^-}=\frac{J_O-2mb^2}{J_O},\qquad
+  J_O=\Ixx+m\,(b^2+h'^2),
+\end{equation}
+and the fraction $e^2$ of the kinetic energy survives the impact.
+\end{proposition}
+
+\begin{proof}
+Place the old pivot at $P_1=(b,0)$, the new one at $P_2=(-b,0)$ and $G$ at
+$(0,h')$, in the $(y,z)$ plane at the moment of impact. Before the impact the
+body turns about $P_1$, so
+$\vect v_G=\dot\varphi^-\,\unitvec x\times(G-P_1)=\dot\varphi^-\,(-h',\,-b)$.
+The impulse acts at $P_2$ (\ref{asm:impact}), so the angular momentum about
+$P_2$ is conserved. Before the impact,
+$H^-=\Ixx\dot\varphi^-+m\,[(G-P_2)\times\vect v_G]_x
+   =\Ixx\dot\varphi^-+m\,\dot\varphi^-\bigl(b\cdot(-b)-h'\cdot(-h')\bigr)
+   =(\Ixx+mh'^2-mb^2)\,\dot\varphi^-$.
+After it the body turns about $P_2$, so $H^+=J_O\,\dot\varphi^+$, with
+$J_O=\Ixx+m(b^2+h'^2)$ by \cref{lem:T}. Equating the two gives
+\cref{eq:restitution}. The kinetic energy is $\frac12J_O\dot\varphi^2$ on
+both sides, so it scales with $e^2$.
+\end{proof}
+
+\begin{numeric}
+In the convention of \ref{asm:circle}, $h'=h-\delta=\qty{\V{hp_mm}}{\milli\metre}$, so
+\begin{align*}
+  J_O&=\num{\V{Ixx}}+\V{m_kg}\times(\V{yin_m}^2+\V{hp_m}^2)=\qty{\V{Jo}}{\kilo\gram\metre\squared},
+  \qquad 2mb^2=\qty{\V{two_m_b2}}{\kilo\gram\metre\squared},\\
+  e&=\frac{\V{Jo}-\V{two_m_b2}}{\V{Jo}}=\V{e_rest},\qquad e^2=\V{e2}.
+\end{align*}
+So \qty{\V{loss_pct}}{\percent} of the kinetic energy is lost at each crossing.
+The rocking energy at amplitude $\Phi$, which is the kinetic energy at the
+crossing, is
+\begin{equation}\label{eq:Erock}
+  E(\Phi)=U(\Phi)-U(0)=\qty{\V{E_rock_mJ}}{\milli\joule}
+\end{equation}
+(the parabola alone would give \qty{\V{E_lin_mJ}}{\milli\joule}; the rest is the lift
+out of the V-shaped gap). Each crossing therefore dissipates
+\qty{\V{loss_mJ}}{\milli\joule}, that is \qty{\V{loss_stride_mJ}}{\milli\joule} per stride (two
+crossings) or \qty{\V{P_loss_mW}}{\milli\watt} on average.
+\end{numeric}
+
+\begin{insight}
+The rocking is lightly damped: less than \qty{5}{\percent} of the energy is lost
+at each crossing. Once the robot rocks at amplitude $\Phi$, the gait needs to
+add only about \qty{\V{loss_stride_mJ}}{\milli\joule} per stride to sustain it.
+How the rocking is \emph{started} is a separate question, addressed in
+\cref{sec:pump}.
+\end{insight}

@@ -1,0 +1,197 @@
+\section{Swing-foot clearance}\label{sec:clearance}
+
+Without knees, the swing leg keeps its full length. It can pass the stance
+foot only if the robot is rolled far enough onto the stance foot that the
+swing sole is lifted off the ground. This section derives that lift exactly,
+subtracts the losses caused by sagittal timing errors, and compares the
+result with requirement R2.
+
+\subsection{Lift produced by rolling}
+
+\begin{theorem}[Swing-sole height]\label{thm:clearance}
+Assume \ref{asm:rigid}, \ref{asm:ground}, \ref{asm:circle}, and let the robot
+be rolled onto the stance sole by $\varphi\in[\Rin,\Rout]$ (contact on the
+arc). Then the lowest point of the swing sole is its \emph{inner} edge, at the
+height
+\begin{equation}\label{eq:clearance}
+  c(\varphi)=R\,\bigl[1-\cos(\varphi+\Rin)\bigr]
+\end{equation}
+above the ground. For small angles,
+\begin{equation}\label{eq:clearance-approx}
+  c(\varphi)\approx\frac{R\,(\varphi+\Rin)^2}{2}\approx\frac{(\yc+\yin)^2}{2R},
+  \qquad \yc=R\sin\varphi .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:rolling}, $C$ lies at height $R$. A point of the swing sole has
+the body angle $-b$, with $b\in[\Rin,\Rout]$. After the roll it makes the angle
+$b+\varphi$ with the downward vertical (the swing sole turns \emph{away} from
+the ground), so its height is $R-R\cos(b+\varphi)$. Since
+$0<b+\varphi<\pi$, this increases with $b$, and the minimum is at $b=\Rin$,
+which gives \cref{eq:clearance}. Then $1-\cos x=x^2/2+O(x^4)$, together with
+$R\varphi\approx R\sin\varphi=\yc$ and $R\Rin\approx\yin$, gives
+\cref{eq:clearance-approx}.
+\end{proof}
+
+\Cref{eq:clearance} contains neither $h$ nor $m$ nor $\Ixx$. The clearance is
+pure geometry, so it is \emph{not} affected by the approximation of
+\ref{asm:circle} or by any mass uncertainty (\ref{asm:unverified}).
+
+\begin{insight}
+\Cref{eq:clearance-approx} shows the central design tension of the rocker. The
+lift grows with the \emph{square} of the lateral distance $\yc+\yin$ between
+the stance contact and the swing sole's inner edge, and \emph{inversely} with
+$R$. A smaller radius would give more clearance, but by \cref{eq:linear} it
+would also give a slower rock, which changes the gait timing. The designer
+therefore fixes $R$ from the timing (\cref{sec:timing}) and gets the clearance
+by moving the feet \emph{outboard}, which increases $\yc$ and $\yin$ together.
+\end{insight}
+
+\begin{numeric}
+The feet are centred \qty{\V{foot_shift_mm}}{\milli\metre} outboard of the leg
+plane ($y=\qty{\V{LEGY_mm}}{\milli\metre}$), so
+$\yin=\qty{\V{yin_mm}}{\milli\metre}$, $\yout=\qty{\V{yout_mm}}{\milli\metre}$, and at the
+operating roll the contact lies at the sole centre, $\yc=\qty{\V{yc_mm}}{\milli\metre}$
+(\ref{asm:amplitude}).
+\begin{align*}
+  \Rin&=\arcsin\frac{\V{yin_mm}}{\V{R_mm}}=\qty{\V{bin_rad}}{\radian}\ (\ang{\V{bin_deg}}),\qquad
+  \Phi=\arcsin\frac{\V{yc_mm}}{\V{R_mm}}=\qty{\V{phi_rad}}{\radian}\ (\ang{\V{phi_deg}}),\\
+  c(\Phi)&=\V{R_mm}\times\bigl[1-\cos(\V{phib_rad})\bigr]
+         =\V{R_mm}\times(1-\V{cos_phib})=\qty{\V{c_mm}}{\milli\metre}.
+\end{align*}
+The approximation gives $(\V{ycpyin_mm})^2/(2\times\V{R_mm})=\qty{\V{c_approx_mm}}{\milli\metre}$.
+\end{numeric}
+
+\subsection{Loss of clearance from sagittal timing errors}
+
+The lift above assumes that at mid-swing both legs are vertical. If the
+stance leg is still inclined when the swing foot passes it, the hip is lower
+than in the vertical position and the swing foot drops with it.
+
+\begin{proposition}[Timing penetration]\label{prop:penetration}
+Let the stance foot roll on its sagittal arc of radius $r_s$ (\ref{asm:ground})
+and let the stance leg be inclined by $\varepsilon$ while the swing leg is
+vertical. The swing sole is then lower, relative to the vertical-leg pose, by
+\begin{equation}\label{eq:penetration}
+  \Delta z(\varepsilon)=(L-r_s)\,(1-\cos\varepsilon).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The sagittal sole arc has its centre $O$ on the leg axis, at distance $L-r_s$
+from the hip and at height $r_s$ above the ground (\cref{lem:rolling}, applied
+in the sagittal plane). The hip is therefore at height
+$z_H=r_s+(L-r_s)\cos\varepsilon$. The lowest point of the vertical swing leg is
+a distance $L$ below the hip, at $z_H-L=-(L-r_s)(1-\cos\varepsilon)$.
+\end{proof}
+
+\begin{insight}
+A curved sagittal sole ($r_s>0$) \emph{reduces} the penetration. A point foot
+($r_s=0$) would lose $L(1-\cos\varepsilon)$, while this sole only loses
+$(L-r_s)(1-\cos\varepsilon)$, because rolling on the arc keeps the hip higher.
+\end{insight}
+
+\begin{corollary}[Net clearance, requirement R2]\label{cor:net}
+Under \ref{asm:decouple} the two effects add, and the net clearance at
+amplitude $\Phi$ with timing error $\varepsilon$ is
+$c_{\mathrm{net}}=c(\Phi)-\Delta z(\varepsilon)$.
+\end{corollary}
+
+\begin{numeric}
+With $\varepsilon=\ang{\V{timing_err_deg}}$ (\ref{asm:timingerr}) and
+$L-r_s=\qty{\V{LmRs_mm}}{\milli\metre}$:
+\begin{equation*}
+  \Delta z=\V{LmRs_mm}\times(1-\cos\ang{\V{timing_err_deg}})=\qty{\V{pen_mm}}{\milli\metre},
+  \qquad
+  c_{\mathrm{net}}=\V{c_mm}-\V{pen_mm}=\qty{\V{net_mm}}{\milli\metre}
+  \;\geq\;\qty{\V{clear_req_mm}}{\milli\metre}.
+\end{equation*}
+\end{numeric}
+
+\subsection{How much margin there is}
+
+Two questions decide how robust R2 is. How little may the robot roll, and how
+large may the timing error be, before the clearance drops below
+\qty{\V{clear_req_mm}}{\milli\metre}? Both follow by inverting
+\cref{eq:clearance,eq:penetration}:
+\begin{align}
+  \varphi_{\min}&=\arccos\Bigl(1-\frac{c_{\mathrm{req}}+\Delta z(\varepsilon)}{R}\Bigr)-\Rin
+    =\ang{\V{phi_min_deg}}, \label{eq:phimin}\\
+  \varepsilon_{\max}&=\arccos\Bigl(1-\frac{c(\Phi)-c_{\mathrm{req}}}{L-r_s}\Bigr)
+    =\ang{\V{eps_max_deg}} . \label{eq:epsmax}
+\end{align}
+The design roll exceeds the minimum by \ang{\V{phi_margin_deg}}, and the
+tolerated timing error is about twice the assumed \ang{\V{timing_err_deg}}.
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[kp,height=0.5\linewidth,xlabel={Roll onto the stance foot $\varphi$ (\unit{\degree})},
+      ylabel={Swing-sole height (\unit{\milli\metre})},xmin=0,xmax=8,ymin=0,ymax=16,legend pos=north west]
+      \fill[kpgrey!20,opacity=0.6] (axis cs:0,0) rectangle (axis cs:\V{bin_deg},16);
+      \fill[kpred!10] (axis cs:0,0) rectangle (axis cs:8,\V{clear_req_mm});
+      \addplot[kpblue] table[x=phi_deg,y=c_mm] {generated/clearance.csv};
+      \addlegendentry{$c(\varphi)$, rolling only, \cref{eq:clearance}}
+      \addplot[kpteal,dashed] table[x=phi_deg,y=net_mm] {generated/clearance.csv};
+      \addlegendentry{net, minus $\Delta z(\ang{\V{timing_err_deg}})$}
+      \draw[kpred,line width=0.7pt] (axis cs:0,\V{clear_req_mm}) -- (axis cs:8,\V{clear_req_mm})
+        node[pos=0.98,above left,font=\footnotesize,text=kpred] {requirement R2};
+      \draw[kpgreen,densely dashed,line width=0.7pt] (axis cs:0,\V{clear_target_mm}) -- (axis cs:8,\V{clear_target_mm})
+        node[pos=0.98,above left,font=\footnotesize,text=kpgreen!70!black] {design target};
+      \draw[kporange,densely dashed,line width=0.6pt] (axis cs:\V{phi_deg},0) -- (axis cs:\V{phi_deg},16)
+        node[pos=0.04,right,font=\footnotesize,text=kporange] {$\Phi$};
+      \draw[kpgrey,densely dotted,line width=0.6pt] (axis cs:\V{phi_min_deg},0) -- (axis cs:\V{phi_min_deg},\V{clear_req_mm})
+        node[pos=0.1,left,font=\footnotesize,text=kpgrey] {$\varphi_{\min}$};
+      \draw[kppurple,densely dashed,line width=0.6pt] (axis cs:\V{pump_deg},0) -- (axis cs:\V{pump_deg},16)
+        node[pos=0.55,right,font=\footnotesize,align=left,text=kppurple] {static roll\\from pumping};
+      \addplot[kpmark,kporange] coordinates {(\V{phi_deg},\V{c_mm})};
+      \addplot[kpmark,kpteal] coordinates {(\V{phi_deg},\V{net_mm})};
+      \addplot[only marks,mark=square*,mark size=2pt,kpgreen!60!black] coordinates
+        {(\V{phi_deg},\V{cad_mid_mm}) (\V{phi_deg},\V{cad_minus_mm})};
+      \node[font=\footnotesize,anchor=west,text=kpgreen!50!black] at (axis cs:\V{phi_deg},\V{cad_mid_mm}) {\,CAD};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Swing-sole height against roll. Inside the gap (grey) the robot pivots
+    on its inner edges. The red band is below requirement R2. The orange
+    and teal dots are the model at the operating roll $\Phi$, and the green
+    squares are the CAD measurements (mid-swing and worst timing case). The
+    purple line marks the roll that hip asymmetry alone produces (\cref{sec:pump}).}
+  \label{fig:clearance}
+\end{figure}
+
+\subsection{Check against the real CAD geometry}\label{sec:cadclear}
+
+The model idealises the sole as a sharp-edged arc. As an independent check,
+\file{analysis/checks.py} rotates the complete CAD assembly by $\Phi$ about the
+$x$ axis, lowers it until the stance shoe touches $z=0$, and measures the lowest
+point of the swing shoe and swing foot frame. \Cref{tab:cadclear} compares the
+two.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Swing-foot clearance at $\Phi=\ang{\V{phi_deg1}}$: model against CAD.}
+  \label{tab:cadclear}
+  \begin{tabular}{@{}l S[table-format=2.2] S[table-format=2.2] S[table-format=3.1]@{}}
+    \toprule
+    \textbf{Pose} & {\textbf{Model (\unit{\milli\metre})}} & {\textbf{CAD (\unit{\milli\metre})}} & {\textbf{Swing to stance foot (\unit{\milli\metre})}} \\
+    \midrule
+    both legs vertical (mid-swing)             & \V{c_mm}   & \V{cad_mid_mm}   & \V{cad_mid_dist} \\
+    stance leg $+\ang{\V{timing_err_deg}}$      & \V{net_mm} & \V{cad_plus_mm}  & \V{cad_plus_dist} \\
+    stance leg $-\ang{\V{timing_err_deg}}$      & \V{net_mm} & \V{cad_minus_mm} & \V{cad_minus_dist} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In every case the CAD clearance exceeds the model value, so the model is the
+conservative one. The swing foot also stays \qty{\V{cad_mid_dist}}{\milli\metre} away
+from the stance foot laterally, and the lowest torso point (the keel) stays
+\qty{\V{cad_mid_torso}}{\milli\metre} above the ground.
+
+\begin{verdict}[R2 satisfied, conditional on the amplitude]
+If the robot rolls to $\Phi=\ang{\V{phi_deg1}}$, the swing sole clears the
+ground by \qty{\V{net_mm}}{\milli\metre} in the model (\qty{\V{cad_min_mm}}{\milli\metre} in the
+CAD), against the required \qty{\V{clear_req_mm}}{\milli\metre}. Any roll of at least
+\ang{\V{phi_min_deg}} suffices. Whether the gait \emph{reaches} that roll is
+examined in \cref{sec:pump}.
+\end{verdict}

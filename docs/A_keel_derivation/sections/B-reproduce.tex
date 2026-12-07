@@ -1,0 +1,40 @@
+\section{Reproducing this document}\label{app:reproduce}
+
+Every computed value, generated table row and plot in this document comes
+from the scripts below. To rebuild
+after a design change, run from the repository root:
+
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\begin{tcolorbox}[kpbase,colback=black!4,colframe=kpgrey,leftrule=2pt]
+\small\ttfamily
+.venv/bin/python build.py --variants A \hfill\textrm{\itshape\# CAD, mass properties, results.json}\\
+.venv/bin/python -m analysis.derivation\_A \hfill\textrm{\itshape\# numbers, plot data, cross-checks}\\
+cd docs/A\_keel\_derivation \&\& latexmk \hfill\textrm{\itshape\# this PDF}
+\end{tcolorbox}
+\end{minipage}
+\end{center}
+
+\file{analysis/derivation\_A.py} stops with an error if any of its
+\V{n_checks} cross-checks fails. A design change that breaks an assumption of
+this document, for example $R<h$, is therefore caught before the PDF is
+rebuilt. Running without \code{--quick} also refreshes the CAD interference
+sweep.
+
+\paragraph{Numerical methods used.}
+Symbolic derivation of the Lagrangian model: SymPy~\cite{sympy2017}. Time
+integration: Dormand--Prince 5(4)~\cite{dormand1980} via SciPy~\cite{scipy2020}, relative
+tolerance \numrange{e-9}{e-11}. Quadrature: QUADPACK adaptive
+Gauss--Kronrod~\cite{piessens1983}. Root finding and bounded minimisation:
+Brent's methods~\cite{brent1973}.
+
+\paragraph{File map.}
+\begin{itemize}
+  \item \file{keelproof.sty}: layout, theorem and box environments, the
+    \code{\textbackslash V\{key\}} value macro.
+  \item \file{sections/*.tex}: the text, one file per section.
+  \item \file{figures/*.tex}: TikZ schematics.
+  \item \file{generated/}: \file{numbers.tex} (all values),
+    \file{*.csv} (plot data), \file{checks.json} (cross-check log). Do not edit
+    these files by hand.
+\end{itemize}

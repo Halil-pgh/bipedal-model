@@ -1,0 +1,9 @@
+# latexmk configuration: pdfLaTeX + biber, auxiliary files in build/,
+# the PDF next to the source.
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+$aux_dir = 'build';
+$out_dir = '.';
+$bibtex_use = 2;
+@default_files = ('A_keel_derivation.tex');
+$clean_ext = 'bbl run.xml';

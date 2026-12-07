@@ -1,0 +1,140 @@
+\section{Mass properties}\label{sec:mass}
+
+Every dynamic result below depends on the masses, the centres of mass and the
+moments of inertia. They are computed from the \V{n_parts} solids of the CAD
+assembly and \V{n_lumped} lumped masses, using the two results of this section.
+
+\subsection{Mass of a 3D-printed part}
+
+A printed part is not solid. The slicer lays $n_w$ perimeter lines of width $w$
+around every wall and $n_{tb}$ solid layers of height $t_\ell$ on the top and
+bottom faces, and fills the inside with a sparse infill of volume fraction
+$\kappa$.
+
+\begin{definition}[Shell--infill mass model, \ref{asm:massmodel}]\label{def:printed}
+For a part of exact solid volume $V$ and surface area $A$, printed in a
+material of density $\rho$,
+\begin{equation}\label{eq:printed}
+  m = \rho\bigl[V_s + \kappa\,(V-V_s)\bigr],\qquad
+  V_s=\min(V,\;A\,t_s),\qquad
+  t_s=\tfrac12\bigl(n_w\,w + n_{tb}\,t_\ell\bigr).
+\end{equation}
+$V_s$ is the volume of the solid skin: the surface area times the mean skin
+thickness $t_s$, the average of the wall and top/bottom thicknesses. It cannot
+exceed $V$, because a very thin part is solid all through.
+\end{definition}
+
+\begin{numeric}[Numerical evaluation: the keel (PETG, \V{pf_walls} walls, \V{pf_tb} top/bottom layers, \V{pf_infill}\,\% infill)]
+From the CAD solid, $V=\qty{\V{keel_V_cm3}}{\centi\metre\cubed}$ and
+$A=\qty{\V{keel_A_cm2}}{\centi\metre\squared}$. With $w=\qty{0.42}{\milli\metre}$
+and $t_\ell=\qty{0.20}{\milli\metre}$:
+\begin{align*}
+  t_s &= \tfrac12\bigl(\V{pf_walls}\times0.42 + \V{pf_tb}\times0.20\bigr)\,\unit{\milli\metre}
+       = \tfrac12\bigl(\V{pf_wall_mm}+\V{pf_skin_mm}\bigr)\,\unit{\milli\metre}
+       = \qty{\V{pf_shell_mm}}{\milli\metre},\\
+  V_s &= \min\bigl(\V{keel_V_cm3},\;\V{keel_A_cm2}\times\V{pf_shell_cm}\bigr)\,\unit{\centi\metre\cubed}
+       = \qty{\V{keel_shell_cm3}}{\centi\metre\cubed},
+  \qquad V-V_s=\qty{\V{keel_core_cm3}}{\centi\metre\cubed},\\
+  m   &= \num{\V{rho_PETG}}\,\unit{\gram\per\centi\metre\cubed}\times
+         \bigl(\V{keel_shell_cm3}+\V{pf_kappa}\times\V{keel_core_cm3}\bigr)\,\unit{\centi\metre\cubed}
+       = \qty{\V{keel_g}}{\gram}.
+\end{align*}
+A solid keel would weigh \qty{\V{keel_solid_g}}{\gram}. The keel is thin-walled,
+so most of it is skin anyway.
+\end{numeric}
+
+Purchased parts take their datasheet or nominal mass (\ref{asm:unverified}).
+\Cref{tab:heaviest} lists the six heaviest items. The battery, the keel and
+the hip block, all of them at or below hip height, are the main reason why the
+centre of mass is low.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The six heaviest items of variant~A ($z$: height of the item's CoM
+    above ground).}
+  \label{tab:heaviest}
+  \begin{tabular}{@{}l l S[table-format=3.1] S[table-format=3.1] l@{}}
+    \toprule
+    \textbf{Item} & \textbf{Body} & {\textbf{Mass (\unit{\gram})}} & {$z$ \textbf{(\unit{\milli\metre})}} & \textbf{Source} \\
+    \midrule
+    \kpRowsHeaviest
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Combining parts into bodies}
+
+\begin{proposition}[Composite mass properties]\label{prop:composite}
+Let body $B$ consist of parts $i=1,\dots,n$ with mass $m_i$, centre of mass
+$\vect r_i$ and inertia tensor $\mathbf I_i$ about $\vect r_i$. Then
+\begin{equation}\label{eq:composite}
+  m=\sum_i m_i,\qquad
+  \vect r_G=\frac1m\sum_i m_i\,\vect r_i,\qquad
+  \mathbf I_G=\sum_i\Bigl[\mathbf I_i+m_i\bigl(\norm{\vect d_i}^2\mathbf 1-\vect d_i\vect d_i^{\T}\bigr)\Bigr],
+  \quad \vect d_i=\vect r_i-\vect r_G .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Mass is additive. For the CoM, $m\,\vect r_G=\int_B\vect r\dif m=\sum_i\int_{B_i}\vect r\dif m=\sum_i m_i\vect r_i$.
+For the inertia, write the position of a mass element of part $i$, relative to
+$\vect r_G$, as $\vect d_i+\vect s$, where $\vect s$ is measured from $\vect r_i$.
+The inertia tensor of the body about $\vect r_G$ is
+$\sum_i\int_{B_i}\bigl[\norm{\vect d_i+\vect s}^2\mathbf 1-(\vect d_i+\vect s)(\vect d_i+\vect s)^{\T}\bigr]\dif m$.
+When the products are expanded, every term linear in $\vect s$ contains
+$\int_{B_i}\vect s\dif m=\vect 0$, which vanishes by the definition of $\vect r_i$.
+The terms quadratic in $\vect s$ give $\mathbf I_i$, and the terms in
+$\vect d_i$ alone give $m_i(\norm{\vect d_i}^2\mathbf 1-\vect d_i\vect d_i^{\T})$.
+This is the parallel-axis (Huygens--Steiner) theorem in tensor form.
+\end{proof}
+
+\begin{insight}
+A part contributes to the inertia of the body through its own spin inertia
+$\mathbf I_i$ and through the term $m_i d^2$ of its distance from the common
+CoM. For the roll inertia $\Ixx$, only the distances in $y$ and $z$ count. A
+heavy part far above or below the CoM therefore raises $\Ixx$, and that slows
+the rocking (\cref{sec:frontal}).
+\end{insight}
+
+\begin{numeric}[Numerical evaluation: whole-robot CoM height and roll inertia]
+The body masses and CoM heights from the CAD are: torso
+$m_t=\qty{\V{mt_kg}}{\kilo\gram}$ at $z_t=\qty{\V{zt_mm}}{\milli\metre}$, and each leg
+$m_\ell=\qty{\V{ml_kg}}{\kilo\gram}$ at $z_\ell=\qty{\V{zl_mm}}{\milli\metre}$. By
+\cref{eq:composite}:
+\begin{equation*}
+  h=\frac{m_t z_t+2m_\ell z_\ell}{m_t+2m_\ell}
+   =\frac{(\V{mt_zt}+\V{ml_zl2})\,\unit{\kilo\gram\milli\metre}}{\qty{\V{m_kg}}{\kilo\gram}}
+   =\frac{\V{sum_mz}}{\V{m_kg}}\,\unit{\milli\metre}
+   =\qty{\V{h_chk_mm}}{\milli\metre}.
+\end{equation*}
+For the roll inertia, the own term plus the parallel-axis term of each body,
+in units of \qty{e-3}{\kilo\gram\metre\squared}, are:
+\begin{equation*}
+  \Ixx=\underbrace{(\V{Ixx_t_own}+\V{Ixx_t_sh})}_{\text{torso}}
+      +2\times\underbrace{(\V{Ixx_l_own}+\V{Ixx_l_sh})}_{\text{one leg}}
+      =\num{\V{Ixx_c_e3}e-3}\,\unit{\kilo\gram\metre\squared}.
+\end{equation*}
+Both values agree with the whole-assembly values in \cref{tab:inputs} to
+machine precision (checks \V{chk_com}--\V{chk_ixx} in \cref{tab:checks}).
+\end{numeric}
+
+\subsection{Parameters of the three-link model}\label{sec:linkparams}
+
+The sagittal model (\cref{sec:sagittal}) needs each body's CoM relative to the
+hip axis at $z=L$:
+\begin{equation}\label{eq:linkparams}
+  l_t=z_t-L=\qty{\V{lt_mm}}{\milli\metre},\qquad
+  d_\ell=L-z_\ell=\qty{\V{dl_mm}}{\milli\metre},
+\end{equation}
+together with the pitch inertias about the bodies' own CoMs (the $I_{yy}$
+entries): $I_t=\qty{\V{It_e3}e-3}{\kilo\gram\metre\squared}$ and
+$I_\ell=\qty{\V{Il_e3}e-3}{\kilo\gram\metre\squared}$.
+
+\begin{insight}
+The torso CoM lies only \qty{\V{lt_mm}}{\milli\metre} above the hip axis, because
+the keel and battery below the hips balance the mast and head above them.
+The torso is therefore almost balanced on its axle, like a well-trimmed
+see-saw. Holding it at a lean costs the stance servo only
+$m_t g\,l_t\sin\psi$, which is tiny (\cref{sec:static}). This is the main
+mechanical advantage of the keel layout.
+\end{insight}

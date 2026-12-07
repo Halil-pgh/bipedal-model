@@ -1,0 +1,105 @@
+% Frontal geometry of the single-circle rocker (schematic, not to scale).
+% Panel (a): neutral pose on the two inner edges. Panel (b): rolled by phi
+% onto the +y (image-right) foot; the swing foot is lifted by c(phi).
+% All coordinates are unitless (x = y = 0.88 cm).
+\begin{tikzpicture}[x=0.88cm,y=0.88cm,
+    >={Stealth[length=2mm]}, font=\small,
+    body/.style={draw=kpblue!80!black,fill=kpblue!22,line width=0.5pt},
+    shoe/.style={draw=kporange!80!black,fill=kporange!45,line width=0.5pt},
+    tube/.style={draw=black!55,fill=black!18,line width=0.4pt},
+    dim/.style={<->,draw=black!70,line width=0.45pt},
+    aux/.style={draw=kpgrey,dash pattern=on 3pt off 2pt,line width=0.45pt},
+    gnd/.style={draw=black!80,line width=0.7pt},
+    lbl/.style={font=\footnotesize\sffamily,text=kpgrey,align=center},
+  ]
+  \pgfmathsetmacro{\Rr}{6.0}\pgfmathsetmacro{\bin}{9}\pgfmathsetmacro{\bou}{27}
+  \pgfmathsetmacro{\bfo}{18}\pgfmathsetmacro{\hh}{2.6}\pgfmathsetmacro{\phr}{18}
+  \pgfmathsetmacro{\xin}{\Rr*sin(\bin)}\pgfmathsetmacro{\zin}{\Rr-\Rr*cos(\bin)}
+  \pgfmathsetmacro{\xou}{\Rr*sin(\bou)}\pgfmathsetmacro{\zou}{\Rr-\Rr*cos(\bou)}
+  \pgfmathsetmacro{\xfo}{\Rr*sin(\bfo)}
+  % CoM symbol
+  \tikzset{com/.pic={
+    \draw[fill=white,line width=0.6pt] (0,0) circle (2.6pt);
+    \fill[black] (0,0) -- (2.6pt,0) arc[start angle=0,end angle=90,radius=2.6pt] -- cycle;
+    \fill[black] (0,0) -- (-2.6pt,0) arc[start angle=180,end angle=270,radius=2.6pt] -- cycle;}}
+  % robot in body coordinates: circle centre at (0,R), circle bottom at (0,0)
+  \newcommand{\kpbody}{%
+    \foreach \s in {1,-1}{%
+      \draw[shoe] ({\s*\xin},\zin) arc[start angle={-90+\s*\bin},end angle={-90+\s*\bou},radius=\Rr]
+        -- ({\s*\xou},0.95) -- ({\s*\xin},0.95) -- cycle;
+      \draw[tube] ({\s*\xfo-0.09},0.95) rectangle ({\s*\xfo+0.09},3.15);
+    }
+    \draw[body,rounded corners=1pt] (-0.28,1.75) rectangle (0.28,3.15);
+    \draw[body,rounded corners=1.5pt] (-2.15,3.1) rectangle (2.15,3.65);
+    \draw[body] (-0.1,3.65) rectangle (0.1,4.95);
+    \draw[body,rounded corners=1.5pt] (-0.5,4.95) rectangle (0.5,5.55);
+  }
+  % ======================= panel (a): neutral pose ========================
+  \begin{scope}
+    \fill[pattern=north east lines,pattern color=black!45] (-3.9,-0.28) rectangle (3.9,0);
+    \draw[gnd] (-3.9,0) -- (3.9,0);
+    \begin{scope}[shift={(0,-\zin)}]
+      \draw[kpgrey,densely dotted,line width=0.5pt] (0,\Rr) ++(-122:\Rr) arc[start angle=-122,end angle=-58,radius=\Rr];
+      \kpbody
+      \draw[kpgrey,dash dot,line width=0.4pt] (0,-0.1) -- (0,6.45);
+      \coordinate (C) at (0,\Rr);
+      \coordinate (Ei) at (\xin,\zin);
+      \coordinate (Bot) at (0,0);
+      \draw[kpblue,line width=0.7pt] (C) -- (Ei) node[pos=0.25,right=1pt] {$R$};
+      \pic[draw=kpblue,line width=0.6pt,angle radius=4.4cm,"$\beta_{\mathrm{in}}$",angle eccentricity=1.1] {angle=Bot--C--Ei};
+      \fill[black] (C) circle (1.6pt) node[left=2pt,fill=white,inner sep=1pt] {$C$};
+    \end{scope}
+    \coordinate (Ga) at (0,{\hh-\zin});
+    \pic at (Ga) {com};
+    \node[left=3pt,fill=white,inner sep=1pt] at (Ga) {$G$};
+    \draw[dim] (-3.1,0) -- (-3.1,{\hh-\zin}) node[midway,left] {$h$};
+    \draw[aux] (-3.2,{\hh-\zin}) -- (-0.3,{\hh-\zin});
+    \draw[dim] (-1.25,{\hh-\zin}) -- (-1.25,{\Rr-\zin}) node[midway,left] {$R-h$};
+    \draw[aux] (-1.35,{\Rr-\zin}) -- (-0.1,{\Rr-\zin});
+    \draw[dim] (0,-0.6) -- (\xin,-0.6) node[midway,below] {$y_{\mathrm{in}}$};
+    \draw[dim] (0,-1.25) -- (\xou,-1.25) node[midway,below] {$y_{\mathrm{out}}$};
+    \draw[aux] (\xin,-0.05) -- (\xin,-0.75);
+    \draw[aux] (\xou,{\zou-\zin}) -- (\xou,-1.4);
+    \node[lbl,anchor=west] at (3.2,1.0) {$\Gamma$};
+    \node[lbl,anchor=west] at (2.25,3.37) {hip axis};
+    \node[lbl,anchor=east] at (-0.35,1.95) {keel};
+    \node[lbl] at (-0.55,0.45) {gap};
+    \node[font=\sffamily\bfseries,text=kpblue] at (-3.6,6.6) {(a)};
+  \end{scope}
+  % ======================= panel (b): rolled by phi =======================
+  \begin{scope}[shift={(9.1,0)}]
+    \fill[pattern=north east lines,pattern color=black!45] (-4.6,-0.28) rectangle (3.4,0);
+    \draw[gnd] (-4.6,0) -- (3.4,0);
+    \coordinate (C) at (0,\Rr);
+    \begin{scope}[rotate around={-\phr:(C)}]
+      \draw[kpgrey,densely dotted,line width=0.5pt] (0,\Rr) ++(-122:\Rr) arc[start angle=-122,end angle=-58,radius=\Rr];
+      \kpbody
+      \draw[kpgrey,dash dot,line width=0.4pt] (0,0.6) -- (0,7.1);
+      \coordinate (Gb) at (0,\hh);
+      \coordinate (Sw) at (-\xin,\zin);
+      \coordinate (Axu) at (0,7.1);
+    \end{scope}
+    \coordinate (P) at (0,0);
+    \coordinate (Up) at (0,7.1);
+    \draw[aux] (C) -- (P);
+    \draw[aux] (C) -- (Up);
+    \pic[draw=kpblue,line width=0.6pt,angle radius=0.85cm,"$\varphi$",angle eccentricity=1.4] {angle=Axu--C--Up};
+    \fill[black] (C) circle (1.6pt) node[left=3pt] {$C$};
+    \fill[kpred] (P) circle (1.7pt);
+    \node[below right=0pt and 1pt,text=kpred,fill=white,inner sep=1pt] at (P) {$P$};
+    \pic at (Gb) {com};
+    \node[above left=1pt] at (Gb) {$G$};
+    \draw[->,kpred,line width=0.9pt] (Gb) -- ++(0,-1.15) node[below,font=\small] {$mg$};
+    % gravity lever arm about the contact, shown below the ground line
+    \draw[aux] (Gb |- 0,1.2) -- (Gb |- 0,-0.75);
+    \draw[aux] (0,-0.3) -- (0,-0.75);
+    \draw[dim] (Gb |- 0,-0.6) -- (0,-0.6) node[midway,below] {$(R-h)\sin\varphi$};
+    % clearance of the swing inner edge
+    \path (Sw) ++(0.35,0) coordinate (Swr);
+    \draw[aux] (Sw) -- ++(0.5,0);
+    \draw[dim] (Swr |- 0,0) -- (Swr) node[midway,right] {$c(\varphi)$};
+    \node[lbl,anchor=west] at (1.25,0.35) {stance foot};
+    \node[lbl] at (-4.05,2.75) {swing\\foot};
+    \node[font=\sffamily\bfseries,text=kpblue] at (-4.2,6.6) {(b)};
+  \end{scope}
+\end{tikzpicture}

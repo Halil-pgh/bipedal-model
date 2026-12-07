@@ -1,0 +1,269 @@
+\section{Sagittal plane: dynamics and hip torques}\label{sec:sagittal}
+
+The hip servos must swing the legs and hold the torso. This section derives
+the robot's equations of motion in the sagittal plane, shows that one
+combination of them cannot be influenced by the motors (the robot is
+\emph{underactuated}), and uses the rest to compute the torques that the
+servos must deliver.
+
+\subsection{Model and kinematics}
+
+The robot is modelled as three rigid links in the sagittal plane
+(\cref{fig:sagittal}; \ref{asm:rigid}, \ref{asm:decouple}): the stance leg,
+the torso and the swing leg, joined at the hip $H$. The generalised
+coordinates are the absolute angles
+\begin{equation}
+  \vect q=(\theta_1,\ \psi,\ \theta_2)^{\T}
+\end{equation}
+of \cref{def:frames}. The stance sole is an arc of radius $r_s$ that rolls
+without slipping (\ref{asm:ground}), and it transmits no torque
+(\ref{asm:ankle}).
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/sagittal}
+  \caption{Sagittal three-link model (schematic). The stance sole (radius $r_s$,
+    centre $O$ on the leg axis) rolls on the ground at $P$. The hip torques
+    $\tau_1,\tau_2$ act between the torso and the legs; positive means
+    counter-clockwise in this view, i.e.\ towards $+\theta$. The ground force
+    $(F_x,F_z)$ acts at $P$ and no torque acts there.}
+  \label{fig:sagittal}
+\end{figure}
+
+\begin{lemma}[Rolling stance foot]\label{lem:sagroll}
+With the contact at $x=0$ when $\theta_1=0$, the sole centre is at
+$\vect p_O=(-r_s\theta_1,\ r_s)$ and the hip at
+\begin{equation}\label{eq:hip}
+  \vect p_H=\bigl(-r_s\theta_1-(L-r_s)\sin\theta_1,\ \ r_s+(L-r_s)\cos\theta_1\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:rolling}, $O$ is at height $r_s$, vertically above the contact
+point. Rolling without slipping means that the contact advances by the arc
+length rolled: $\dif x_O=-r_s\dif\theta_1$. The sign is negative because the
+body moves forward as the leg rotates backward. Integrating gives
+$x_O=-r_s\theta_1$. The hip lies at distance $L-r_s$ from $O$ up the leg
+axis, whose downward unit vector is $(\sin\theta_1,-\cos\theta_1)$.
+\end{proof}
+
+The centres of mass of the three links follow directly (\cref{sec:linkparams}):
+\begin{equation}\label{eq:sagpos}
+  \vect p_1=\vect p_H+d_\ell\begin{pmatrix}\sin\theta_1\\-\cos\theta_1\end{pmatrix},\qquad
+  \vect p_t=\vect p_H+l_t\begin{pmatrix}\sin\psi\\\cos\psi\end{pmatrix},\qquad
+  \vect p_2=\vect p_H+d_\ell\begin{pmatrix}\sin\theta_2\\-\cos\theta_2\end{pmatrix}.
+\end{equation}
+
+\subsection{Equations of motion}
+
+The kinetic and potential energies are
+\begin{align}
+  T&=\tfrac12\bigl(m_\ell\norm{\dot{\vect p}_1}^2+m_t\norm{\dot{\vect p}_t}^2+m_\ell\norm{\dot{\vect p}_2}^2\bigr)
+     +\tfrac12\bigl(I_\ell\dot\theta_1^2+I_t\dot\psi^2+I_\ell\dot\theta_2^2\bigr), \label{eq:T}\\
+  V&=g\,\bigl(m_\ell\,z_1+m_t\,z_t+m_\ell\,z_2\bigr), \label{eq:V}
+\end{align}
+where each $\dot{\vect p}=(\partial\vect p/\partial\vect q)\,\dot{\vect q}$ is obtained by
+differentiating \cref{eq:hip,eq:sagpos}.
+
+\begin{theorem}[Equations of motion of the three-link biped]\label{thm:eom}
+Under \ref{asm:rigid}, \ref{asm:ground}, \ref{asm:ankle},
+\begin{equation}\label{eq:eom}
+  \mathbf M(\vect q)\,\ddot{\vect q}+\vect c(\vect q,\dot{\vect q})+\vect g(\vect q)=\vect Q
+  =\begin{pmatrix}\tau_1\\-\tau_1-\tau_2\\\tau_2\end{pmatrix},
+\end{equation}
+with
+$M_{ij}=\dfrac{\partial^2T}{\partial\dot q_i\,\partial\dot q_j}$,\quad
+$c_i=\sum_j\dfrac{\partial^2T}{\partial\dot q_i\,\partial q_j}\dot q_j-\dfrac{\partial T}{\partial q_i}$,\quad
+$g_i=\dfrac{\partial V}{\partial q_i}$.
+\end{theorem}
+
+\begin{proof}
+The rolling constraint is built into the coordinates (\cref{lem:sagroll}), so
+$\vect q$ is a set of independent generalised coordinates and Lagrange's
+equations
+$\frac{\dif}{\dif t}\frac{\partial T}{\partial\dot{\vect q}}-\frac{\partial T}{\partial\vect q}+\frac{\partial V}{\partial\vect q}=\vect Q$
+hold~\cite{greenwood1988,spong2006}. $T$ is a quadratic form in $\dot{\vect q}$,
+$T=\frac12\dot{\vect q}^{\T}\mathbf M(\vect q)\dot{\vect q}$, so
+$\partial T/\partial\dot{\vect q}=\mathbf M\dot{\vect q}$, and its time
+derivative is $\mathbf M\ddot{\vect q}+\sum_j\frac{\partial(\mathbf M\dot{\vect q})}{\partial q_j}\dot q_j$.
+This gives $\mathbf M$ and $\vect c$ as stated. For $\vect Q$, take the
+virtual work of the non-conservative forces. The servo between the torso and
+the stance leg applies $+\tau_1$ to the leg and $-\tau_1$ to the torso (action
+and reaction), so
+$\delta W_1=\tau_1(\delta\theta_1-\delta\psi)$. Likewise
+$\delta W_2=\tau_2(\delta\theta_2-\delta\psi)$. The contact force acts at a
+point of zero velocity and does no virtual work, and there is no ankle torque.
+So
+$\delta W=\tau_1\delta\theta_1-(\tau_1+\tau_2)\delta\psi+\tau_2\delta\theta_2$,
+whose coefficients are the entries of $\vect Q$.
+\end{proof}
+
+The design code derives $\mathbf M$, $\vect c$ and $\vect g$ symbolically from
+\cref{eq:T,eq:V}, exactly by the definitions of \cref{thm:eom} (SymPy~\cite{sympy2017}).
+A repository unit test checks the result: with $\vect Q=\vect 0$, the
+total energy $T+V$ stays constant to \num{e-6} over a passive motion
+(\cref{sec:verification}).
+
+\begin{corollary}[Underactuation]\label{cor:underactuated}
+Summing the three rows of \cref{eq:eom} gives
+\begin{equation}\label{eq:zero}
+  \vect 1^{\T}\bigl(\mathbf M\ddot{\vect q}+\vect c+\vect g\bigr)=0,
+\end{equation}
+an equation in which no motor torque appears.
+\end{corollary}
+
+\begin{proof}
+$\vect 1^{\T}\vect Q=\tau_1-\tau_1-\tau_2+\tau_2=0$.
+\end{proof}
+
+\begin{insight}
+\Cref{eq:zero} is the equation of motion along $\delta\vect q=(1,1,1)\,\delta$,
+a rigid rotation of the whole robot. In such a rotation the hip joints do not
+move, so the hip torques do no work, and the motors cannot influence it. It
+describes how the whole robot falls forward over its stance foot, like an
+inverted pendulum. The motors choose the leg and torso angles, but gravity and
+the foot shape decide how fast the stance leg rotates. This is why the stance
+angle $\theta_1(t)$ must be \emph{computed}, not prescribed.
+\end{insight}
+
+\subsection{Prescribed motion: the minimum-jerk swing}
+
+\begin{lemma}[Minimum-jerk profile]\label{lem:minjerk}
+The motion from $a$ to $b=a+\Delta$ in time $T$ with zero velocity and
+acceleration at both ends that minimises $\int_0^T\dddot x^2\dif t$ is
+\begin{equation}\label{eq:minjerk}
+  x(t)=a+\Delta\,(10s^3-15s^4+6s^5),\qquad s=t/T .
+\end{equation}
+Its peak speed is $\frac{15}{8}\Delta/T$ at $s=\frac12$, and its peak
+acceleration is $\frac{10}{\sqrt3}\Delta/T^2$ at
+$s^\star=\frac12-\frac{\sqrt3}{6}$ (and the negative of that at $1-s^\star$).
+\end{lemma}
+
+\begin{proof}
+The Euler--Lagrange equation of $\int\dddot x^2\dif t$ is $x^{(6)}=0$, so $x$
+is a quintic. Its six coefficients are fixed by the six boundary conditions,
+and \cref{eq:minjerk} satisfies all of them~\cite{flash1985}. Then
+$\dot x=\frac{\Delta}{T}30s^2(1-s)^2$, which is largest at $s=\frac12$ with
+value $\frac{30}{16}\frac{\Delta}{T}$. Next
+$\ddot x=\frac{\Delta}{T^2}60s(1-s)(1-2s)$, whose derivative vanishes where
+$s^2-s+\frac16=0$, that is at $s=\frac12\pm\frac{\sqrt3}{6}$. Substituting gives
+$\abs{\ddot x}=60\cdot\frac16\cdot\frac{1}{\sqrt3}\frac{\Delta}{T^2}=\frac{10}{\sqrt3}\frac{\Delta}{T^2}$.
+\end{proof}
+
+\subsection{Inverse dynamics procedure}\label{sec:invdyn}
+
+For one single-support phase (\ref{asm:timing}, \ref{asm:period1}):
+\begin{enumerate}
+  \item \textbf{Prescribe} $\psi(t)\equiv\psi_0$ and $\theta_2(t)$ by
+    \cref{eq:minjerk} from $-\alpha$ to $+\alpha$ in $\Tsw$.
+  \item \textbf{Integrate} the unactuated equation \cref{eq:zero} for the stance
+    angle. With $\ddot\psi=0$ and the column sums $\vect r^{\T}=\vect 1^{\T}\mathbf M$,
+    \begin{equation}\label{eq:theta1dd}
+      \ddot\theta_1=-\frac{r_3(\vect q)\,\ddot\theta_2+\vect 1^{\T}\bigl(\vect c+\vect g\bigr)}{r_1(\vect q)},
+      \qquad \theta_1(0)=\alpha .
+    \end{equation}
+  \item \textbf{Shoot} for the unknown initial rate $\dot\theta_1(0)$ until
+    $\theta_1(\Tsw)=-\alpha$, so that the step is symmetric and repeats
+    (\ref{asm:period1}). This uses Brent's method~\cite{brent1973} on the bracket
+    $[-20,-0.05]\,\unit{\radian\per\second}$.
+  \item \textbf{Evaluate} the torques from rows 1 and 3 of \cref{eq:eom}:
+    $\tau_1=[\mathbf M\ddot{\vect q}+\vect c+\vect g]_1$ and
+    $\tau_2=[\mathbf M\ddot{\vect q}+\vect c+\vect g]_3$. Row 2 then holds
+    automatically, by \cref{eq:zero}.
+\end{enumerate}
+
+\subsection{Ground reaction and slipping}\label{sec:grf}
+
+\begin{proposition}[Ground reaction force]\label{prop:grf}
+The force of the ground on the stance foot is
+\begin{equation}\label{eq:grf}
+  \begin{pmatrix}F_x\\F_z\end{pmatrix}=m_{\mathrm{tot}}\Bigl(\ddot{\vect p}_G+\begin{pmatrix}0\\g\end{pmatrix}\Bigr),
+  \qquad \ddot{\vect p}_G=\mathbf J_G\ddot{\vect q}+\dot{\mathbf J}_G\dot{\vect q},
+\end{equation}
+where $\vect p_G$ is the CoM of the three links and
+$\mathbf J_G=\partial\vect p_G/\partial\vect q$. The foot neither lifts nor
+slips if $F_z>0$ and $\abs{F_x}/F_z<\mu$, where $\mu$ is the friction
+coefficient between the sole and the floor.
+\end{proposition}
+
+\begin{proof}
+The external forces on the whole robot are gravity and the contact force, and
+Newton's second law for the system reads
+$m_{\mathrm{tot}}\ddot{\vect p}_G=\vect F-m_{\mathrm{tot}}g\,\unitvec z$. The
+acceleration follows from differentiating $\dot{\vect p}_G=\mathbf J_G\dot{\vect q}$
+once more. The two conditions are the unilateral contact and the Coulomb
+friction cone.
+\end{proof}
+
+\subsection{Results for the walking cases}\label{sec:sagresults}
+
+\begin{numeric}
+Nominal step (\ref{asm:timing}): $\alpha=\ang{\V{alpha_deg}}$, $\Tsw=\qty{\V{T_sw}}{\second}$,
+$\psi_0=0$. Shooting gives $\dot\theta_1(0)=\qty{\V{nom_w0}}{\radian\per\second}$ and
+$\theta_1(\Tsw)=\ang{\V{th1_end_deg}}$, the required $-\alpha$. As a check, the
+computed torques were fed back into the \emph{forward} dynamics
+$\ddot{\vect q}=\mathbf M^{-1}(\vect Q-\vect c-\vect g)$ and integrated from the
+same initial state. The motion reproduced $\theta_2(t)$ within
+\qty{\V{rep_th2_deg}}{\degree}, $\theta_1(t)$ within \qty{\V{rep_th1_deg}}{\degree} and $\psi$
+within \qty{\V{rep_psi_deg}}{\degree}, so the inverse dynamics is exact up to
+round-off.
+\end{numeric}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Peak hip torques and contact requirements in the walking cases
+    (\ref{asm:cases}). $\abs{F_x}/F_z$ is the friction coefficient the sole needs.}
+  \label{tab:sagcases}
+  \begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.2]@{}}
+    \toprule
+    \textbf{Case} & {\textbf{Swing $\abs{\tau_2}$ (\unit{\newton\metre})}} & {\textbf{Stance $\abs{\tau_1}$ (\unit{\newton\metre})}}
+      & {$\max\abs{F_x}/F_z$} & {$\min F_z$ (\unit{\newton})} \\
+    \midrule
+    nominal step, $\alpha=\ang{\V{alpha_deg}}$, $\Tsw=\qty{\V{T_sw}}{\second}$ & \V{nom_sw} & \V{nom_st} & \V{nom_mu} & \V{nom_Fzmin} \\
+    nominal step, torso lean \ang{\V{lean_deg}} & \V{lean_sw} & \V{lean_st} & \V{lean_mu} & \V{lean_Fzmin} \\
+    recovery step, $\alpha=\ang{20}$ in \qty{0.30}{\second} & \V{rec_sw} & \V{rec_st} & \V{rec_mu} & \V{rec_Fzmin} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[kp,group style={group size=2 by 2,horizontal sep=17mm,vertical sep=16mm},
+        width=0.47\linewidth,height=0.35\linewidth,xmin=0,xmax=1,
+        xlabel={Normalised time $t/\Tsw$}]
+      \nextgroupplot[title={Joint angles},ylabel={Angle (\unit{\degree})},legend pos=north west,ymin=-16,ymax=16]
+        \addplot[kpblue] table[x=s,y=th1] {generated/step_nominal.csv}; \addlegendentry{$\theta_1$ stance}
+        \addplot[kporange] table[x=s,y=th2] {generated/step_nominal.csv}; \addlegendentry{$\theta_2$ swing}
+      \nextgroupplot[title={Hip torques},ylabel={Torque (\unit{\newton\metre})},legend pos=south west,ymin=-0.3,ymax=0.3]
+        \addplot[kpblue] table[x=s,y=tau_st] {generated/step_nominal.csv}; \addlegendentry{$\tau_1$ stance}
+        \addplot[kporange] table[x=s,y=tau_sw] {generated/step_nominal.csv}; \addlegendentry{$\tau_2$ swing}
+        \addplot[kpblue,dotted,line width=0.9pt] table[x=s,y=tau_st] {generated/step_lean.csv}; \addlegendentry{$\tau_1$, lean \ang{\V{lean_deg}}}
+      \nextgroupplot[title={Vertical ground force},ylabel={$F_z$ (\unit{\newton})},ymin=0,ymax=20]
+        \addplot[kpteal] table[x=s,y=Fz] {generated/step_nominal.csv};
+        \draw[kpgrey,densely dashed,line width=0.5pt] (axis cs:0,\V{mg_N}) -- (axis cs:1,\V{mg_N})
+          node[pos=0.5,below,font=\footnotesize,text=kpgrey] {$mg=\qty{\V{mg_N}}{\newton}$};
+      \nextgroupplot[title={Friction needed},ylabel={$\abs{F_x}/F_z$},ymin=0,ymax=0.2]
+        \addplot[kppurple] table[x=s,y=mu] {generated/step_nominal.csv};
+        \addplot[kppurple,dashed] table[x=s,y=mu] {generated/step_recovery.csv};
+        \legend{nominal, recovery}
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Nominal step of variant~A, computed with the inverse-dynamics
+    procedure of \cref{sec:invdyn}. The stance leg falls from $+\alpha$ to
+    $-\alpha$ under gravity while the swing leg follows the minimum-jerk
+    profile. The hip torques stay below \qty{0.3}{\newton\metre}, the foot stays
+    loaded ($F_z>0$), and the friction needed stays small.}
+  \label{fig:step}
+\end{figure}
+
+\begin{insight}
+In the nominal step the servos work lightly: the swing is close to the leg's
+natural motion (\cref{sec:timing}), and the torso is almost balanced on the hip
+axis ($l_t=\qty{\V{lt_mm}}{\milli\metre}$), so even a \ang{\V{lean_deg}} lean adds
+only \qty{\V{lean_delta}}{\newton\metre} to the peak stance torque. $F_z$ never
+approaches zero: the minimum is \qty{\V{nom_Fzmin}}{\newton}, against the weight of
+\qty{\V{mg_N}}{\newton}. The fast recovery step is the demanding walking case. It
+needs a sole friction coefficient of at least \V{rec_mu}, which has to be
+checked by measurement (\cref{sec:conclusion}).
+\end{insight}

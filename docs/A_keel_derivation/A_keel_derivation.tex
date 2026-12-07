@@ -1,0 +1,50 @@
+% Variant A (Keel Rocker): derivation and proof of the locomotion mechanics.
+% Build:  latexmk            (see latexmkrc; numbers come from
+%         ../../analysis/derivation_A.py -> generated/)
+\documentclass[paper=a4,fontsize=11pt,parskip=half-,numbers=noenddot,
+  toc=flat,bibliography=totoc]{scrartcl}
+\usepackage{keelproof}
+
+\graphicspath{{../../out/A/renders/}}
+\input{generated/numbers.tex}
+\input{generated/heaviest.tex}
+\input{generated/sensitivity.tex}
+\input{generated/checks.tex}
+\addbibresource{references.bib}
+
+\hypersetup{
+  pdftitle={Variant A (Keel Rocker): Locomotion Mechanics, Derivation and Proof},
+  pdfauthor={CENG 483 Group 08},
+  pdfsubject={Two-servo biped: lateral rocking, swing clearance, hip torque},
+  pdfkeywords={biped, rocker foot, passive stability, Lagrangian dynamics, servo sizing},
+}
+
+\begin{document}
+
+\input{sections/00-titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-robot}
+\input{sections/03-assumptions}
+\input{sections/04-mass}
+\input{sections/05-frontal}
+\input{sections/06-clearance}
+\input{sections/07-timing}
+\input{sections/08-sagittal}
+\input{sections/09-servo}
+\input{sections/10-switch}
+\input{sections/11-verification}
+\clearpage
+\input{sections/12-conclusion}
+
+\printbibliography[heading=bibintoc,title={References}]
+
+\clearpage
+\appendix
+\input{sections/A-nomenclature}
+\input{sections/B-reproduce}
+
+\end{document}

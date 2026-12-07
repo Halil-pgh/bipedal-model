@@ -1,0 +1,84 @@
+\section{Conclusion: what is proved and what is not}\label{sec:conclusion}
+
+\subsection{Summary of the proof}
+
+\Cref{tab:summary} collects the results. Each row is a theorem or proposition
+of this document, evaluated with the CAD data of variant~A and checked
+independently in \cref{sec:verification}.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{Proof summary for variant~A.}
+  \label{tab:summary}
+  \begin{tabularx}{\linewidth}{@{}l L l l l@{}}
+    \toprule
+    \textbf{Req.} & \textbf{Statement (where proved)} & \textbf{Required} & \textbf{Achieved} & \textbf{Status} \\
+    \midrule
+    R1 & Upright is the unique potential minimum (\cref{thm:stability}) & $R>h$ & $R-h=\qty{\V{RmH_mm}}{\milli\metre}$ & \pass \\
+       & \quad region of attraction & $>\Phi$ & $\varphi_{\mathrm{tip}}=\ang{\V{phi_tip_deg}}$ & \pass \\
+    R2 & Swing clearance at $\Phi$, incl.\ timing error (\cref{cor:net}) & $\geq\qty{\V{clear_req_mm}}{\milli\metre}$ & \qty{\V{net_mm}}{\milli\metre} (CAD $\geq\V{cad_min_mm}$) & \pass \\
+       & \quad amplitude $\Phi$ reached by the gait (\cref{sec:pump}) & $\geq\ang{\V{phi_min_deg}}$ & static \ang{\V{pump_deg}}; at $\alpha=\ang{20}$: \ang{\V{pump20_deg}} & \cond \\
+    R3 & Servo torque (\cref{thm:sf}) & SF $\geq\V{sf_min}$ & SF $=\V{sf}$ & \pass \\
+    R4 & Servo speed (\cref{prop:speed}) & $u<1$ & $u=\V{su_susp}$ & \pass \\
+    R5 & Foot switch closes (\cref{prop:switch}) & margin $>1$ & $\geq\V{marg_ss}$ & \pass \\
+    R6 & Total height & \qtyrange{700}{800}{\milli\metre} & \qty{\V{height_mm}}{\milli\metre} & \pass \\
+    --  & Timing: step vs natural leg swing (\cref{sec:timing}) & match & $\qty{\V{T_step}}{\second}$ vs \qty{\V{Tnat}}{\second} ($-\qty{\V{mismatch_pct}}{\percent}$) & \pass \\
+    --  & Foot stays on the ground (\cref{prop:grf}) & $F_z>0$ & $\min F_z=\qty{\V{rec_Fzmin}}{\newton}$ & \pass \\
+    --  & Foot does not slip (\cref{prop:grf}) & $\mu\geq\V{rec_mu}$ & PETG on floor: not yet measured & \open \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{verdict}[Conclusion]
+Under assumptions \ref{asm:rigid}--\ref{asm:last}, variant~A meets
+every requirement that its mechanics alone can settle. It is laterally
+statically stable with a wide margin, its servos have a torque safety factor
+of \V{sf} and a speed reserve of \qty{\V{speed_reserve_pct}}{\percent}, its foot
+switch closes reliably, and \emph{whenever} the robot rolls by at least
+\ang{\V{phi_min_deg}} the straight swing leg clears the ground by more than
+\qty{\V{clear_req_mm}}{\milli\metre}. A static weight shift with a half-angle of
+\ang{\V{alpha_need_deg}} or more already produces that roll.
+\end{verdict}
+
+\subsection{Open points that a test must close}
+
+The proof is only as strong as its assumptions. These are the points where
+the analysis depends on something it cannot establish itself, in order of
+importance:
+
+\begin{enumerate}
+  \item \textbf{Rocking amplitude} (\cref{sec:pump}). The normal-step asymmetry
+    gives only \ang{\V{pump_deg}} of static roll. Resonant build-up is plausible,
+    because the rock is tuned to the step and the loss is
+    \qty{\V{loss_stride_mJ}}{\milli\joule} per stride, but it is not proved.
+    \emph{Test:} simulate the 3D model (URDF in \file{out/A/urdf/}). Then
+    measure the roll with the IMU during proposal Test~3 (weight transfer),
+    including the static weight-shift pose.
+  \item \textbf{Sole friction} (\cref{prop:grf}). The recovery step needs
+    $\mu\geq\V{rec_mu}$ and the nominal step $\mu\geq\V{nom_mu}$.
+    \emph{Test:} inclined-plane test of a PETG sole on the test floor, and add a \qty{1}{\milli\metre} rubber strip if needed.
+  \item \textbf{Unverified masses} (\ref{asm:unverified}). They affect the
+    timing most (\cref{tab:sensitivity}). \emph{Test:} weigh the battery,
+    servos and horns, update \file{parts/dimensions.py} and rebuild. All
+    numbers in this document then update automatically
+    (\cref{app:reproduce}). Measure the lateral period of the assembled
+    robot by hand.
+  \item \textbf{Servo variant and supply} (\ref{asm:datasheet}). The stall torque
+    applies to the datasheet variant at a regulated \qty{\V{servo_V}}{\volt}.
+    \emph{Test:} check the label of the bought servos, and the rail voltage
+    under stall current.
+  \item \textbf{Plane decoupling and heel strike} (\ref{asm:decouple},
+    \ref{asm:cases}). The frontal and sagittal motions interact, and heel-strike
+    impacts are not modelled. \emph{Test:} the full 3D simulation of proposal
+    Stage~3, which uses the CAD-derived URDF.
+\end{enumerate}
+
+\subsection{What would invalidate the proof}
+
+The conclusions are robust in a quantifiable sense. Lateral stability fails
+only if the CoM rises by more than \qty{\V{RmH_mm}}{\milli\metre}. The torque
+proof fails only if the legs become \qty{\V{k_leg_pct}}{\percent} heavier. The
+clearance proof fails if the roll stays below \ang{\V{phi_min_deg}}, or if the
+timing error exceeds \ang{\V{eps_max_deg}} at full roll. Of these, only the roll
+amplitude is close enough to its limit to need attention, and it is listed
+first above.

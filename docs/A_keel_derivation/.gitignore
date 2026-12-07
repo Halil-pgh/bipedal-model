@@ -1,0 +1,11 @@
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.bcf
+*.blg
+*.bbl
+*.run.xml
+*.fdb_latexmk
+*.fls
