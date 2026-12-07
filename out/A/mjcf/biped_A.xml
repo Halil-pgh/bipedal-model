@@ -11,7 +11,7 @@
   <default>
     <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
     <default class="sole">
-      <geom contype="1" conaffinity="0" group="3" condim="4" friction="0.5 0.002 0.0001"
+      <geom contype="3" conaffinity="2" group="3" condim="4" friction="0.5 0.002 0.0001"
             solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.9 0.5 0.1 0.6"/>
     </default>
   </default>
@@ -41,6 +41,8 @@
         <inertial pos="-0.00043 0.00481 -0.25111" mass="0.281" fullinertia="1.038924e-02 1.052519e-02 3.157025e-04 -2.040465e-06 -2.038531e-05 1.994535e-04"/>
         <geom name="leg_L_vis" type="mesh" mesh="leg_L" class="visual" rgba="0.80 0.82 0.85 1"/>
         <geom name="sole_L" type="mesh" mesh="sole_L" class="sole"/>
+        <geom name="tube_L" type="capsule" size="0.0082" fromto="0 0 -0.0543 0 0 -0.402427"
+              contype="3" conaffinity="2" group="3" rgba="0.2 0.8 0.2 0.3"/>
       </body>
       <body name="leg_R" pos="0 -0.0699 0">
         <joint name="hip_R" type="hinge" axis="0 -1 0" range="-0.5934 0.5934"
@@ -48,6 +50,8 @@
         <inertial pos="-0.00043 -0.00481 -0.25111" mass="0.281" fullinertia="1.038918e-02 1.052513e-02 3.156987e-04 2.040392e-06 -2.039255e-05 -1.994523e-04"/>
         <geom name="leg_R_vis" type="mesh" mesh="leg_R" class="visual" rgba="0.80 0.82 0.85 1"/>
         <geom name="sole_R" type="mesh" mesh="sole_R" class="sole"/>
+        <geom name="tube_R" type="capsule" size="0.0082" fromto="0 0 -0.0543 0 0 -0.402427"
+              contype="3" conaffinity="2" group="3" rgba="0.2 0.8 0.2 0.3"/>
       </body>
     </body>
   </worldbody>

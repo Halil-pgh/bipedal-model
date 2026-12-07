@@ -7,10 +7,14 @@
     .venv/bin/python -m sim.run --mode walk --headless --duration 20 --log out/A/sim/walk.csv
     .venv/bin/python -m sim.run --mu 0.3 --slope 3    # different floor
 
-Viewer keys: SPACE pause, BACKSPACE reset, arrows push the torso
-(LEFT/RIGHT lateral, UP/DOWN fore-aft), [ / ] slow down / speed up.
-MuJoCo's own mouse perturbation also works: double-click a body, then
-Ctrl + right-drag.
+Viewer keys: SPACE pause, DELETE reset, arrows push the torso
+(LEFT/RIGHT lateral, UP/DOWN fore-aft), 8 / 9 slow down / speed up.
+These avoid MuJoCo's own shortcuts: its Space (pause) and arrows (step) do
+nothing in passive mode, and it uses Backspace (reset), [ ] (cameras) and
+- = (speed) itself (mujoco/doc/programming/samples.rst, "Shortcuts").
+MuJoCo's mouse perturbation also works: double-click a body, then
+Ctrl + right-drag. Our pushes go through qfrc_applied, the mouse through
+xfrc_applied, so neither cancels the other.
 
 The physics runs at SimParams.timestep (0.5 ms) and the servo model at every
 physics step. The controller runs at --ctrl-hz on the simulated clock, with
@@ -35,9 +39,9 @@ from sim.model import ROOT, SimParams, load
 
 D2R = math.pi / 180
 
-KEY_SPACE, KEY_BACKSPACE = 32, 259
+KEY_SPACE, KEY_DELETE = 32, 261
 KEY_RIGHT, KEY_LEFT, KEY_DOWN, KEY_UP = 262, 263, 264, 265
-KEY_LBRACKET, KEY_RBRACKET = 91, 93
+KEY_SLOWER, KEY_FASTER = ord("8"), ord("9")
 
 
 @dataclass
@@ -74,6 +78,8 @@ class Sim:
         self.log = Log()
         self.next_ctrl = 0.0
         self.push_until = -1.0
+        self.push_force = np.zeros(3)
+        d.qfrc_applied[:] = 0.0
         self.fell_at = None
         self.peak_tau = 0.0
         # first command defines the starting hip angles
@@ -110,10 +116,10 @@ class Sim:
         self.sens = self.hw.read(d)
 
     def _start_on_cycle(self):
-        """Velocities of the derivation's nominal step at the start of single
-        support (left stance at +alpha, right swing at -alpha, upright):
+        """Velocities of the nominal step at the start of single support (left
+        stance at +a, right swing at -a, upright; a = GaitParams.walk_alpha):
           * stance-leg rate w0 from analysis.sagittal.simulate_step (shooting for
-            the symmetric period-one step), torso pitch rate 0;
+            the symmetric step +a -> -a in T_step), torso pitch rate 0;
           * roll rate at the gap crossing for the operating amplitude Phi, from
             energy: 1/2 J(0) phidot^2 = U(Phi) - U(0) (analysis.lateral.Frontal).
         The two planes are superposed (small-angle, asm. Plane decoupling)."""
@@ -121,17 +127,27 @@ class Sim:
         from sim.validate import frontal_model
         res, gp, L = self.rb.results, self.gp, self.rb.L
         sp = C.sagittal_params(res, L)
-        w0 = simulate_step(sp, gp.alpha, gp.T_sw, psi=0.0).dtheta1_0
+        # the stance leg sweeps +a -> -a over the WHOLE step: rocker feet give
+        # single support between the gap crossings (SIM_ISSUES W6), so shoot over T_step
+        w0 = simulate_step(sp, gp.walk_alpha, gp.T_step, psi=0.0).dtheta1_0
         fr = frontal_model(res, L)
         phid = math.sqrt(2 * (fr.U(gp.phi_target) - fr.U(0.0)) / fr.J(0.0))
-        a, r_s = gp.alpha, sp.r_s
+        a, r_s = gp.walk_alpha, sp.r_s
         vx = -w0 * (r_s + (L - r_s) * math.cos(a))
         vz = -w0 * (L - r_s) * math.sin(a)
         y_in = res["rocker"]["y_in_mm"] * 1e-3
         m, d = self.m, self.d
-        root = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "root")]
-        d.qvel[root:root + 3] = [vx, phid * L, vz + phid * y_in]
-        d.qvel[root + 3:root + 6] = [-phid, 0.0, 0.0]
+        dof = lambda n: m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]  # noqa: E731
+        # torso-origin velocity: forward vault (vx, vz) + roll about the stance foot's
+        # inner edge (y_in), as far as the rig allows
+        if self.rig == "free":
+            r = dof("root")
+            d.qvel[r:r + 3] = [vx, phid * L, vz + phid * y_in]
+            d.qvel[r + 3:r + 6] = [-phid, 0.0, 0.0]
+        elif self.rig == "frontal":
+            d.qvel[dof("rig_y")], d.qvel[dof("rig_z")], d.qvel[dof("rig_roll")] = phid * L, phid * y_in, -phid
+        else:  # sagittal: no roll, so the swing foot scuffs at mid-swing (see SIM_ISSUES B1)
+            d.qvel[dof("rig_x")], d.qvel[dof("rig_z")] = vx, vz
         d.qvel[self.hw.dadr["L"]] = w0
         self.cycle0 = dict(w0=w0, phidot0=phid, vx0=vx)
 
@@ -148,18 +164,20 @@ class Sim:
             self.q_cmd = self.ctl.update(self.sens)
             self.next_ctrl += self.ctrl_dt
             self._log()
-        if self.push_until >= 0:  # touch xfrc only for our own pushes (the viewer's mouse uses it too)
-            b = self.hw.torso
+        if self.push_until >= 0:
+            # our pushes own qfrc_applied; the viewer's mouse perturbation owns xfrc_applied
+            d.qfrc_applied[:] = 0.0
             if d.time < self.push_until:
-                d.xfrc_applied[b, :3] = self.push_force
+                b = self.hw.torso
+                mujoco.mj_applyFT(m, d, self.push_force, np.zeros(3), d.xipos[b], b, d.qfrc_applied)
             else:
-                d.xfrc_applied[b, :3] = 0.0
                 self.push_until = -1.0
         self.hw.apply(d, self.q_cmd)
         mujoco.mj_step(m, d)
-        self.peak_tau = max(self.peak_tau, *(abs(d.ctrl[i]) for i in range(self.m.nu)))
-        if self.fell_at is None and self._torso_on_floor():
-            self.fell_at = d.time
+        if self.fell_at is None:  # metrics stop at the fall (SIM_ISSUES B4)
+            self.peak_tau = max(self.peak_tau, *(abs(d.ctrl[i]) for i in range(self.m.nu)))
+            if self._torso_on_floor():
+                self.fell_at = d.time
 
     def _torso_on_floor(self):
         g = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_GEOM, "torso_hull")
@@ -181,9 +199,11 @@ class Sim:
 
     # ------------------------------------------------------------------ results
     def summary(self, wall_s=None) -> dict:
-        A = np.array([r[:-1] for r in self.log.rows], float)
+        """Metrics of the run up to the fall (if any); sim_time_s is the full run."""
+        A_all = np.array([r[:-1] for r in self.log.rows], float)
+        A = A_all if self.fell_at is None else A_all[A_all[:, 0] <= self.fell_at]
         t, roll = A[:, 0], A[:, 1]
-        out = dict(mode=self.mode, rig=self.rig, sim_time_s=float(t[-1]),
+        out = dict(mode=self.mode, rig=self.rig, sim_time_s=float(A_all[-1, 0]),
                    fell_at_s=self.fell_at,
                    max_abs_roll_deg=float(np.max(np.abs(roll))),
                    max_abs_pitch_deg=float(np.max(np.abs(A[:, 2]))),
@@ -204,7 +224,7 @@ class Sim:
         if hasattr(self, "cycle0"):
             out.update({f"start_{k}": v for k, v in self.cycle0.items()})
         if wall_s:
-            out["real_time_factor"] = float(t[-1] / wall_s)
+            out["real_time_factor"] = float(A_all[-1, 0] / wall_s)
         return out
 
     def write_log(self, path: Path):
@@ -234,15 +254,15 @@ def run_viewer(sim: Sim, speed=1.0):
     def on_key(k):
         if k == KEY_SPACE:
             flags["pause"] = not flags["pause"]
-        elif k == KEY_BACKSPACE:
+        elif k == KEY_DELETE:
             flags["reset"] = True
         elif k in (KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN):
             F = sim.push_N
             flags["push"] = {KEY_LEFT: (0, F), KEY_RIGHT: (0, -F),
                              KEY_UP: (F, 0), KEY_DOWN: (-F, 0)}[k]
-        elif k == KEY_LBRACKET:
+        elif k == KEY_SLOWER:
             flags["speed"] = max(0.05, flags["speed"] / 2)
-        elif k == KEY_RBRACKET:
+        elif k == KEY_FASTER:
             flags["speed"] = min(4.0, flags["speed"] * 2)
 
     with mujoco.viewer.launch_passive(sim.m, sim.d, key_callback=on_key) as v:
@@ -295,12 +315,14 @@ def main():
     ap = argparse.ArgumentParser(description="Real-time MuJoCo simulation of the biped.")
     ap.add_argument("--variant", default="A")
     ap.add_argument("--mode", default="walk",
-                    choices=["walk", "walk-from-rest", "stand", "shift", "shift-static", "passive"])
+                    choices=["walk", "walk-from-rest", "walk-from-tilt", "stand", "shift", "shift-static", "passive"])
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--duration", type=float, default=15.0, help="headless run length (s)")
     ap.add_argument("--speed", type=float, default=1.0, help="viewer: sim seconds per wall second")
     ap.add_argument("--mu", type=float, default=SimParams.mu, help="sole-floor friction")
     ap.add_argument("--slope", type=float, default=0.0, help="floor slope (deg, + = uphill)")
+    ap.add_argument("--torsion", type=float, default=SimParams.torsion,
+                    help="torsional (yaw) friction of the sole contact, m (python -m sim.contact)")
     ap.add_argument("--init-roll", type=float, default=0.0, help="initial roll (deg, + = onto left foot)")
     ap.add_argument("--init-pitch", type=float, default=0.0, help="initial pitch (deg, + = forward lean)")
     ap.add_argument("--rig", default="free", choices=["free", "frontal", "sagittal"],
@@ -309,16 +331,21 @@ def main():
     ap.add_argument("--kp", type=float, default=None, help="servo position gain (N m/rad)")
     ap.add_argument("--kd", type=float, default=None, help="servo damping (N m s/rad)")
     ap.add_argument("--a-shift", type=float, default=None, help="weight-shift half-angle (deg)")
+    ap.add_argument("--gait", default="default", choices=sorted(C.PRESETS),
+                    help="walk gain set (sim.controller.PRESETS)")
     ap.add_argument("--push", type=float, default=None, nargs=3, metavar=("T", "FX", "FY"),
                     help="headless: push the torso at time T with force (FX, FY) N for 0.1 s")
     ap.add_argument("--log", type=Path, default=None, help="write a CSV log")
     a = ap.parse_args()
 
-    sp = SimParams(mu=a.mu, slope_deg=a.slope, rig=a.rig)
-    gk = {"a_shift": a.a_shift * D2R} if a.a_shift is not None else {}
+    sp = SimParams(mu=a.mu, torsion=a.torsion, slope_deg=a.slope, rig=a.rig)
+    gk = dict(C.PRESETS[a.gait])
+    if a.a_shift is not None:
+        gk["a_shift"] = a.a_shift * D2R
     sim = Sim(a.variant, a.mode, sp, a.ctrl_hz, a.init_roll, a.kp, a.kd, gait_kw=gk,
               init_pitch_deg=a.init_pitch)
-    print(f"variant {a.variant}, mode {a.mode}, rig {a.rig}, mu {a.mu}, slope {a.slope} deg, "
+    print(f"variant {a.variant}, mode {a.mode}, gait {a.gait}, rig {a.rig}, mu {a.mu}, "
+          f"torsion {a.torsion * 1e3:.2f} mm, slope {a.slope} deg, "
           f"control {a.ctrl_hz:.0f} Hz, physics {1 / sim.m.opt.timestep:.0f} Hz")
     if a.headless:
         if a.push:

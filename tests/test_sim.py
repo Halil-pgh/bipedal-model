@@ -37,7 +37,7 @@ def test_faster_than_real_time():
 
 @pytest.mark.parametrize("mode,rig", [
     ("passive", "frontal"), ("stand", "free"), ("shift", "frontal"), ("shift-static", "frontal"),
-    ("walk", "free"), ("walk-from-rest", "free")])
+    ("walk", "free"), ("walk-from-rest", "free"), ("walk-from-tilt", "free")])
 def test_modes_run(mode, rig):
     s = Sim("A", mode, SimParams(rig=rig))
     r = run_headless(s, 0.5, stop_on_fall=False)
@@ -51,3 +51,105 @@ def test_frontal_pump_builds_roll_without_tipping():
     r = run_headless(s, 15.0)
     assert r["fell_at_s"] is None
     assert r["roll_amp_last3s_deg"] >= s.rb.results["rocker"]["phi_max_deg"]
+
+
+# ---- regression tests for docs/SIM_ISSUES.md ----
+
+@pytest.mark.parametrize("rig", ["frontal", "sagittal"])
+def test_B1_walk_starts_in_test_rigs(rig):
+    s = Sim("A", "walk", SimParams(rig=rig))
+    r = run_headless(s, 0.5, stop_on_fall=False)
+    assert r["sim_time_s"] > 0.45
+
+
+def test_B3_fall_latch_stops_stepping():
+    """A shove that knocks the robot over: the controller latches the fall from the IMU
+    and takes no further steps."""
+    s = Sim("A", "walk", SimParams(torsion=0.03))
+    while s.d.time < 1.0:
+        s.step()
+    s.push(0.0, 40.0)
+    n_at_fall = None
+    while s.d.time < 4.0:
+        s.step()
+        if s.ctl.fallen and n_at_fall is None:
+            n_at_fall = s.ctl.steps
+    assert s.ctl.fallen and s.ctl.steps == n_at_fall
+    assert s.q_cmd == {"L": 0.0, "R": 0.0}
+
+
+def test_B4_summary_stops_at_the_fall():
+    s = Sim("A", "walk", SimParams(torsion=0.03))
+    while s.d.time < 1.0:
+        s.step()
+    s.push(0.0, 40.0)
+    r = run_headless(s, 3.0)
+    assert r["fell_at_s"] is not None
+    A = [row for row in s.log.rows if row[0] <= r["fell_at_s"]]
+    assert r["max_abs_roll_deg"] == pytest.approx(max(abs(row[1]) for row in A))
+
+
+def test_B6_viewer_keys_avoid_mujoco_shortcuts():
+    from sim import run
+    mujoco_keys = {259, 91, 93, ord("-"), ord("=")}   # Backspace, [ ], - =  (samples.rst "Shortcuts")
+    ours = {run.KEY_DELETE, run.KEY_SLOWER, run.KEY_FASTER}
+    assert not ours & mujoco_keys
+
+
+def test_B7_push_leaves_mouse_perturbation_alone():
+    s = Sim("A", "walk", SimParams(torsion=0.03))
+    s.d.xfrc_applied[s.hw.torso, 2] = 1.234
+    s.push(0.0, 6.0, dur=0.05)
+    for _ in range(200):
+        s.step()
+    assert s.d.xfrc_applied[s.hw.torso, 2] == 1.234
+    assert not s.d.qfrc_applied.any()          # our push removed itself
+
+
+def test_custom_params_get_their_own_mjcf():
+    from sim.model import load
+    _, m1 = load("A", SimParams(mu=0.3))
+    _, m2 = load("A", SimParams(mu=0.4))
+    assert m1.geom_friction[0][0] == pytest.approx(0.3) and m2.geom_friction[0][0] == pytest.approx(0.4)
+
+
+# ---- the tuned walk (docs/SIM_ISSUES.md W1-W6, B2) ----
+
+def _walk(mode="walk", T=12.0, **kw):
+    s = Sim("A", mode, **kw)
+    x0 = float(s.d.xpos[s.hw.torso][0])
+    while s.d.time < T and not s.ctl.fallen:
+        s.step()
+    return s, float(s.d.xpos[s.hw.torso][0]) - x0
+
+
+def test_default_walk_sustains():
+    """GaitParams defaults at the default twist friction: no fall, no scuffs, forward."""
+    s, dx = _walk()
+    assert not s.ctl.fallen and s.fell_at is None
+    assert s.ctl.steps > 20 and dx > 0.3
+    assert sum(r["scuffs"] for r in s.ctl.log_steps) == 0
+
+
+def test_design_speed_preset_with_yaw_grip():
+    from sim.controller import PRESETS
+    s, dx = _walk(sp=SimParams(torsion=0.03), gait_kw=PRESETS["design-speed"])
+    assert not s.ctl.fallen and dx / s.d.time > 0.15
+
+
+@pytest.mark.parametrize("tilt", [5.7, -5.7])
+def test_B2_hand_start(tilt):
+    s, dx = _walk("walk-from-tilt", init_roll_deg=tilt)
+    assert not s.ctl.fallen and s.ctl.steps > 15 and dx > 0.2
+
+
+def test_tuned_defaults_are_the_recorded_tune_run():
+    """GaitParams walk defaults = out/A/sim/tune_default.json (4 significant digits)."""
+    import json
+
+    from sim.controller import GaitParams
+    from sim.model import ROOT
+    rec = json.loads((ROOT / "out" / "A" / "sim" / "tune_default.json").read_text())["gait"]
+    rec["a_walk"] = rec.pop("alpha", rec.get("a_walk"))
+    for k, v in rec.items():
+        assert getattr(GaitParams, k) == pytest.approx(v, rel=1e-3, abs=1e-6), k

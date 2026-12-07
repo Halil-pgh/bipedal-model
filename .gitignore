@@ -2,4 +2,4 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-out/*/mjcf/*_custom.xml
+out/*/mjcf/biped_*_*.xml

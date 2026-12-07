@@ -11,11 +11,13 @@ Everything physical comes from the build pipeline, nothing is typed here:
     (< 0.02 mm at the default grid), not a CAD tessellation.
   * visual meshes: out/<v>/urdf/meshes/*.stl.
 
-Contact model (collision groups):
+Contact model (contype / conaffinity bits):
   floor  <-> soles       walking contact
   floor  <-> torso hull  only touches when the robot has fallen
-  Legs other than the soles do not collide (a fallen robot can push a tube
-  through the floor; the torso and head hit first in every fall direction).
+  floor  <-> leg tubes   capsules fitted to the leg STL's tube (falls only)
+  sole / tube L <-> sole / tube R   the legs cannot pass through each other
+  The soles are the only parts that touch the floor while walking, so the foot
+  switch (sim.hardware) sees exactly the sole contacts.
 
 Simulation-only parameters (floor friction, contact softness, time step) are
 in SimParams; they are ASSUMPTIONS until measured (docs/MEASUREMENT_CHECKLIST.md
@@ -42,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class SimParams:
     # ---- environment (ASSUMPTIONS until the inclined-plane test, checklist 6) ----
     mu: float = 0.5               # sole-floor Coulomb friction. Derivation needs >= 0.11 (nominal) / 0.17 (recovery)
-    torsion: float = 0.002        # m, torsional (yaw) friction of the small rocker contact patch
+    torsion: float = 0.002        # m, torsional (yaw) friction of the contact patch; see sim.contact
     slope_deg: float = 0.0        # floor slope, + = uphill when walking in +x
     # ---- test rig ----
     # 'free'     : 6-DOF floating torso (the real robot)
@@ -98,6 +100,25 @@ def sole_points(rk: dict, side: str, leg_y_mm: float, L_mm: float, grid=(41, 15)
     P[:, 1] = s * P[:, 1] - s * leg_y_mm      # mirror right foot, shift to leg frame
     P[:, 2] -= L_mm
     return P * 1e-3
+
+
+def _stl_vertices(path: Path) -> np.ndarray:
+    """Vertices (n, 3) of a binary STL, in the file's units."""
+    import struct
+    b = path.read_bytes()
+    n = struct.unpack("<I", b[80:84])[0]
+    tri = np.frombuffer(b[84:84 + 50 * n], dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
+    return tri["v"].reshape(-1, 3).astype(float)
+
+
+def leg_tube(stl: Path, L_mm: float, r_max_mm: float = 9.0):
+    """Capsule (radius, z_top, z_bottom), mm in the leg frame, around the leg tube of the
+    leg STL. The tube is the only geometry within r_max_mm of the leg axis between 10 %
+    and 90 % of the leg length, so it is found without knowing the variant's part list."""
+    V = _stl_vertices(stl)
+    r = np.hypot(V[:, 0], V[:, 1])
+    band = (V[:, 2] < -0.1 * L_mm) & (V[:, 2] > -0.9 * L_mm) & (r < r_max_mm)
+    return float(r[band].max()), float(V[band, 2].max()), float(V[band, 2].min())
 
 
 def _parse_urdf(path: Path):
@@ -159,6 +180,7 @@ def build(variant: str = "A", p: SimParams | None = None) -> Robot:
     for side, col in (("L", "0.80 0.82 0.85 1"), ("R", "0.80 0.82 0.85 1")):
         j = joints[f"hip_{side}"]
         ln = links[f"leg_{side}"]
+        r_t, z0_t, z1_t = leg_tube(urdf.parent / ln["mesh"], L_mm)
         legs_xml.append(f'''
       <body name="leg_{side}" pos="{_fmt(j["xyz"])}">
         <joint name="hip_{side}" type="hinge" axis="{j["axis"]}" range="{j["lower"]:.6g} {j["upper"]:.6g}"
@@ -166,6 +188,8 @@ def build(variant: str = "A", p: SimParams | None = None) -> Robot:
         {inertial(ln)}
         <geom name="leg_{side}_vis" type="mesh" mesh="leg_{side}" class="visual" rgba="{col}"/>
         <geom name="sole_{side}" type="mesh" mesh="sole_{side}" class="sole"/>
+        <geom name="tube_{side}" type="capsule" size="{r_t / 1e3:.6g}" fromto="0 0 {z0_t / 1e3:.6g} 0 0 {z1_t / 1e3:.6g}"
+              contype="3" conaffinity="2" group="3" rgba="0.2 0.8 0.2 0.3"/>
       </body>''')
 
     tor = links["torso"]
@@ -191,7 +215,7 @@ def build(variant: str = "A", p: SimParams | None = None) -> Robot:
   <default>
     <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
     <default class="sole">
-      <geom contype="1" conaffinity="0" group="3" condim="4" friction="{mu} {p.torsion} 0.0001"
+      <geom contype="3" conaffinity="2" group="3" condim="4" friction="{mu} {p.torsion} 0.0001"
             solref="{_fmt(p.solref)}" solimp="{_fmt(p.solimp)}" rgba="0.9 0.5 0.1 0.6"/>
     </default>
   </default>
@@ -238,21 +262,38 @@ def build(variant: str = "A", p: SimParams | None = None) -> Robot:
 
 
 def write(rb: Robot, name: str | None = None) -> Path:
-    """Write the MJCF next to the URDF (out/<v>/mjcf/) so relative mesh paths resolve."""
+    """Write the MJCF next to the URDF (out/<v>/mjcf/) so relative mesh paths resolve.
+    Atomic (temp file + rename), so parallel runs (sim.tune) never read a half-written file."""
+    import os
+    import tempfile
     d = ROOT / "out" / rb.key / "mjcf"
     d.mkdir(parents=True, exist_ok=True)
     f = d / (name or f"biped_{rb.key}.xml")
-    f.write_text(rb.xml)
+    fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
+    with os.fdopen(fd, "w") as fh:
+        fh.write(rb.xml)
+    os.replace(tmp, f)
     return f
 
 
+_CACHE: dict = {}
+
+
 def load(variant: str = "A", p: SimParams | None = None):
-    """Build, write and compile. Returns (Robot, MjModel)."""
+    """Build, write and compile. Returns (Robot, MjModel). Non-default SimParams go to
+    biped_<v>_<hash>.xml, one file per parameter set (gitignored).
+    The pair is cached per process: callers share the MjModel and must not modify it
+    (each Sim has its own MjData)."""
+    import hashlib
     import mujoco
-    rb = build(variant, p)
-    default = p is None or p == SimParams()
-    f = write(rb, None if default else f"biped_{variant}_custom.xml")
-    return rb, mujoco.MjModel.from_xml_path(str(f))
+    key = (variant, repr(p or SimParams()))
+    if key not in _CACHE:
+        rb = build(variant, p)
+        default = p is None or p == SimParams()
+        name = None if default else f"biped_{variant}_{hashlib.sha1(rb.xml.encode()).hexdigest()[:10]}.xml"
+        f = write(rb, name)
+        _CACHE[key] = (rb, mujoco.MjModel.from_xml_path(str(f)))
+    return _CACHE[key]
 
 
 def main():

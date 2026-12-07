@@ -1,0 +1,22 @@
+{
+ "load_N": 15.889357607676923,
+ "radii_m": [
+  0.25,
+  0.8251385214193554
+ ],
+ "petg": {
+  "model": "Hertz",
+  "patch_radius_mm": 1.3148718961660655,
+  "torsion_m": 0.00038726173963190554
+ },
+ "rubber": {
+  "model": "thin layer (upper bound)",
+  "patch_mm": [
+   11.038636743582716,
+   20.0543628666911
+  ],
+  "penetration_mm": 0.06092575057838721,
+  "torsion_m": 0.0025400035312825747
+ },
+ "sim_default_m": 0.002
+}
