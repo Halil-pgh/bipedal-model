@@ -1,22 +1,81 @@
 {
- "load_N": 15.889357607676923,
+ "load_N": 17.09198769002595,
  "radii_m": [
-  0.25,
-  0.8251385214193554
+  0.4163,
+  0.7576230896968846
  ],
  "petg": {
   "model": "Hertz",
-  "patch_radius_mm": 1.3148718961660655,
-  "torsion_m": 0.00038726173963190554
+  "patch_radius_mm": 1.4460311345136114,
+  "torsion_m": 0.00042589132397344455
  },
  "rubber": {
   "model": "thin layer (upper bound)",
   "patch_mm": [
-   11.038636743582716,
-   20.0543628666911
+   13.756916723542782,
+   18.55856976638935
   ],
-  "penetration_mm": 0.06092575057838721,
-  "torsion_m": 0.0025400035312825747
+  "penetration_mm": 0.056825834055516174,
+  "torsion_m": 0.002599526757800726
  },
- "sim_default_m": 0.002
+ "sim_default_m": 0.002,
+ "treads": {
+  "silicone 3 mm, solid": {
+   "model": "thin layer, confined",
+   "patch_mm": [
+    17.092480620870674,
+    23.05836405480513
+   ],
+   "penetration_mm": 0.08772306442914952,
+   "torsion_m": 0.004844729559397356,
+   "E_eff_MPa": 3.7766484297654723,
+   "E_MPa": 0.6,
+   "t_mm": 3.0,
+   "mu": 0.9,
+   "note": "Shore ~20A, bonded both faces"
+  },
+  "sponge 3 mm + skin": {
+   "model": "thin layer",
+   "patch_mm": [
+    28.336045068619782,
+    38.22633224271678
+   ],
+   "penetration_mm": 0.24109159564342164,
+   "torsion_m": 0.008031629708137998,
+   "E_eff_MPa": 0.5,
+   "E_MPa": 0.5,
+   "t_mm": 3.0,
+   "mu": 0.9,
+   "note": "closed-cell neoprene/EPDM sponge, 0.5 mm silicone skin"
+  },
+  "TPU lattice 4 mm + skin": {
+   "model": "thin layer",
+   "patch_mm": [
+    25.604507098383696,
+    34.541390405174496
+   ],
+   "penetration_mm": 0.1968504635332636,
+   "torsion_m": 0.007257396696525848,
+   "E_eff_MPa": 1.0,
+   "E_MPa": 1.0,
+   "t_mm": 4.0,
+   "mu": 0.9,
+   "note": "TPU 95A gyroid ~15 % infill, printed; 0.5 mm silicone skin"
+  },
+  "sponge 5 mm + skin": {
+   "model": "thin layer",
+   "patch_mm": [
+    32.195963176061674,
+    43.433499003195806
+   ],
+   "penetration_mm": 0.31124791161251486,
+   "torsion_m": 0.009125693218682103,
+   "E_eff_MPa": 0.5,
+   "E_MPa": 0.5,
+   "t_mm": 5.0,
+   "mu": 0.9,
+   "note": "as above, thicker"
+  }
+ },
+ "chosen_tread": "TPU lattice 4 mm + skin"
 }

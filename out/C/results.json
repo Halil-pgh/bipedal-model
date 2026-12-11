@@ -120,7 +120,11 @@
   "T_lat_small_s": 1.2666804062073913,
   "T_lat_exact_s": 1.2335805331842487,
   "gap_restitution": 0.9756269589968285,
-  "z_top_mm": 21.8850002040663
+  "z_top_mm": 21.8850002040663,
+  "tread_mm": 0.0,
+  "tread_w_mm": 0.0,
+  "skin_mm": 2.4,
+  "ballast_g": 0.0
  },
  "step_period_s": 0.6167902665921243,
  "swing_time_s": 0.5242717266033057,

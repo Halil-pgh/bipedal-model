@@ -120,8 +120,9 @@ $\vect 1^{\T}\vect Q=\tau_1-\tau_1-\tau_2+\tau_2=0$.
 \Cref{eq:zero} is the equation of motion along $\delta\vect q=(1,1,1)\,\delta$,
 a rigid rotation of the whole robot. In such a rotation the hip joints do not
 move, so the hip torques do no work, and the motors cannot influence it. It
-describes how the whole robot falls forward over its stance foot, like an
-inverted pendulum. The motors choose the leg and torso angles, but gravity and
+describes how the whole robot rotates over its stance foot: like an inverted
+pendulum when its CoM is above the sole's centre of curvature, like a rocking
+chair when it is below (the sole for real floors). The motors choose the leg and torso angles, but gravity and
 the foot shape decide how fast the stance leg rotates. This is why the stance
 angle $\theta_1(t)$ must be \emph{computed}, not prescribed.
 \end{insight}

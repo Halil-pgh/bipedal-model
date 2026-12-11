@@ -1,0 +1,80 @@
+{
+ "study": "slope",
+ "duration_s": 20.0,
+ "init_roll_deg": 5.7,
+ "wall_s": 4.8,
+ "runs": [
+  {
+   "label": "r_s 250 mm | slope -1.00 deg",
+   "fell_at_s": 2.0209999999998423,
+   "distance_x_m": 0.3204286339947852,
+   "steps": 1
+  },
+  {
+   "label": "r_s 250 mm | slope -0.50 deg",
+   "fell_at_s": 5.680999999999571,
+   "distance_x_m": 0.6508557639728886,
+   "steps": 8
+  },
+  {
+   "label": "r_s 250 mm | slope -0.25 deg",
+   "fell_at_s": 5.798499999999506,
+   "distance_x_m": 0.6525253093737897,
+   "steps": 9
+  },
+  {
+   "label": "r_s 250 mm | slope +0.25 deg",
+   "fell_at_s": 14.77050000000656,
+   "distance_x_m": -0.686266720701538,
+   "steps": 50
+  },
+  {
+   "label": "r_s 250 mm | slope +0.50 deg",
+   "fell_at_s": 10.528500000001376,
+   "distance_x_m": -0.6438691929950983,
+   "steps": 23
+  },
+  {
+   "label": "r_s 250 mm | slope +1.00 deg",
+   "fell_at_s": 2.31349999999994,
+   "distance_x_m": -0.6105049169871942,
+   "steps": 2
+  },
+  {
+   "label": "r_s 450 mm | slope -1.00 deg",
+   "fell_at_s": 11.742000000002859,
+   "distance_x_m": 1.7663586747506437,
+   "steps": 16
+  },
+  {
+   "label": "r_s 450 mm | slope -0.50 deg",
+   "fell_at_s": null,
+   "distance_x_m": 2.370691905836545,
+   "steps": 31
+  },
+  {
+   "label": "r_s 450 mm | slope -0.25 deg",
+   "fell_at_s": null,
+   "distance_x_m": 1.6726471003412384,
+   "steps": 33
+  },
+  {
+   "label": "r_s 450 mm | slope +0.25 deg",
+   "fell_at_s": 14.863000000006673,
+   "distance_x_m": 0.012317829915112651,
+   "steps": 41
+  },
+  {
+   "label": "r_s 450 mm | slope +0.50 deg",
+   "fell_at_s": 10.233000000001015,
+   "distance_x_m": -1.0754349384675728,
+   "steps": 22
+  },
+  {
+   "label": "r_s 450 mm | slope +1.00 deg",
+   "fell_at_s": 7.555999999998532,
+   "distance_x_m": -1.5023005844261226,
+   "steps": 13
+  }
+ ]
+}

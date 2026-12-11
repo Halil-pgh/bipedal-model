@@ -7,8 +7,10 @@ psi > 0 = forward torso lean).
 
 Modes
   passive       hips held at 0.
-  stand         scissor stance +-a_stand, held. With locked hips the robot can NOT
-                stand: r_s < h makes every pose pitch-unstable (sim.validate check 5).
+  stand         scissor stance +-a_stand, held. With the original sole (r_s 250 < h) the
+                robot could NOT stand with locked hips: every pose was pitch-unstable. The v2
+                sole (r_s > h, docs/REAL_WORLD_PLAN.md) stands like a rocking chair
+                (sim.validate check 5).
   shift-static  proposal Test 3 pose: one leg ramped to a_shift, the other vertical.
   shift         resonant weight-shift pump: the inclined side follows sign(roll rate),
                 the energy-optimal way to pump a pendulum's equilibrium. The legs
@@ -71,6 +73,14 @@ class GaitParams:
     land_roll: float = 1.0 * D2R  # a switch closing counts as touchdown only once the roll is back within this of the gap
     land_cross: float = 0.5 * D2R # rolled this far past the gap towards the swing side = on the swing foot, switch or not
     T_psi_f: float = 0.1011    # s: low-pass on the pitch used by the swing leg (decouples it from the pitch loop)
+    k_head: float = 0.0        # rad of step asymmetry per rad of heading error (0 = off). The robot can only
+                               # turn by slipping a foot, and a longer swing slips it more (docs/REAL_WORLD_PLAN.md)
+    k_lean_i: float = 0.0      # s per step: the speed loop's integral (trim). It learns the extra lean that a
+                               # constant push needs: the torso CoM off centre, a slope (docs/REAL_WORLD_PLAN.md)
+    k_psi2: float = 0.0        # 1/(rad s): pitch loop term k_psi2 * e * |e|: nothing near the set point (where
+                               # servo play makes a stiff loop shake), strong for a large pitch error
+    k_wff: float = 0.0         # 0..1: speed anchor. The stance-hip feedforward is the last step's leg rate
+                               # pulled this far towards the nominal rate (0 = off, the tuned behaviour)
     # ---- start from rest (walk-from-rest, SIM_ISSUES B2) ----
     a_launch: float = 12 * D2R # the first stance leg is swung BACK by this: shorter leg -> rolls onto it,
                                # CoM ahead of its foot -> falls forward into the first step
@@ -105,12 +115,13 @@ def sagittal_params(res: dict, L: float):
 def phi_min(res: dict, L: float) -> float:
     """Smallest roll whose rocking clearance, minus the timing-error penetration,
     still meets the clearance requirement. Same formula as analysis.derivation_A
-    (section 6, check 'min roll for requirement')."""
-    from analysis.evaluate import TIMING_ERR_DEG
+    (section 6, check 'min roll for requirement'). The timing penetration
+    (L - r_s)(1 - cos TIMING_ERR) is read from results.json, which analysis.evaluate
+    wrote with that formula, so the simulator does not load the CAD-side modules."""
     from common.params import SWING_CLEARANCE_TARGET
     rk = res["rocker"]
-    R, y_in, r_s = rk["R_mm"] * 1e-3, rk["y_in_mm"] * 1e-3, rk["r_s_mm"] * 1e-3
-    pen = (L - r_s) * (1 - math.cos(math.radians(TIMING_ERR_DEG)))
+    R, y_in = rk["R_mm"] * 1e-3, rk["y_in_mm"] * 1e-3
+    pen = res["clearance"]["sagittal_timing_penetration_mm"] * 1e-3
     need = SWING_CLEARANCE_TARGET * 1e-3 + pen
     return math.acos(1 - need / R) - math.asin(y_in / R)
 
@@ -136,6 +147,7 @@ class Controller:
     def update(self, s: Sensors) -> dict:
         if not self.fallen and (abs(s.roll) > FALL_ROLL or abs(s.pitch) > FALL_PITCH):
             self.fallen = True
+            self.fallen_at = s.t
             self.status = f"FALLEN at {s.t:.2f} s: hips held at 0"
         if self.fallen:
             return {"L": 0.0, "R": 0.0}
@@ -245,8 +257,10 @@ class Walk(Controller):
         self.T_next = gp.T_step                      # touchdown prediction for the next step
         self.delta = gp.delta0
         self.psi_f = 0.0
+        self.yaw_ref = None                          # heading to hold: the one at the first step
         self.ramp = 1.0 if start == "cycle" else 0.0  # start-from-rest speed ramp (B2)
         self.psi_cmd = self.ramp * gp.psi_des
+        self.lean_i = 0.0                            # speed-loop trim (k_lean_i)
         self.status = ""
         if start == "cycle":
             # on the nominal step: left stance at +a_walk, right swing at -a_walk
@@ -264,6 +278,8 @@ class Walk(Controller):
 
     def _begin(self, stance, s):
         self.state = "walk"
+        if self.yaw_ref is None:
+            self.yaw_ref = s.yaw
         self.stance = stance
         self.t0 = s.t
         sl = self._other(stance)
@@ -295,7 +311,9 @@ class Walk(Controller):
             return dict(self.q)
 
         if self.state == "launch":
-            # Standing is pitch-unstable (r_s < h), so the start is a fall into the first
+            # Designed for the original sole, on which standing is pitch-unstable (r_s < h)
+            # and the start is a fall into the first step; the v2 sole uses walk-from-tilt.
+            # Here the start is a fall into the first
             # step: the left leg swings back by a_launch. As the shorter leg it takes the
             # weight (a fast asymmetry overshoots to ~2x the static roll of derivation Prop.
             # "Static roll from hip-angle asymmetry"), and with its foot behind the hip the
@@ -329,13 +347,18 @@ class Walk(Controller):
             self.w_st += ((th_st - self.th_st_prev) / dt - self.w_st) * min(1.0, dt / 0.1)
         self.th_st_prev = th_st
         e = self.psi_cmd - s.pitch
-        self.q[st] = self.clip(self.q[st] + dt * (self.w_ff + gp.k_psi * (e - gp.d_psi * s.pitch_rate)))
+        self.q[st] = self.clip(self.q[st] + dt * (self.w_ff + gp.k_psi * (e - gp.d_psi * s.pitch_rate)
+                                                  + gp.k_psi2 * e * abs(e)))
 
         # ---- swing leg ----
         # predicted with the previous step's mean rate: the instantaneous estimate carries
         # the pitch response to the swing leg itself and closes an unstable loop
         th_land = th_st + self.w_ff * max(0.0, self.T_land - t)
         target = -th_land + self.delta + gp.k_v * (self.w_st - self.ramp * self.w_nom)
+        if gp.k_head:
+            # heading hold: + yaw = turned left; the left and right steps get opposite corrections
+            e = math.remainder(s.yaw - self.yaw_ref, 2 * math.pi)
+            target += gp.k_head * max(-0.5, min(0.5, e)) * (1.0 if sl == "L" else -1.0)
         target = max(-gp.q_limit + 4 * D2R, min(gp.q_limit - 4 * D2R, target))
         u = min(1.0, max(0.0, (ph - gp.s_lift) / max(gp.s_reach - gp.s_lift, 1e-3)))
         th = self.th0 + (target - self.th0) * min_jerk(u ** gp.swing_p, 1.0, 0.0, 1.0)[0]
@@ -356,19 +379,26 @@ class Walk(Controller):
 
     def _touchdown(self, s, t, th_st, th_sw):
         gp = self.gp
-        self.w_ff = (th_st - self.th_st0) / max(t, 1e-3)
+        w_avg = (th_st - self.th_st0) / max(t, 1e-3)
+        # stance-hip feedforward for the next step: the measured rate, pulled towards the
+        # reference by k_wff (0: the robot keeps whatever speed it has; 1: it is told the
+        # nominal sweep every step, a speed anchor against slopes and pushes)
+        self.w_ff = w_avg + gp.k_wff * (self.ramp * self.w_nom - w_avg)
         self.log_steps.append(dict(
             t0=self.t0, duration=t, stance=self.stance, roll_peak=self.x_peak, t_peak=self.t_peak,
             delta=self.delta, th_st_start=self.th_st0, th_st_end=th_st, th_sw_land=th_sw,
-            w_avg=self.w_ff, scuffs=self.scuffs))
+            w_avg=w_avg, scuffs=self.scuffs))
         err = gp.phi_target - self.x_peak
         self.delta = max(-gp.delta_max, min(gp.delta_max, gp.delta0 + gp.k_phi * err))
         self.steps += 1
         if self.ramp < 1.0:
             self.ramp = min(1.0, self.steps / max(gp.n_ramp, 1))
-        # speed loop: lean more after a slow step (stance rate less negative than the reference)
-        self.psi_cmd = max(-5 * D2R, min(gp.lean_max, self.ramp * gp.psi_des
-                                         + gp.k_lean * (self.w_ff - self.ramp * self.w_nom)))
+        # speed loop: lean more after a slow step (stance rate less negative than the reference),
+        # plus the trim, which sums the error once the start ramp is over
+        w_err = w_avg - self.ramp * self.w_nom
+        if self.ramp >= 1.0 and gp.k_lean_i:
+            self.lean_i = max(-gp.lean_max, min(gp.lean_max, self.lean_i + gp.k_lean_i * w_err))
+        self.psi_cmd = max(-5 * D2R, min(gp.lean_max, self.ramp * gp.psi_des + gp.k_lean * w_err + self.lean_i))
         self.T_next = t
         self._begin(self._other(self.stance), s)   # the landed foot becomes the stance foot
 

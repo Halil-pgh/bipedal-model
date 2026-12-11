@@ -72,6 +72,8 @@ DENSITY_G_CM3 = {
     "AL6063": 2.70,   # aluminium tube stock
     "STEEL": 7.85,    # fasteners, shafts
     "CFRP": 1.55,     # pultruded carbon tube (only if chosen)
+    "TPU": 1.21,      # TPU 95A (tread lattice, docs/REAL_WORLD_PLAN.md)
+    "SILICONE": 1.10, # tread skin (cast or glued sheet)
 }
 
 # Print profiles. Structural / impact parts get PETG with 4 walls (>= 3
@@ -81,6 +83,9 @@ PROFILE_FRAME_PETG = PrintProfile("PETG", perimeters=4, top_bottom_layers=4, inf
 PROFILE_IMPACT_PETG = PrintProfile("PETG", perimeters=4, top_bottom_layers=5, infill=0.25)
 PROFILE_STIFF_PLA = PrintProfile("PLA", perimeters=4, top_bottom_layers=5, infill=0.30)
 PROFILE_LIGHT_PLA = PrintProfile("PLA", perimeters=3, top_bottom_layers=4, infill=0.15)
+# Tread insert under the shoe: a soft compressible TPU lattice (gyroid). ASSUMPTION: ~1 MPa
+# effective modulus at 15 % infill (sim.contact TREADS); check with the tread coupon.
+PROFILE_TREAD_TPU = PrintProfile("TPU", perimeters=1, top_bottom_layers=2, infill=0.15)
 
 
 def printed_mass_g(volume_mm3: float, area_mm2: float, profile: PrintProfile) -> float:

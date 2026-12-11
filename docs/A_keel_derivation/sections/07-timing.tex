@@ -134,11 +134,22 @@ by \cref{eq:phimin}.
 
 The same static model also gives a fallback that does not depend on
 resonance. In double support the controller can hold one leg vertical and
-incline the other. From \cref{prop:pump}, a half-angle of
+incline the other.
+\ifnum\V{static_pump_ok}=1
+From \cref{prop:pump}, a half-angle of
 \ang{\V{alpha_need_deg}} or more rolls the robot statically past
-$\varphi_{\min}$, and \ang{20} gives \ang{\V{pump20_deg}}, which is more than
-$\Phi$. Both lie inside the gait range of $\pm\ang{\V{hip_range_deg}}$. A
+$\varphi_{\min}$, and \ang{20} gives \ang{\V{pump20_deg}}. Both lie inside the
+gait range of $\pm\ang{\V{hip_range_deg}}$. A
 deliberate weight-shift pose of this kind at the start of walking is
 therefore a mechanically sufficient way to reach the clearance roll. It is
 also what proposal Test~3 (controlled weight transfer) measures.
+\else
+The flatter sole chosen for real floors ($r_s=\qty{\V{rs_mm}}{\milli\metre}$,
+\texttt{docs/REAL\_WORLD\_PLAN.md}) gives this fallback up. Its lever $L-r_s$ is
+only \qty{\V{LmRs_mm}}{\milli\metre}, so even a half-angle of \ang{30} rolls the
+robot statically to only \ang{\V{pump30_deg}}, short of $\varphi_{\min}$. The
+walk is therefore started dynamically: by hand, with a release at a few
+degrees of roll, or with a launch step into the first stride (the simulator's
+walk-from-rest mode). The per-step asymmetry then keeps the rocking going.
+\fi
 \end{caveat}

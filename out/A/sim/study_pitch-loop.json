@@ -1,0 +1,116 @@
+{
+ "study": "pitch-loop",
+ "duration_s": 20.0,
+ "init_roll_deg": 5.7,
+ "wall_s": 5.5,
+ "runs": [
+  {
+   "label": "r_s 250 mm | k_psi 1 | d_psi 0",
+   "fell_at_s": 5.978499999999406,
+   "distance_x_m": 0.5767861711540588,
+   "steps": 9
+  },
+  {
+   "label": "r_s 250 mm | k_psi 1 | d_psi 0.1",
+   "fell_at_s": 7.2119999999987225,
+   "distance_x_m": 0.5021518176633419,
+   "steps": 14
+  },
+  {
+   "label": "r_s 250 mm | k_psi 1 | d_psi 0.2786",
+   "fell_at_s": 4.175500000000405,
+   "distance_x_m": 0.5140452481835879,
+   "steps": 5
+  },
+  {
+   "label": "r_s 250 mm | k_psi 3 | d_psi 0",
+   "fell_at_s": 5.025499999999934,
+   "distance_x_m": 0.6669626525894939,
+   "steps": 6
+  },
+  {
+   "label": "r_s 250 mm | k_psi 3 | d_psi 0.1",
+   "fell_at_s": 4.090000000000453,
+   "distance_x_m": 0.4456193736656304,
+   "steps": 5
+  },
+  {
+   "label": "r_s 250 mm | k_psi 3 | d_psi 0.2786",
+   "fell_at_s": 3.45100000000032,
+   "distance_x_m": 0.0224870273680104,
+   "steps": 3
+  },
+  {
+   "label": "r_s 250 mm | k_psi 8.952 | d_psi 0",
+   "fell_at_s": 3.787000000000432,
+   "distance_x_m": -0.6102303397654139,
+   "steps": 6
+  },
+  {
+   "label": "r_s 250 mm | k_psi 8.952 | d_psi 0.1",
+   "fell_at_s": 2.4914999999999994,
+   "distance_x_m": -0.3273721406841558,
+   "steps": 2
+  },
+  {
+   "label": "r_s 250 mm | k_psi 8.952 | d_psi 0.2786",
+   "fell_at_s": 2.415999999999974,
+   "distance_x_m": -0.12780990030009934,
+   "steps": 2
+  },
+  {
+   "label": "r_s 450 mm | k_psi 1 | d_psi 0",
+   "fell_at_s": 15.16350000000704,
+   "distance_x_m": 0.4073783344365249,
+   "steps": 27
+  },
+  {
+   "label": "r_s 450 mm | k_psi 1 | d_psi 0.1",
+   "fell_at_s": 8.76399999999922,
+   "distance_x_m": 0.4321693758609951,
+   "steps": 19
+  },
+  {
+   "label": "r_s 450 mm | k_psi 1 | d_psi 0.2786",
+   "fell_at_s": 10.083500000000832,
+   "distance_x_m": 0.3138600700902487,
+   "steps": 21
+  },
+  {
+   "label": "r_s 450 mm | k_psi 3 | d_psi 0",
+   "fell_at_s": 14.106000000005748,
+   "distance_x_m": 0.5230118347145858,
+   "steps": 31
+  },
+  {
+   "label": "r_s 450 mm | k_psi 3 | d_psi 0.1",
+   "fell_at_s": 5.9544999999994195,
+   "distance_x_m": 0.5043822905893746,
+   "steps": 11
+  },
+  {
+   "label": "r_s 450 mm | k_psi 3 | d_psi 0.2786",
+   "fell_at_s": 3.8850000000004647,
+   "distance_x_m": 0.2670242948729328,
+   "steps": 6
+  },
+  {
+   "label": "r_s 450 mm | k_psi 8.952 | d_psi 0",
+   "fell_at_s": 4.086500000000455,
+   "distance_x_m": -0.1211805106919432,
+   "steps": 5
+  },
+  {
+   "label": "r_s 450 mm | k_psi 8.952 | d_psi 0.1",
+   "fell_at_s": 3.086000000000198,
+   "distance_x_m": 0.4118562503678635,
+   "steps": 3
+  },
+  {
+   "label": "r_s 450 mm | k_psi 8.952 | d_psi 0.2786",
+   "fell_at_s": 2.136499999999881,
+   "distance_x_m": -0.17286224923011223,
+   "steps": 2
+  }
+ ]
+}

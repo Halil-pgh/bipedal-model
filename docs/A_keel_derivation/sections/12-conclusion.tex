@@ -36,8 +36,15 @@ statically stable with a wide margin, its servos have a torque safety factor
 of \V{sf} and a speed reserve of \qty{\V{speed_reserve_pct}}{\percent}, its foot
 switch closes reliably, and \emph{whenever} the robot rolls by at least
 \ang{\V{phi_min_deg}} the straight swing leg clears the ground by more than
-\qty{\V{clear_req_mm}}{\milli\metre}. A static weight shift with a half-angle of
+\qty{\V{clear_req_mm}}{\milli\metre}.
+\ifnum\V{static_pump_ok}=1
+A static weight shift with a half-angle of
 \ang{\V{alpha_need_deg}} or more already produces that roll.
+\else
+With the flat sole for real floors, a static weight shift no longer produces
+that roll, so the walk starts dynamically, from a hand release or a launch
+step (\cref{sec:pump}).
+\fi
 \end{verdict}
 
 \subsection{Open points that a test must close}

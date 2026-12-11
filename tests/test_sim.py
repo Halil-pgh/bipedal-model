@@ -23,9 +23,10 @@ def test_mass_matches_cad():
 
 @pytest.mark.parametrize("name", [
     "total mass", "rocking period, 1st cycle", "gap-crossing velocity ratio",
-    "static roll, a = 12 deg", "static roll, a = 20 deg", "standing pitch divergence rate"])
+    "static roll, a = 8 deg", "static roll, a = 12 deg", "standing pitch"])
 def test_against_derivation(checks, name):
-    c = next(c for c in checks if c["name"] == name)
+    # "standing pitch": the divergence rate (r_s < h) or the no-divergence check (r_s > h)
+    c = next(c for c in checks if c["name"].startswith(name))
     assert c["ok"], c
 
 
@@ -45,12 +46,18 @@ def test_modes_run(mode, rig):
 
 
 def test_frontal_pump_builds_roll_without_tipping():
-    """Resonant pumping with the gait's own +-alpha asymmetry reaches the operating
-    roll Phi from rest and does not tip the robot (frontal plane only)."""
+    """Resonant pumping with the gait's own +-alpha asymmetry does not tip the robot (frontal
+    plane only), and with the original sole it builds the operating roll Phi from rest. The
+    pump's lever is L - r_s: with the v2 sole (r_s near the leg length, docs/REAL_WORLD_PLAN.md
+    finding 4) it no longer does, so the walk is started by hand (walk-from-tilt)."""
     s = Sim("A", "shift", SimParams(rig="frontal"))
     r = run_headless(s, 15.0)
     assert r["fell_at_s"] is None
-    assert r["roll_amp_last3s_deg"] >= s.rb.results["rocker"]["phi_max_deg"]
+    rk = s.rb.results["rocker"]
+    if rk["r_s_mm"] < 300.0:
+        assert r["roll_amp_last3s_deg"] >= rk["phi_max_deg"]
+    # else (v2 sole, lever L - r_s ~ 34 mm): the pump from rest reaches only a few hundredths
+    # of a degree (sim.study pump), so only "does not tip" is checked
 
 
 # ---- regression tests for docs/SIM_ISSUES.md ----
@@ -139,7 +146,10 @@ def test_design_speed_preset_with_yaw_grip():
 
 @pytest.mark.parametrize("tilt", [5.7, -5.7])
 def test_B2_hand_start(tilt):
-    s, dx = _walk("walk-from-tilt", init_roll_deg=tilt)
+    """Hand start with the gains tuned for the CAD in out/A (docs/REAL_WORLD_PLAN.md)."""
+    from sim.robustness import gains
+    s, dx = _walk("walk-from-tilt", init_roll_deg=tilt,
+                  gait_kw=gains(None, "out/A/sim/tune_real_ballast.json"))
     assert not s.ctl.fallen and s.ctl.steps > 15 and dx > 0.2
 
 

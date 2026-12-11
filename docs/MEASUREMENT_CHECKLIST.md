@@ -65,3 +65,20 @@ case bottom opposite the output shaft (servo).
 On the actual test floor, run the inclined-plane test from proposal Sec. 7.1. Use printed PLA and
 PETG coupons and, if you have them, PTFE tape and a rubber strip. Record the slip angle for each
 (μ = tan angle).
+
+## 7. Real-world mode of the simulator (docs/REAL_WORLD_PLAN.md)
+
+Each result narrows one range in `sim/world.py` (`RANGES`, `SOLES`). Then rerun
+`python -m sim.robustness`.
+
+| # | Item | How | Sets |
+|---|---|---|---|
+| 1 | **Servo step response** (powered, leg mounted) | Command a 10° step and film it at 240 fps beside a protractor, or read the servo's potentiometer wire with the ESP32 ADC | `kp`, `kd`, `J_rotor` in `RANGES` |
+| 2 | **Servo deadband** | Step the command by 0.1° at a time until the horn moves | `deadband_deg` |
+| 3 | **Servo heating** | Hold a leg at a third of stall (a weight on a lever) for 5 min, then measure the case temperature | the 0.3 RMS limit in `sim.robustness.PASS` |
+| 4 | **Tread twist grip**, on the test floor | Load one foot with the robot's weight (1.74 kg). Twist it with a spring scale on a 100 mm lever until it slips. Twist grip (mm) = force × lever ÷ (load × 9.81) × 1000 | `SOLES["tread"]["torsion"]` |
+| 5 | **Tread friction** | Tilt a board with the tread on it until the tread slides: μ = tan(angle) | `SOLES["tread"]["mu"]` |
+| 6 | **IMU noise and bias** | Robot still for 60 s; log the gyro and accelerometer at 200 Hz; report the mean and standard deviation of each axis | `gyro_bias_dps`, `acc_bias_ms2`, `ImuParams` noise |
+| 7 | **Floor slope** | Phone inclinometer at 5 points of the test floor | `slope_deg`; above 0.5°, use `--stretch` |
+| 8 | **Torso CoM** (built robot), the most important item | Balance the torso on a pencil along x and y. Fore-aft, the robot tilts about 1° per mm of error (REAL_WORLD_PLAN finding 7); beyond 2–3 mm, move the battery in the keel | `torso_com_mm` |
+| 9 | **Ballast** | Weigh the steel for each shoe before gluing it in: 50 ± 5 g. More breaks the servo rule (SF ≥ 2) | `BALLAST_G` in `designs/A_keel/params.py` |

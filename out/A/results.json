@@ -1,28 +1,28 @@
 {
  "key": "A",
  "name": "Keel Rocker",
- "mass_total_kg": 1.6197102556245588,
+ "mass_total_kg": 1.7423025168222168,
  "com_m": [
-  -0.0007773415994324412,
-  -6.870171448101914e-05,
-  0.370147994760517
+  -0.0007242516952666408,
+  -6.38696634594477e-05,
+  0.34480097952921523
  ],
- "com_height_m": 0.370147994760517,
+ "com_height_m": 0.34480097952921523,
  "I_whole_kgm2": [
   [
-   0.0733267337136942,
-   -3.5559797873200005e-06,
-   0.00041535579668907166
+   0.08882939405058338,
+   -3.561813165059752e-06,
+   0.00044622436787882886
   ],
   [
-   -3.5559797873200005e-06,
-   0.0699178916266074,
-   4.67177691998792e-05
+   -3.561813165059752e-06,
+   0.08474912457618096,
+   4.9537272190688036e-05
   ],
   [
-   0.00041535579668907166,
-   4.67177691998792e-05,
-   0.005492920529048713
+   0.00044622436787882886,
+   4.9537272190688036e-05,
+   0.006249762254168118
   ]
  ],
  "groups": {
@@ -52,172 +52,176 @@
    ]
   },
   "leg_L": {
-   "mass_kg": 0.28102321751757836,
+   "mass_kg": 0.34231934811587766,
    "com_m": [
-    -0.000434761827157042,
-    0.0747082362269228,
-    0.1988906636577811
+    -0.0003609985321929949,
+    0.07499014072347684,
+    0.16505187292791465
    ],
    "I_kgm2": [
     [
-     0.010389240970801667,
-     -2.0404651939639536e-06,
-     -2.0385309902751975e-05
+     0.01218638696727124,
+     -2.351084029668549e-06,
+     -1.6522041514760134e-05
     ],
     [
-     -2.0404651939639536e-06,
-     0.010525192375928083,
-     0.00019945346295316424
+     -2.351084029668549e-06,
+     0.01234316076438303,
+     0.00021650999204496555
     ],
     [
-     -2.0385309902751975e-05,
-     0.00019945346295316424,
-     0.00031570245013615156
+     -1.6522041514760134e-05,
+     0.00021650999204496555,
+     0.00033753942299261216
     ]
    ]
   },
   "leg_R": {
-   "mass_kg": 0.28102118773104995,
+   "mass_kg": 0.34231731833040846,
    "com_m": [
-    -0.00043491351497321326,
-    -0.07470821363224917,
-    0.19889188131578708
+    -0.0003611230924654574,
+    -0.07499013378960208,
+    0.16505267366070253
    ],
    "I_kgm2": [
     [
-     0.01038918270450193,
-     2.040391713068776e-06,
-     -2.0392554559436462e-05
+     0.012186349401385275,
+     2.3511081580218894e-06,
+     -1.6527857793965747e-05
     ],
     [
-     2.040391713068776e-06,
-     0.01052513118967122,
-     -0.00019945234187284232
+     2.3511081580218894e-06,
+     0.012343120257828985,
+     -0.00021650962984142935
     ],
     [
-     -2.0392554559436462e-05,
-     -0.00019945234187284232,
-     0.0003156986725049714
+     -1.6527857793965747e-05,
+     -0.00021650962984142935,
+     0.0003375356803964957
     ]
    ]
   }
  },
  "torso_com_above_hip_m": 0.01115394203790493,
- "leg_com_below_hip_m": 0.2511093363422189,
- "leg_I_pitch_kgm2": 0.010525192375928083,
+ "leg_com_below_hip_m": 0.2849481270720854,
+ "leg_I_pitch_kgm2": 0.01234316076438303,
  "torso_I_pitch_kgm2": 0.023623666881355965,
- "natural_swing_half_period_s": 0.634580065872381,
+ "natural_swing_half_period_s": 0.6434195070474962,
  "rocker": {
-  "R_mm": 825.1385214193554,
-  "y_in_mm": 46.9,
-  "y_out_mm": 116.9,
-  "r_s_mm": 250.0,
+  "R_mm": 757.6230896968846,
+  "y_in_mm": 44.9,
+  "y_out_mm": 114.9,
+  "r_s_mm": 416.3,
   "length_mm": 164.0,
-  "R_minus_h_mm": 454.99052665883835,
+  "R_minus_h_mm": 412.82211016766934,
   "R_gt_h": true,
-  "y_contact_mm": 81.9,
-  "phi_max_deg": 5.696332823934821,
-  "T_lat_small_s": 1.2697404333593727,
-  "T_lat_exact_s": 1.2391025917594314,
-  "gap_restitution": 0.9760253855236245,
-  "z_top_mm": 22.2725584328214
+  "y_contact_mm": 79.9,
+  "phi_max_deg": 6.053751061356916,
+  "T_lat_small_s": 1.286839285082717,
+  "T_lat_exact_s": 1.257551424414834,
+  "gap_restitution": 0.9764169496339228,
+  "z_top_mm": 21.98402879146937,
+  "tread_mm": 4.5,
+  "tread_w_mm": 55.0,
+  "skin_mm": 1.6,
+  "ballast_g": 50.0
  },
- "step_period_s": 0.6195512958797157,
- "swing_time_s": 0.5266186014977583,
+ "step_period_s": 0.628775712207417,
+ "swing_time_s": 0.5344593553763044,
  "alpha_deg": 12.0,
  "step_length_m": 0.18712052173598342,
- "speed_m_s": 0.30202587417767646,
+ "speed_m_s": 0.2975950217273296,
  "clearance": {
-  "rocking_model_mm": 10.057069632629311,
-  "sagittal_timing_penetration_mm": 0.48718994803516047,
-  "net_model_mm": 9.569879684594152
+  "rocking_model_mm": 10.284408867047068,
+  "sagittal_timing_penetration_mm": 0.08209150624392456,
+  "net_model_mm": 10.202317360803143
  },
  "pumping": {
-  "dz_mm": 4.370479853238862,
-  "static_roll_deg": 2.66769732471985,
-  "needed_roll_deg": 5.696332823934821
+  "dz_mm": 0.7364258552707486,
+  "static_roll_deg": 0.4698609573812139,
+  "needed_roll_deg": 6.053751061356916
  },
  "torque_cases_Nm": {
   "nominal step": {
-   "swing": 0.21690018459628155,
-   "stance": 0.230172467770129,
-   "friction_ratio": 0.10699807526371581
+   "swing": 0.217238141062535,
+   "stance": 0.2195675922030738,
+   "friction_ratio": 0.023866484601029796
   },
   "nominal step, torso lean 10 deg": {
-   "swing": 0.21900438419051685,
-   "stance": 0.25187529258374686,
-   "friction_ratio": 0.11019163835758305
+   "swing": 0.2204716872982252,
+   "stance": 0.24320073997136782,
+   "friction_ratio": 0.027145090697967857
   },
   "recovery step 40 deg in 0.30 s": {
-   "swing": 1.0055996822006588,
-   "stance": 0.9917099887120275,
-   "friction_ratio": 0.17192263269335598
+   "swing": 1.4738091146140326,
+   "stance": 1.4679230931230283,
+   "friction_ratio": 0.21045046739858267
   },
   "suspended swing 40 deg in 0.30 s (Test 1)": {
-   "swing": 1.0606200689973564,
+   "swing": 1.5150385544639375,
    "stance": 0.0,
    "friction_ratio": null
   },
   "static hold: lean 15 deg + swing leg at 20 deg": {
    "swing": 0.0,
-   "stance": 0.26672262096956156,
+   "stance": 0.35723197614863456,
    "friction_ratio": null
   }
  },
- "peak_torque_Nm": 1.0606200689973564,
+ "peak_torque_Nm": 1.5150385544639375,
  "stall_torque_Nm": 3.138128,
  "servo_voltage": 6.0,
- "safety_factor": 2.9587673208622096,
+ "safety_factor": 2.071318905221099,
  "sf_ok": true,
  "class_check_sf": {
-  "MG996R class (~10 kg cm)": 0.9246147877694404,
-  "20 kg cm class": 1.8492295755388808
+  "MG996R class (~10 kg cm)": 0.6472871578815935,
+  "20 kg cm class": 1.294574315763187
  },
  "speed_utilisation": {
-  "suspended swing": 0.5580279705855198,
-  "recovery step, swing": 0.5496075609562255,
-  "recovery step, stance": 0.3923794460635419,
-  "nominal step, swing": 0.1710589240467541
+  "suspended swing": 0.6376983851789684,
+  "recovery step, swing": 0.622126285588709,
+  "recovery step, stance": 0.5045144021149296,
+  "nominal step, swing": 0.16880063852646926
  },
  "servo_noload_speed_rad_s": 8.726646259971647,
- "nominal_min_Fz_N": 15.484467781054263,
+ "nominal_min_Fz_N": 16.983649044434546,
  "hard_stop_force_at_stall_N": 104.60426666666667,
  "shuffle": null,
  "switch": {
   "rows": [
    {
-    "y_contact_mm": 46.9,
+    "y_contact_mm": 44.9,
     "lever_mm": 64.0,
-    "N_required": 2.69699913696843
+    "N_required": 2.6365415660641833
    },
    {
-    "y_contact_mm": 55.65,
+    "y_contact_mm": 53.65,
     "lever_mm": 55.25000000000001,
-    "N_required": 3.1241256971218005
+    "N_required": 3.0540933977938045
    },
    {
-    "y_contact_mm": 64.4,
+    "y_contact_mm": 62.400000000000006,
     "lever_mm": 46.5,
-    "N_required": 3.7119988121716023
+    "N_required": 3.628788392002317
    },
    {
-    "y_contact_mm": 73.15,
+    "y_contact_mm": 71.15,
     "lever_mm": 37.75,
-    "N_required": 4.572395887840517
+    "N_required": 4.469898284188284
    },
    {
-    "y_contact_mm": 81.9,
+    "y_contact_mm": 79.9,
     "lever_mm": 29.0,
-    "N_required": 5.951998095378604
+    "N_required": 5.818574490624405
    }
   ],
-  "double_support_N": 7.944678803838461,
-  "single_support_N": 15.889357607676923,
-  "worst_N_required": 5.951998095378604,
-  "margin_double_support": 2.945747625551227,
-  "margin_single_support": 2.6695837856557993,
+  "double_support_N": 8.545993845012974,
+  "single_support_N": 17.09198769002595,
+  "worst_N_required": 5.818574490624405,
+  "margin_double_support": 3.2413651106477315,
+  "margin_single_support": 2.9374871315245064,
   "spring": "compression spring, preload 1.5 N, rate 0.3 N/mm (TO BUY)",
-  "shoe_mass_g": 65.7391658237426
+  "shoe_mass_g": 55.95421505871967
  },
  "parts": [
   {
@@ -700,57 +704,71 @@
    "name": "tube_L",
    "group": "leg_L",
    "kind": "bought",
-   "mass_g": 48.95060461450476,
+   "mass_g": 48.98731553987013,
    "com_mm": [
-    -4.013246764366652e-16,
+    -2.8071674757549153e-15,
     69.9,
-    229.63627921641077
+    229.4920143957348
    ],
-   "volume_mm3": 18129.853560927688,
-   "area_mm2": 36353.95490146304,
+   "volume_mm3": 18143.450199951898,
+   "area_mm2": 36381.14817951147,
    "source": "UNVERIFIED"
   },
   {
    "name": "tube_R",
    "group": "leg_R",
    "kind": "bought",
-   "mass_g": 48.950604614504805,
+   "mass_g": 48.98731553987013,
    "com_mm": [
-    9.23046755804329e-15,
+    -1.60409570043138e-15,
     -69.9,
-    229.63627921641077
+    229.49201439573486
    ],
-   "volume_mm3": 18129.853560927702,
-   "area_mm2": 36353.95490146304,
+   "volume_mm3": 18143.450199951898,
+   "area_mm2": 36381.14817951147,
    "source": "UNVERIFIED"
   },
   {
    "name": "foot_frame_L",
    "group": "leg_L",
    "kind": "printed",
-   "mass_g": 60.11314936753664,
+   "mass_g": 60.42430583439764,
    "com_mm": [
-    -0.9433296953676773,
-    79.61061073732864,
-    31.59774588277872
+    -0.9328213513060145,
+    78.257835907835,
+    31.30138883637985
    ],
-   "volume_mm3": 58104.559304884446,
-   "area_mm2": 35276.396400165795,
+   "volume_mm3": 58204.69848740709,
+   "area_mm2": 35512.923600580725,
    "source": "PRINTED:PETG@25%/4w"
   },
   {
    "name": "shoe_L",
    "group": "leg_L",
    "kind": "printed",
-   "mass_g": 65.7391658237426,
+   "mass_g": 55.95421505871967,
    "com_mm": [
-    0.09928184280382979,
-    80.49542910249943,
-    11.545049840169204
+    0.08554593363057349,
+    80.22747469655079,
+    13.384419781957101
    ],
-   "volume_mm3": 52979.00221154885,
-   "area_mm2": 38326.7384507195,
+   "volume_mm3": 44058.43705410997,
+   "area_mm2": 38746.60794336765,
    "source": "PRINTED:PETG@25%/4w"
+  },
+  {
+   "name": "tread_L",
+   "group": "leg_L",
+   "kind": "printed",
+   "mass_g": 15.78595165056379,
+   "com_mm": [
+    -6.273280285816261e-08,
+    72.63299375336203,
+    7.281452836782104
+   ],
+   "volume_mm3": 40477.60080435319,
+   "area_mm2": 20013.202045540358,
+   "source": "PRINTED:TPU@15%/1w"
   },
   {
    "name": "switch_L",
@@ -758,11 +776,11 @@
    "kind": "bought",
    "mass_g": 2.0,
    "com_mm": [
-    -35.999210513196495,
-    56.9,
-    29.83558274176037
+    -35.9992105131965,
+    54.9,
+    29.54705310040834
    ],
-   "volume_mm3": 1357.4618237456082,
+   "volume_mm3": 1357.4618237456086,
    "area_mm2": 1017.000307915392,
    "source": "UNVERIFIED"
   },
@@ -770,29 +788,43 @@
    "name": "foot_frame_R",
    "group": "leg_R",
    "kind": "printed",
-   "mass_g": 60.111119581008175,
+   "mass_g": 60.4222760489285,
    "com_mm": [
-    -0.9440560131401067,
-    -79.61067064623974,
-    31.597789448566758
+    -0.9335462464763543,
+    -78.25790639731444,
+    31.30143219640709
    ],
-   "volume_mm3": 58103.59835303572,
-   "area_mm2": 35274.936164524035,
+   "volume_mm3": 58203.73753889476,
+   "area_mm2": 35511.46336493897,
    "source": "PRINTED:PETG@25%/4w"
   },
   {
    "name": "shoe_R",
    "group": "leg_R",
    "kind": "printed",
-   "mass_g": 65.73916582374261,
+   "mass_g": 55.95421505871965,
    "com_mm": [
-    0.0992818428038199,
-    -80.49542910249946,
-    11.545049840169202
+    0.08554593363056812,
+    -80.22747469655083,
+    13.384419781957105
    ],
-   "volume_mm3": 52979.002211548875,
-   "area_mm2": 38326.7384507195,
+   "volume_mm3": 44058.437054109956,
+   "area_mm2": 38746.60794336765,
    "source": "PRINTED:PETG@25%/4w"
+  },
+  {
+   "name": "tread_R",
+   "group": "leg_R",
+   "kind": "printed",
+   "mass_g": 15.78595165056379,
+   "com_mm": [
+    -6.273280034162496e-08,
+    -72.63299375336203,
+    7.281452836782098
+   ],
+   "volume_mm3": 40477.60080435319,
+   "area_mm2": 20013.202045540358,
+   "source": "PRINTED:TPU@15%/1w"
   },
   {
    "name": "switch_R",
@@ -800,11 +832,11 @@
    "kind": "bought",
    "mass_g": 2.0,
    "com_mm": [
-    -35.999210513196495,
-    -56.90000000000001,
-    29.83558274176037
+    -35.9992105131965,
+    -54.90000000000004,
+    29.54705310040835
    ],
-   "volume_mm3": 1357.4618237456086,
+   "volume_mm3": 1357.461823745609,
    "area_mm2": 1017.000307915392,
    "source": "UNVERIFIED"
   }
@@ -831,6 +863,26 @@
    ]
   },
   {
+   "name": "tread_skin_L",
+   "group": "leg_L",
+   "mass_g": 4.947262320532057,
+   "pos_mm": [
+    0.0,
+    79.9,
+    1.0
+   ]
+  },
+  {
+   "name": "ballast_L",
+   "group": "leg_L",
+   "mass_g": 50.0,
+   "pos_mm": [
+    0.0,
+    79.9,
+    10.1
+   ]
+  },
+  {
    "name": "fasteners_L",
    "group": "leg_L",
    "mass_g": 8.0,
@@ -848,6 +900,26 @@
     0,
     69.9,
     240.0
+   ]
+  },
+  {
+   "name": "tread_skin_R",
+   "group": "leg_R",
+   "mass_g": 4.947262320532057,
+   "pos_mm": [
+    0.0,
+    -79.9,
+    1.0
+   ]
+  },
+  {
+   "name": "ballast_R",
+   "group": "leg_R",
+   "mass_g": 50.0,
+   "pos_mm": [
+    0.0,
+    -79.9,
+    10.1
    ]
   },
   {
@@ -873,9 +945,9 @@
  ],
  "rocker_tuning_history": [
   {
-   "R": 825.5546897067601,
-   "y_in": 46.9,
-   "y_out": 116.9,
+   "R": 757.6232635643768,
+   "y_in": 44.9,
+   "y_out": 114.9,
    "note": "R period-matched"
   }
  ],
@@ -1047,7 +1119,19 @@
     0,
     0
    ],
-   "note": "rocker sole R=825 r_s=250; sacrificial; hinged at outer edge"
+   "note": "rocker sole R=758 r_s=416; sacrificial; hinged at outer edge"
+  },
+  "tread_A_L": {
+   "stl": "tread_A_L.stl",
+   "qty": 1,
+   "material": "TPU",
+   "profile": "1 walls, 15% infill",
+   "print_rot": [
+    0,
+    0,
+    0
+   ],
+   "note": "4.5 mm TPU lattice under the shoe (glued); outer face = rocker"
   },
   "foot_frame_A_R": {
    "stl": "foot_frame_A_R.stl",
@@ -1071,14 +1155,26 @@
     0,
     0
    ],
-   "note": "rocker sole R=825 r_s=250; sacrificial; hinged at outer edge"
+   "note": "rocker sole R=758 r_s=416; sacrificial; hinged at outer edge"
+  },
+  "tread_A_R": {
+   "stl": "tread_A_R.stl",
+   "qty": 1,
+   "material": "TPU",
+   "profile": "1 walls, 15% infill",
+   "print_rot": [
+    0,
+    0,
+    0
+   ],
+   "note": "4.5 mm TPU lattice under the shoe (glued); outer face = rocker"
   }
  },
  "urdf": "out/A/urdf/biped_A.urdf",
- "printed_mass_g": 960.8090463955492,
- "print_time_h": 53.37828035530829,
- "n_printed_parts": 20,
- "n_unique_stl": 16,
+ "printed_mass_g": 973.4333611014123,
+ "print_time_h": 54.07963117230068,
+ "n_printed_parts": 22,
+ "n_unique_stl": 18,
  "n_purchased_items": 22,
  "hardware": {
   "M3 heat-set insert (short, 5.7 mm)": 48,
@@ -1097,7 +1193,7 @@
   "608ZZ bearing": 2
  },
  "height_mm": 792.6,
- "width_mm": 233.80000020000003,
+ "width_mm": 229.80000020000006,
  "sole_note": "",
  "validity": [
   {
@@ -1253,6 +1349,10 @@
    "valid": true
   },
   {
+   "name": "tread_L",
+   "valid": true
+  },
+  {
    "name": "switch_L",
    "valid": true
   },
@@ -1262,6 +1362,10 @@
   },
   {
    "name": "shoe_R",
+   "valid": true
+  },
+  {
+   "name": "tread_R",
    "valid": true
   },
   {
@@ -1457,11 +1561,25 @@
    "ok": true,
    "dims": [
     164.0,
-    30.8,
+    26.0,
     70.0
    ],
    "rot": [
     -90,
+    0,
+    0
+   ]
+  },
+  {
+   "part": "tread_A_L",
+   "ok": true,
+   "dims": [
+    164.0,
+    55.0,
+    18.1
+   ],
+   "rot": [
+    0,
     0,
     0
    ]
@@ -1485,11 +1603,25 @@
    "ok": true,
    "dims": [
     164.0,
-    30.8,
+    26.0,
     70.0
    ],
    "rot": [
     90,
+    0,
+    0
+   ]
+  },
+  {
+   "part": "tread_A_R",
+   "ok": true,
+   "dims": [
+    164.0,
+    55.0,
+    18.1
+   ],
+   "rot": [
+    0,
     0,
     0
    ]
@@ -1498,21 +1630,21 @@
  "clearance_cad": [
   {
    "case": "both legs vertical (mid-swing)",
-   "swing_foot_ground_mm": 10.86,
-   "swing_to_stance_foot_mm": 93.8,
-   "lowest_torso_point_mm": 236.4
+   "swing_foot_ground_mm": 14.49,
+   "swing_to_stance_foot_mm": 89.8,
+   "lowest_torso_point_mm": 235.2
   },
   {
    "case": "stance leg +4 deg (timing error)",
-   "swing_foot_ground_mm": 10.66,
-   "swing_to_stance_foot_mm": 93.8,
-   "lowest_torso_point_mm": 236.2
+   "swing_foot_ground_mm": 14.41,
+   "swing_to_stance_foot_mm": 89.8,
+   "lowest_torso_point_mm": 235.2
   },
   {
    "case": "stance leg -4 deg (timing error)",
-   "swing_foot_ground_mm": 10.13,
-   "swing_to_stance_foot_mm": 93.8,
-   "lowest_torso_point_mm": 235.6
+   "swing_foot_ground_mm": 14.41,
+   "swing_to_stance_foot_mm": 89.8,
+   "lowest_torso_point_mm": 235.2
   }
  ],
  "hard_stops": [
@@ -1558,5 +1690,112 @@
   }
  ],
  "battery_z_mm": 252.5,
- "esp32_battery_mm": 427.25
+ "esp32_battery_mm": 427.25,
+ "interferences": [],
+ "interference_poses": [
+  {
+   "pose": [
+    0,
+    0
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    34,
+    -34
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -34,
+    34
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    34,
+    34
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -34,
+    -34
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    30,
+    -30
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -30,
+    30
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    20,
+    -20
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -20,
+    20
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    10,
+    -10
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -10,
+    10
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    33.5,
+    -33.5
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  },
+  {
+   "pose": [
+    -33.5,
+    33.5
+   ],
+   "pairs_checked": 520,
+   "exact_booleans": 16
+  }
+ ]
 }

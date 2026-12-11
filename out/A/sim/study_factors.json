@@ -1,0 +1,128 @@
+{
+ "study": "factors",
+ "duration_s": 20.0,
+ "init_roll_deg": 5.7,
+ "wall_s": 10.5,
+ "runs": [
+  {
+   "label": "ideal",
+   "fell_at_s": null,
+   "distance_x_m": 0.7204912503944325,
+   "steps": 50
+  },
+  {
+   "label": "torso CoM x +5 mm",
+   "fell_at_s": 2.978000000000162,
+   "distance_x_m": 0.7511670365068782,
+   "steps": 3
+  },
+  {
+   "label": "torso CoM x -5 mm",
+   "fell_at_s": 3.0945000000002008,
+   "distance_x_m": -0.3313640567663605,
+   "steps": 3
+  },
+  {
+   "label": "torso CoM y +3 mm",
+   "fell_at_s": null,
+   "distance_x_m": 0.2938639797686702,
+   "steps": 45
+  },
+  {
+   "label": "torso CoM z +5 mm",
+   "fell_at_s": null,
+   "distance_x_m": 1.413428331269141,
+   "steps": 37
+  },
+  {
+   "label": "torso mass +5 %",
+   "fell_at_s": null,
+   "distance_x_m": 0.7690987422605204,
+   "steps": 49
+  },
+  {
+   "label": "torso mass -5 %",
+   "fell_at_s": null,
+   "distance_x_m": 0.7049927872216418,
+   "steps": 51
+  },
+  {
+   "label": "left leg mass +5 %",
+   "fell_at_s": null,
+   "distance_x_m": 0.6207177065871758,
+   "steps": 49
+  },
+  {
+   "label": "left sole 0.5 mm lower",
+   "fell_at_s": null,
+   "distance_x_m": 0.7689532994770081,
+   "steps": 44
+  },
+  {
+   "label": "left sole 0.5 mm higher",
+   "fell_at_s": 18.190000000002957,
+   "distance_x_m": 0.9727642657858754,
+   "steps": 43
+  },
+  {
+   "label": "foot switch force x0.7",
+   "fell_at_s": null,
+   "distance_x_m": 0.7204912503944325,
+   "steps": 50
+  },
+  {
+   "label": "foot switch force x1.3",
+   "fell_at_s": null,
+   "distance_x_m": 0.7204912503944325,
+   "steps": 50
+  },
+  {
+   "label": "slope +1.5 deg (uphill)",
+   "fell_at_s": 2.121499999999876,
+   "distance_x_m": -0.7685059559230532,
+   "steps": 1
+  },
+  {
+   "label": "slope -1.5 deg (downhill)",
+   "fell_at_s": 2.169499999999892,
+   "distance_x_m": 0.5598743481695099,
+   "steps": 1
+  },
+  {
+   "label": "bumps 1 mm",
+   "fell_at_s": null,
+   "distance_x_m": 0.43681904281196166,
+   "steps": 61
+  },
+  {
+   "label": "friction mu 0.4",
+   "fell_at_s": null,
+   "distance_x_m": 0.7472228480065818,
+   "steps": 50
+  },
+  {
+   "label": "twist grip 1 mm",
+   "fell_at_s": null,
+   "distance_x_m": 0.7577729524104277,
+   "steps": 53
+  },
+  {
+   "label": "twist grip 3 mm",
+   "fell_at_s": null,
+   "distance_x_m": 0.82138648975251,
+   "steps": 53
+  },
+  {
+   "label": "soft contact 6 ms",
+   "fell_at_s": null,
+   "distance_x_m": 0.7350036742306373,
+   "steps": 54
+  },
+  {
+   "label": "servo: nominal play and lag",
+   "fell_at_s": 2.415999999999974,
+   "distance_x_m": -0.12780990030009934,
+   "steps": 2
+  }
+ ]
+}

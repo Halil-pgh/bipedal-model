@@ -14,6 +14,13 @@ Every number below comes from a script:
 
 The issue IDs are the same in the script output and in this file.
 
+> **2026-12-11: real-world mode.** Everything below is about the ideal simulation (perfect
+> servos and sensors, a flat floor). `docs/REAL_WORLD_PLAN.md` adds servo play and lag, IMU
+> noise, floor slope and bumps, and build tolerances (`sim.world`, `sim.robustness`,
+> `sim.study`). There, the original robot falls in every test world. That plan holds the
+> redesign (flatter sole, tread, sole ballast, gentle pitch loop), which is now the CAD in
+> `out/A`, and its results (75 % of the test worlds survived, against a 90 % pass mark).
+
 ## Summary
 
 **The robot walks.** With the default settings (`python -m sim.run`) it walks 20 s without

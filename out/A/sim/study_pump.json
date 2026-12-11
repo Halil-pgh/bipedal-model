@@ -1,0 +1,38 @@
+{
+ "study": "pump",
+ "duration_s": 20.0,
+ "init_roll_deg": 5.7,
+ "wall_s": 3.6,
+ "runs": [
+  {
+   "label": "r_s 250 mm, feet -40 g",
+   "fell_at_s": null,
+   "roll_amp_last3s_deg": 8.961761728015533,
+   "phi_max_deg": 5.696332823934821
+  },
+  {
+   "label": "r_s 350 mm, feet -40 g",
+   "fell_at_s": null,
+   "roll_amp_last3s_deg": 3.979309152723679,
+   "phi_max_deg": 5.696332823934821
+  },
+  {
+   "label": "r_s 400 mm, feet -40 g",
+   "fell_at_s": null,
+   "roll_amp_last3s_deg": 1.5016112881090844,
+   "phi_max_deg": 5.696332823934821
+  },
+  {
+   "label": "r_s 420 mm, feet -40 g",
+   "fell_at_s": null,
+   "roll_amp_last3s_deg": 0.6771523267708947,
+   "phi_max_deg": 5.696332823934821
+  },
+  {
+   "label": "r_s 450 mm, feet -40 g",
+   "fell_at_s": null,
+   "roll_amp_last3s_deg": 0.004133305713167195,
+   "phi_max_deg": 5.696332823934821
+  }
+ ]
+}

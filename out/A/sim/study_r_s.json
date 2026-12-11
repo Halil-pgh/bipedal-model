@@ -1,0 +1,152 @@
+{
+ "study": "r_s",
+ "duration_s": 20.0,
+ "init_roll_deg": 5.7,
+ "wall_s": 8.4,
+ "runs": [
+  {
+   "label": "r_s 250 mm | ideal",
+   "fell_at_s": null,
+   "distance_x_m": 0.7204912503944325,
+   "steps": 50
+  },
+  {
+   "label": "r_s 250 mm | torso CoM x +5 mm",
+   "fell_at_s": 2.978000000000162,
+   "distance_x_m": 0.7511670365068782,
+   "steps": 3
+  },
+  {
+   "label": "r_s 250 mm | torso CoM x -5 mm",
+   "fell_at_s": 3.0945000000002008,
+   "distance_x_m": -0.3313640567663605,
+   "steps": 3
+  },
+  {
+   "label": "r_s 250 mm | slope +1.5 deg (uphill)",
+   "fell_at_s": 2.121499999999876,
+   "distance_x_m": -0.7685059559230532,
+   "steps": 1
+  },
+  {
+   "label": "r_s 250 mm | slope -1.5 deg (downhill)",
+   "fell_at_s": 2.169499999999892,
+   "distance_x_m": 0.5598743481695099,
+   "steps": 1
+  },
+  {
+   "label": "r_s 250 mm | servo: nominal play and lag",
+   "fell_at_s": 2.415999999999974,
+   "distance_x_m": -0.12780990030009934,
+   "steps": 2
+  },
+  {
+   "label": "r_s 370 mm | ideal",
+   "fell_at_s": null,
+   "distance_x_m": 0.6520707004972925,
+   "steps": 46
+  },
+  {
+   "label": "r_s 370 mm | torso CoM x +5 mm",
+   "fell_at_s": null,
+   "distance_x_m": 2.2580037077323496,
+   "steps": 32
+  },
+  {
+   "label": "r_s 370 mm | torso CoM x -5 mm",
+   "fell_at_s": 14.342000000006037,
+   "distance_x_m": -0.7711399405702599,
+   "steps": 37
+  },
+  {
+   "label": "r_s 370 mm | slope +1.5 deg (uphill)",
+   "fell_at_s": 2.454499999999987,
+   "distance_x_m": -0.46040763751846914,
+   "steps": 2
+  },
+  {
+   "label": "r_s 370 mm | slope -1.5 deg (downhill)",
+   "fell_at_s": 5.5954999999996184,
+   "distance_x_m": 0.8632447366391479,
+   "steps": 6
+  },
+  {
+   "label": "r_s 370 mm | servo: nominal play and lag",
+   "fell_at_s": 3.027000000000178,
+   "distance_x_m": 0.4005769510147434,
+   "steps": 6
+  },
+  {
+   "label": "r_s 450 mm | ideal",
+   "fell_at_s": null,
+   "distance_x_m": 0.6296475531932324,
+   "steps": 47
+  },
+  {
+   "label": "r_s 450 mm | torso CoM x +5 mm",
+   "fell_at_s": null,
+   "distance_x_m": 2.0796380995927755,
+   "steps": 32
+  },
+  {
+   "label": "r_s 450 mm | torso CoM x -5 mm",
+   "fell_at_s": null,
+   "distance_x_m": -0.785869343204649,
+   "steps": 57
+  },
+  {
+   "label": "r_s 450 mm | slope +1.5 deg (uphill)",
+   "fell_at_s": 3.1470000000002183,
+   "distance_x_m": -0.9039208186783444,
+   "steps": 2
+  },
+  {
+   "label": "r_s 450 mm | slope -1.5 deg (downhill)",
+   "fell_at_s": 3.8065000000004385,
+   "distance_x_m": 1.102755306907256,
+   "steps": 4
+  },
+  {
+   "label": "r_s 450 mm | servo: nominal play and lag",
+   "fell_at_s": 2.136499999999881,
+   "distance_x_m": -0.17286224923011223,
+   "steps": 2
+  },
+  {
+   "label": "r_s 600 mm | ideal",
+   "fell_at_s": 11.598500000002684,
+   "distance_x_m": -0.13894529343086012,
+   "steps": 29
+  },
+  {
+   "label": "r_s 600 mm | torso CoM x +5 mm",
+   "fell_at_s": 15.35100000000727,
+   "distance_x_m": 1.725014711953182,
+   "steps": 24
+  },
+  {
+   "label": "r_s 600 mm | torso CoM x -5 mm",
+   "fell_at_s": null,
+   "distance_x_m": -0.5067691484028193,
+   "steps": 108
+  },
+  {
+   "label": "r_s 600 mm | slope +1.5 deg (uphill)",
+   "fell_at_s": 2.843500000000117,
+   "distance_x_m": -0.648026377403614,
+   "steps": 2
+  },
+  {
+   "label": "r_s 600 mm | slope -1.5 deg (downhill)",
+   "fell_at_s": 3.6505000000003864,
+   "distance_x_m": 0.7205919118361043,
+   "steps": 3
+  },
+  {
+   "label": "r_s 600 mm | servo: nominal play and lag",
+   "fell_at_s": 2.4734999999999934,
+   "distance_x_m": -0.16495074181523028,
+   "steps": 3
+  }
+ ]
+}

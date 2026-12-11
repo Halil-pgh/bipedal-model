@@ -7,6 +7,11 @@
     .venv/bin/python -m sim.run --mode walk --headless --duration 20 --log out/A/sim/walk.csv
     .venv/bin/python -m sim.run --mu 0.3 --slope 3    # different floor
 
+The redesigned robot (docs/REAL_WORLD_PLAN.md) with its tuned gains, hand-started:
+    .venv/bin/python -m sim.run --mode walk-from-tilt --init-roll 5.7 --gains out/A/sim/tune_real_ballast.json
+and in random world 3 of the 100-world test (servo play, IMU noise, slope, bumps, tolerances):
+    .venv/bin/python -m sim.run --world 3 --sole tread --gains out/A/sim/tune_real_ballast.json
+
 Viewer keys: SPACE pause, DELETE reset, arrows push the torso
 (LEFT/RIGHT lateral, UP/DOWN fore-aft), 8 / 9 slow down / speed up.
 These avoid MuJoCo's own shortcuts: its Space (pause) and arrows (step) do
@@ -55,10 +60,13 @@ class Log:
 class Sim:
     def __init__(self, variant="A", mode="walk", sp: SimParams | None = None, ctrl_hz=100.0,
                  init_roll_deg=0.0, kp=None, kd=None, push_N=6.0, gait_kw=None,
-                 init_pitch_deg=0.0):
+                 init_pitch_deg=0.0, servo=None, imu=None, switch_scale=1.0):
+        """servo (sim.hardware.ServoParams), imu (ImuParams) and switch_scale switch on the
+        real-world hardware models; sim.world draws them. None = the ideal parts."""
         self.rb, self.m = load(variant, sp)
         self.d = mujoco.MjData(self.m)
-        self.hw = Hardware(self.m, self.rb, kp=kp, kd=kd)
+        self._hw_args = dict(kp=kp, kd=kd, servo=servo, imu=imu, switch_scale=switch_scale)
+        self.hw = Hardware(self.m, self.rb, **self._hw_args)
         self.mode = mode
         import dataclasses
         self.gp = dataclasses.replace(
@@ -74,6 +82,7 @@ class Sim:
     def reset(self):
         m, d = self.m, self.d
         mujoco.mj_resetData(m, d)
+        self.hw = Hardware(self.m, self.rb, **self._hw_args)   # fresh servo and filter states
         self.ctl = C.make(self.mode, self.gp)
         self.log = Log()
         self.next_ctrl = 0.0
@@ -174,6 +183,7 @@ class Sim:
                 self.push_until = -1.0
         self.hw.apply(d, self.q_cmd)
         mujoco.mj_step(m, d)
+        self.hw.sense_step(d)
         if self.fell_at is None:  # metrics stop at the fall (SIM_ISSUES B4)
             self.peak_tau = max(self.peak_tau, *(abs(d.ctrl[i]) for i in range(self.m.nu)))
             if self._torso_on_floor():
@@ -333,20 +343,45 @@ def main():
     ap.add_argument("--a-shift", type=float, default=None, help="weight-shift half-angle (deg)")
     ap.add_argument("--gait", default="default", choices=sorted(C.PRESETS),
                     help="walk gain set (sim.controller.PRESETS)")
+    ap.add_argument("--gains", default=None, help="walk gains from a sim.tune output file (overrides --gait)")
+    ap.add_argument("--world", type=int, default=None, metavar="SEED",
+                    help="run in random world SEED of sim.world (as sim.robustness does; seeds 0-99 are "
+                         "its test worlds); the floor, start and hardware options above are then ignored")
+    ap.add_argument("--sole", default="tread", help="with --world: sole (sim.world.SOLES)")
+    ap.add_argument("--design", default="cad", help="with --world: design (sim.world.DESIGNS)")
     ap.add_argument("--push", type=float, default=None, nargs=3, metavar=("T", "FX", "FY"),
                     help="headless: push the torso at time T with force (FX, FY) N for 0.1 s")
     ap.add_argument("--log", type=Path, default=None, help="write a CSV log")
     a = ap.parse_args()
 
-    sp = SimParams(mu=a.mu, torsion=a.torsion, slope_deg=a.slope, rig=a.rig)
-    gk = dict(C.PRESETS[a.gait])
+    if a.gains:
+        from sim.robustness import gains
+        gk = gains(None, a.gains)
+    else:
+        gk = dict(C.PRESETS[a.gait])
     if a.a_shift is not None:
         gk["a_shift"] = a.a_shift * D2R
-    sim = Sim(a.variant, a.mode, sp, a.ctrl_hz, a.init_roll, a.kp, a.kd, gait_kw=gk,
-              init_pitch_deg=a.init_pitch)
-    print(f"variant {a.variant}, mode {a.mode}, gait {a.gait}, rig {a.rig}, mu {a.mu}, "
-          f"torsion {a.torsion * 1e3:.2f} mm, slope {a.slope} deg, "
-          f"control {a.ctrl_hz:.0f} Hz, physics {1 / sim.m.opt.timestep:.0f} Hz")
+    if a.world is not None:
+        import dataclasses
+
+        from sim import world as W
+        w = W.sample(a.world, a.sole, False, a.duration, design=a.design)
+        kw = w.sim_kwargs()
+        kw["sp"] = dataclasses.replace(kw["sp"], visual=not a.headless)
+        mode = "walk-from-tilt" if a.mode == "walk" else a.mode
+        sim = Sim(a.variant, mode, gait_kw=gk, **kw)
+        ws = w.summary()
+        print(f"world {a.world} ({a.design}, sole {a.sole}): mu {ws['mu']:.2f}, twist grip {ws['torsion_mm']:.1f} mm, "
+              f"slope {ws['slope_deg']:+.2f} deg, bumps {ws['bump_mm']:.2f} mm, torso CoM shift "
+              f"{', '.join(f'{x:+.1f}' for x in ws['torso_com_shift_mm'])} mm, release roll "
+              f"{ws['init_roll_deg']:+.1f} deg; mode {mode}, gains {a.gains or a.gait}")
+    else:
+        sp = SimParams(mu=a.mu, torsion=a.torsion, slope_deg=a.slope, rig=a.rig)
+        sim = Sim(a.variant, a.mode, sp, a.ctrl_hz, a.init_roll, a.kp, a.kd, gait_kw=gk,
+                  init_pitch_deg=a.init_pitch)
+        print(f"variant {a.variant}, mode {a.mode}, gains {a.gains or a.gait}, rig {a.rig}, mu {a.mu}, "
+              f"torsion {a.torsion * 1e3:.2f} mm, slope {a.slope} deg, "
+              f"control {a.ctrl_hz:.0f} Hz, physics {1 / sim.m.opt.timestep:.0f} Hz")
     if a.headless:
         if a.push:
             t_p, fx, fy = a.push

@@ -25,7 +25,7 @@ SOCKET = hip.Socket("tube", P.TUBE_OD, P.TUBE_OD, 0.0, wall=P.SOCKET_WALL)
 
 
 def default_rocker():
-    return F.Rocker(P.R0, P.Y_IN0, P.Y_IN0 + P.FOOT_W, P.R_S, P.FOOT_LEN)
+    return F.Rocker(P.R0, P.Y_IN0, P.Y_IN0 + P.FOOT_W, P.R_S, P.FOOT_LEN, **P.ROCKER_EXTRA)
 
 
 # ---------------------------------------------------------------------------

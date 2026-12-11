@@ -20,7 +20,6 @@ Built for the LEFT foot (y > 0) in the robot frame; mirror for the right.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 import build123d as bd
 from build123d import Axis, Plane, Pos
@@ -29,47 +28,10 @@ from common.cad import (FIT, box, cbore_hole, chamfer_safe, clear_hole, cyl,
                         engrave, fillet_safe, insert_hole, rbox)
 from designs.shared import layout as Lo
 from designs.shared.hip import SLIDE, Socket, socket_bore
+from designs.shared.rocker import Rocker  # noqa: F401  (re-exported)
 from parts.dimensions import C168
 
 D = lambda d: float(d.value)  # noqa: E731
-
-
-@dataclass(frozen=True)
-class Rocker:
-    R: float
-    y_in: float
-    y_out: float
-    r_s: float
-    length: float = 164.0
-    skin: float = 2.4
-    min_t: float = 3.5
-
-    @property
-    def zc(self):
-        return math.sqrt(self.R**2 - self.y_in**2)
-
-    def z_f(self, y):
-        return self.zc - math.sqrt(self.R**2 - y**2)
-
-    def z_bottom(self, x, y):
-        rho = self.r_s - self.z_f(y)
-        return self.r_s - math.sqrt(rho**2 - x**2)
-
-    @property
-    def z_top(self):
-        return self.z_bottom(self.length / 2 - 5, self.y_out - 5) + self.min_t
-
-    @property
-    def y_hinge(self):
-        return self.y_out - 6.0
-
-    @property
-    def z_hinge(self):
-        return self.z_top + 4.5
-
-    @property
-    def y_sw(self):
-        return self.y_in + 10.0
 
 
 def _below(rk: Rocker, offset=0.0):
@@ -97,16 +59,51 @@ def _switch_xy(rk):
     return x0, x0 + rx, rk.y_sw
 
 
+TREAD_SKIN = 0.5      # mm, silicone skin over the tread lattice (part of the tread thickness)
 STOP_X = 26.0
 RIB_H = 7.0
 TRAVEL_X = 4.0
 
 
+def tread_t(rk: Rocker) -> float:
+    """Tread thickness (mm) under the shoe; 0 = the shoe itself is the sole."""
+    return float(getattr(rk, "tread", 0.0))
+
+
+def _band(rk: Rocker):
+    """Prism over the tread band: from the inner sole edge outwards by rk.tread_w (0 = the
+    whole width). The contact patch stays in this band: it runs from the inner edge (double
+    support) to about the foot centre (full roll), plus half a patch width."""
+    w = float(getattr(rk, "tread_w", 0.0)) or (rk.y_out - rk.y_in + 10)
+    L2 = rk.length / 2
+    return box(-L2 - 5, L2 + 5, rk.y_in - 5, rk.y_in + w, -50.0, rk.z_top + 20)
+
+
+def _sole_below(rk: Rocker, offset=0.0):
+    """Like _below, but raised by the tread thickness over the tread band."""
+    t = tread_t(rk)
+    if t <= 0:
+        return _below(rk, offset)
+    return _below(rk, offset) + (_band(rk) & _below(rk, t + offset))
+
+
+def tread(rk: Rocker):
+    """Tread insert: the layer between the rocker surface and the shoe's raised bottom over
+    the tread band, so the outside of the foot keeps the rocker shape
+    (docs/REAL_WORLD_PLAN.md, phase 2). Printed in TPU as a soft lattice; a thin
+    high-friction skin is glued over it."""
+    t = tread_t(rk)
+    L2 = rk.length / 2
+    plan = rbox(-L2, L2, rk.y_in, rk.y_out, -1.0, rk.z_top, 14.0)
+    return (plan & _band(rk) & _below(rk, t)) - _below(rk)
+
+
 def shoe(rk: Rocker, ptfe=False):
     zt = rk.z_top
     L2 = rk.length / 2
+    t = tread_t(rk)
     plan = rbox(-L2, L2, rk.y_in, rk.y_out, -1.0, zt, 14.0)
-    s = plan - _below(rk)
+    s = plan - _sole_below(rk)
     # rib grid: cells pocketed down to the skin
     cells = rbox(-L2 + 2.4, L2 - 2.4, rk.y_in + 2.4, rk.y_out - 2.4, -2, zt + 1, 11.5)
     ym = (rk.y_in + rk.y_out) / 2
@@ -119,7 +116,7 @@ def shoe(rk: Rocker, ptfe=False):
         cells -= cyl(r, zt + 6, (x, y, zt / 2))
     for kx in (-50.0, 50.0):
         cells -= box(kx - 8, kx + 8, rk.y_out - 15, rk.y_out, -3, zt + 2)
-    s -= cells - _below(rk, rk.skin)
+    s -= cells - _sole_below(rk, rk.skin)
     # shallow tray: ribs/walls only RIB_H above the skin except at pads and hinges
     keep = None
     for x, y, r in pads:
@@ -127,7 +124,7 @@ def shoe(rk: Rocker, ptfe=False):
         keep = c if keep is None else keep + c
     for kx in (-50.0, 50.0):
         keep += box(kx - 9, kx + 9, rk.y_out - 16, rk.y_out + 1, -3, zt + 3)
-    s -= (box(-L2 - 1, L2 + 1, rk.y_in - 1, rk.y_out + 1, -2, zt + 1) - _below(rk, rk.skin + RIB_H)) - keep
+    s -= (box(-L2 - 1, L2 + 1, rk.y_in - 1, rk.y_out + 1, -2, zt + 1) - _sole_below(rk, rk.skin + RIB_H)) - keep
     # hinge knuckle tabs at the outer edge
     for kx in (-50.0, 50.0):
         tab = rbox(kx - 5, kx + 5, rk.y_out - 11, rk.y_out - 1, zt - 1, rk.z_hinge + 4.0, 3.0, axis="x")
@@ -146,8 +143,9 @@ def frame(rk: Rocker, sk: Socket, label: str = ""):
     f = chamfer_safe(f, f.edges().group_by(Axis.Z)[-1], 1.0)
     for kx in (-50.0, 50.0):   # local hinge cheeks (8 mm) around the pin
         f += rbox(kx - 16, kx + 16, rk.y_out - 13, rk.y_out, zp0, zt + 9.0, 3.0)
-    # lightening pockets from the top (2 mm floor left)
-    lp = rbox(-L2 + 9, L2 - 9, rk.y_in + 5, rk.y_out - 14, zp0 + 2, zp1 + 1, 6.0)
+    # lightening pockets from the top (rk.frame_floor mm floor left; 0 = open pockets)
+    floor = float(getattr(rk, "frame_floor", 2.0))
+    lp = rbox(-L2 + 9, L2 - 9, rk.y_in + 5, rk.y_out - 14, zp0 + floor if floor > 0 else zp0 - 1, zp1 + 1, 6.0)
     keep = [box(-20, 20, Lo.LEG_Y - 18, Lo.LEG_Y + 18, zp0, zp1 + 2)]
     x_sw0, x_roll, y_sw = _switch_xy(rk)
     keep.append(box(x_sw0 - 6, x_sw0 + D(C168["body_l"]) + 6, y_sw - 9, y_sw + 9, zp0, zp1 + 2))

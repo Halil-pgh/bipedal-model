@@ -11,6 +11,7 @@ Runs headless; `--show` is the only path that imports ocp_vscode.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import importlib
 import json
 import math
@@ -36,11 +37,12 @@ def tuned(mod, key):
     rk = mod.default_rocker()
     if path.exists():
         d = json.loads(path.read_text())
-        rk = Rocker(d["R"], d["y_in"], d["y_out"], P.R_S, P.FOOT_LEN)
+        rk = Rocker(d["R"], d["y_in"], d["y_out"], P.R_S, P.FOOT_LEN, **getattr(P, "ROCKER_EXTRA", {}))
     asm = mod.build(rk)
     hist = []
     for _ in range(4):
         rd, new = tune_rocker(asm, P.CLEARANCE_MODE, P.FOOT_W, P.FOOT_LEN, P.R_S)
+        new = dataclasses.replace(new, **getattr(P, "ROCKER_EXTRA", {}))
         hist.append(dict(R=new.R, y_in=new.y_in, y_out=new.y_out, note=rd.note))
         if abs(new.R - rk.R) < 0.5 and abs(new.y_in - rk.y_in) < 0.05:
             break

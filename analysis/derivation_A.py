@@ -365,8 +365,18 @@ def main():
         d = (L - sp.r_s) * (1 - math.cos(a_rad))
         return abs(Frontal(m, h, Ixx, R, y_in, y_out, dz_right=d).static_roll())
     put("pump20_deg", math.degrees(pump_at(math.radians(20))), 2)
-    a_need = brentq(lambda a_: pump_at(a_) - phi_min, math.radians(5), math.radians(30), xtol=1e-6)
-    put("alpha_need_deg", math.degrees(a_need), 1)
+    # The static weight shift as a start-up fallback: it exists only while the lever L - r_s is
+    # long enough (the flat v2 sole, docs/REAL_WORLD_PLAN.md, gives up this fallback; the text
+    # switches on static_pump_ok).
+    p30 = pump_at(math.radians(30))
+    put("pump30_deg", math.degrees(p30), 2)
+    if p30 >= phi_min:
+        a_need = brentq(lambda a_: pump_at(a_) - phi_min, math.radians(5), math.radians(30), xtol=1e-6)
+        put("alpha_need_deg", math.degrees(a_need), 1)
+        puts("static_pump_ok", "1")
+    else:
+        puts("alpha_need_deg", "--")
+        puts("static_pump_ok", "0")
 
     # ------------------------------------------------------- 8 gait timing
     T_step = T_ex / 2

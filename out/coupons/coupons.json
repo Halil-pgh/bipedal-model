@@ -87,7 +87,7 @@
    33.0
   ],
   "note": "Mount the C-168 with 2x M2 in the slotted holes; the base plate is the shoe top in the CLOSED state. Adjust until the switch clicks with the roller on the plate and has ~0.5 mm overtravel left; report the slot position used, free height, pretravel.",
-  "volume_cm3": 20.8
+  "volume_cm3": 19.4
  },
  "perfboard_standoffs": {
   "valid": true,

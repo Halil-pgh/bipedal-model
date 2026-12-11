@@ -5,8 +5,8 @@ import build123d as bd
 from build123d import Plane
 
 from common.cad import engrave, mirror_y
-from common.params import (PROFILE_FRAME_PETG, PROFILE_IMPACT_PETG,
-                           PROFILE_LIGHT_PLA, PROFILE_STRUCT_PETG)
+from common.params import (DENSITY_G_CM3, PROFILE_FRAME_PETG, PROFILE_IMPACT_PETG,
+                           PROFILE_LIGHT_PLA, PROFILE_STRUCT_PETG, PROFILE_TREAD_TPU)
 from designs.assembly import COLORS, Assembly, Item, Lumped
 from designs.shared import foot as F
 from designs.shared import head as H
@@ -113,6 +113,21 @@ def add_feet(asm: Assembly, rk: F.Rocker, sk: hip.Socket, tag: str):
                      color=COLORS["impact"], print_rot=_rot_out(s), explode=(0, 0, -80),
                      note=f"rocker sole R={rk.R:.0f} r_s={rk.r_s:.0f}; sacrificial; hinged at outer edge",
                      stl_name=f"shoe_{tag}_{t}"))
+        if F.tread_t(rk) > 0:
+            tr = F.tread(rk)
+            asm.add(Item(f"tread_{t}", _side(tr, s), g, "printed", PROFILE_TREAD_TPU,
+                         color=COLORS["tread"], print_rot=(0, 0, 0), explode=(0, 0, -110),
+                         note=f"{F.tread_t(rk):.1f} mm TPU lattice under the shoe (glued); outer face = rocker",
+                         stl_name=f"tread_{tag}_{t}"))
+            # skin: TREAD_SKIN mm of silicone over the bottom face (area ~ volume / thickness)
+            skin_g = DENSITY_G_CM3["SILICONE"] * 1e-3 * F.TREAD_SKIN * tr.volume / F.tread_t(rk)
+            asm.lumped.append(Lumped(f"tread_skin_{t}", g, skin_g, (0.0, s * (rk.y_in + rk.y_out) / 2, 1.0),
+                                     note=f"ASSUMED {F.TREAD_SKIN} mm silicone skin"))
+        if getattr(rk, "ballast_g", 0.0) > 0:
+            # on the shoe's cell floor; +3 mm: the plate follows the sole, which curves up to the ends
+            asm.lumped.append(Lumped(f"ballast_{t}", g, rk.ballast_g,
+                                     (0.0, s * (rk.y_in + rk.y_out) / 2, rk.tread + rk.skin + 4.0),
+                                     note="ASSUMED steel ballast: 2 mm plate rolled to the sole, or steel shot in epoxy"))
         asm.add(Item(f"switch_{t}", _side(sw, s), g, "bought", mass_g=D(C168["mass_g"]),
                      color=COLORS["switch"], explode=(0, 0, -20), source="UNVERIFIED"))
         asm.lumped += [Lumped(f"fasteners_{t}", g, 8.0, (0, s * Lo.LEG_Y, 60.0)),
